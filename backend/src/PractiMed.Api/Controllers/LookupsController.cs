@@ -6,6 +6,7 @@ namespace PractiMed.Api.Controllers;
 
 [ApiController]
 [Route("api")]
+[ResponseCache(Duration = 300, Location = ResponseCacheLocation.Any)]
 public class LookupsController : ControllerBase
 {
     private readonly ICatalogService _catalog;

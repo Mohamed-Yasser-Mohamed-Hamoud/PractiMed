@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using System.Globalization;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.EntityFrameworkCore;
 using PractiMed.Api.Data;
 using PractiMed.Api.DTOs;
@@ -30,11 +31,31 @@ public interface ICatalogService
 
 public class CatalogService : ICatalogService
 {
-    private readonly PractiMedDbContext _db;
+    /// <summary>Reference data changes with a deploy, not with a request, so a short cache is safe.</summary>
+    private static readonly TimeSpan LookupCacheDuration = TimeSpan.FromMinutes(10);
 
-    public CatalogService(PractiMedDbContext db)
+    private readonly PractiMedDbContext _db;
+    private readonly IMemoryCache _cache;
+
+    public CatalogService(PractiMedDbContext db, IMemoryCache cache)
     {
         _db = db;
+        _cache = cache;
+    }
+
+    private async Task<IReadOnlyList<T>> CachedAsync<T>(
+        string key,
+        Func<Task<List<T>>> load,
+        CancellationToken ct)
+    {
+        if (_cache.TryGetValue(key, out IReadOnlyList<T>? cached) && cached is not null)
+        {
+            return cached;
+        }
+
+        var items = await load();
+        _cache.Set<IReadOnlyList<T>>(key, items, LookupCacheDuration);
+        return items;
     }
 
     private static readonly Expression<Func<Equipment, EquipmentSummaryDto>> EquipmentSummaryProjection = e =>
@@ -83,41 +104,33 @@ public class CatalogService : ICatalogService
             t.IsDemoData
         );
 
-    public async Task<IReadOnlyList<GovernorateDto>> GetGovernoratesAsync(CancellationToken ct = default)
-    {
-        return await _db.Governorates
+    public Task<IReadOnlyList<GovernorateDto>> GetGovernoratesAsync(CancellationToken ct = default) =>
+        CachedAsync("lookup:governorates", async () => await _db.Governorates
             .AsNoTracking()
             .OrderBy(g => g.SortOrder)
             .Select(g => new GovernorateDto(g.Id, g.NameAr, g.NameEn, g.SortOrder))
-            .ToListAsync(ct);
-    }
+            .ToListAsync(ct), ct);
 
-    public async Task<IReadOnlyList<SpecialtyDto>> GetSpecialtiesAsync(CancellationToken ct = default)
-    {
-        return await _db.Specialties
+    public Task<IReadOnlyList<SpecialtyDto>> GetSpecialtiesAsync(CancellationToken ct = default) =>
+        CachedAsync("lookup:specialties", async () => await _db.Specialties
             .AsNoTracking()
             .OrderBy(s => s.SortOrder)
             .Select(s => new SpecialtyDto(s.Id, s.NameAr, s.NameEn, s.Slug, s.IconName, s.SortOrder))
-            .ToListAsync(ct);
-    }
+            .ToListAsync(ct), ct);
 
-    public async Task<IReadOnlyList<EquipmentCategoryDto>> GetEquipmentCategoriesAsync(CancellationToken ct = default)
-    {
-        return await _db.EquipmentCategories
+    public Task<IReadOnlyList<EquipmentCategoryDto>> GetEquipmentCategoriesAsync(CancellationToken ct = default) =>
+        CachedAsync("lookup:categories", async () => await _db.EquipmentCategories
             .AsNoTracking()
             .OrderBy(c => c.Id)
             .Select(c => new EquipmentCategoryDto(c.Id, c.NameAr, c.NameEn, c.Slug))
-            .ToListAsync(ct);
-    }
+            .ToListAsync(ct), ct);
 
-    public async Task<IReadOnlyList<FacilityTypeDto>> GetFacilityTypesAsync(CancellationToken ct = default)
-    {
-        return await _db.FacilityTypes
+    public Task<IReadOnlyList<FacilityTypeDto>> GetFacilityTypesAsync(CancellationToken ct = default) =>
+        CachedAsync("lookup:facility-types", async () => await _db.FacilityTypes
             .AsNoTracking()
             .OrderBy(ft => ft.Id)
             .Select(ft => new FacilityTypeDto(ft.Id, ft.Code, ft.NameAr, ft.NameEn))
-            .ToListAsync(ct);
-    }
+            .ToListAsync(ct), ct);
 
     public async Task<HomeOverviewDto> GetHomeOverviewAsync(CancellationToken ct = default)
     {

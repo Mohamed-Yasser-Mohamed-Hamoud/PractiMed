@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.EntityFrameworkCore;
 using PractiMed.Api.Data;
 using PractiMed.Api.DTOs;
@@ -22,7 +23,7 @@ public class CatalogServiceTests
     public async Task SeedAsync_SeedsAll27EgyptianGovernorates()
     {
         await using var db = await CreateSeededDbAsync();
-        var service = new CatalogService(db);
+        var service = new CatalogService(db, new MemoryCache(new MemoryCacheOptions()));
 
         var govs = await service.GetGovernoratesAsync();
 
@@ -37,7 +38,7 @@ public class CatalogServiceTests
     public async Task SeedAsync_SeedsPrivateFacilitiesOnly_NoGovernmentInstitutions()
     {
         await using var db = await CreateSeededDbAsync();
-        var service = new CatalogService(db);
+        var service = new CatalogService(db, new MemoryCache(new MemoryCacheOptions()));
 
         var types = await service.GetFacilityTypesAsync();
 
@@ -51,7 +52,7 @@ public class CatalogServiceTests
     public async Task SearchAsync_FiltersByTypeKeywordAndGovernorate()
     {
         await using var db = await CreateSeededDbAsync();
-        var service = new CatalogService(db);
+        var service = new CatalogService(db, new MemoryCache(new MemoryCacheOptions()));
         var giza = (await service.GetGovernoratesAsync()).First(g => g.NameAr == "الجيزة");
 
         var result = await service.SearchAsync(new UnifiedSearchQueryParams
@@ -73,7 +74,7 @@ public class CatalogServiceTests
     public async Task GetEquipmentAsync_FiltersByCategoryAndSupervised()
     {
         await using var db = await CreateSeededDbAsync();
-        var service = new CatalogService(db);
+        var service = new CatalogService(db, new MemoryCache(new MemoryCacheOptions()));
         var categories = await service.GetEquipmentCategoriesAsync();
         var chemCat = categories.First(c => c.Slug == "chemistry-analyzers");
 
@@ -97,7 +98,7 @@ public class CatalogServiceTests
     public async Task GetEquipmentAndTrainingAndFacility_ReturnsNullForUnknownIds()
     {
         await using var db = await CreateSeededDbAsync();
-        var service = new CatalogService(db);
+        var service = new CatalogService(db, new MemoryCache(new MemoryCacheOptions()));
 
         Assert.Null(await service.GetEquipmentByIdAsync(99999));
         Assert.Null(await service.GetTrainingByIdAsync(99999));
@@ -108,7 +109,7 @@ public class CatalogServiceTests
     public async Task SearchAsync_PaginationWorksCorrectly()
     {
         await using var db = await CreateSeededDbAsync();
-        var service = new CatalogService(db);
+        var service = new CatalogService(db, new MemoryCache(new MemoryCacheOptions()));
 
         var page1 = await service.SearchAsync(new UnifiedSearchQueryParams { Page = 1, PageSize = 4 });
         var page2 = await service.SearchAsync(new UnifiedSearchQueryParams { Page = 2, PageSize = 4 });

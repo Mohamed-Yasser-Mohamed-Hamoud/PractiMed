@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.EntityFrameworkCore;
 using PractiMed.Api.Data;
 using PractiMed.Api.DTOs;
@@ -19,7 +20,7 @@ public class SearchBehaviorTests
 
         var db = new PractiMedDbContext(options);
         await DbInitializer.SeedAsync(db);
-        return new CatalogService(db);
+        return new CatalogService(db, new MemoryCache(new MemoryCacheOptions()));
     }
 
     [Fact]

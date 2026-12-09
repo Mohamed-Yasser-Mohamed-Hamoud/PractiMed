@@ -56,6 +56,7 @@ builder.Services.AddDbContext<PractiMedDbContext>(options =>
     }
 });
 
+builder.Services.AddMemoryCache();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
 
 // A public, read-only API on a small hosting plan: cap each client so one visitor (or one script)
@@ -176,8 +177,27 @@ app.Use(async (context, next) =>
 });
 
 // Single-site hosting: the Angular production build lives in wwwroot and is served by this app.
+// Build output carries a content hash in its name, so it can be cached forever; the photos and the
+// icons change only with a deploy, so a week; everything else is revalidated.
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = context =>
+    {
+        var name = context.File.Name;
+        var cacheControl = name switch
+        {
+            _ when System.Text.RegularExpressions.Regex.IsMatch(name, @"-[A-Za-z0-9_-]{8}\.(js|css)$") =>
+                "public, max-age=31536000, immutable",
+            _ when name.EndsWith(".jpg") || name.EndsWith(".jpeg") || name.EndsWith(".png")
+                || name.EndsWith(".webp") || name.EndsWith(".svg") || name.EndsWith(".ico") =>
+                "public, max-age=604800",
+            _ => "no-cache"
+        };
+
+        context.Context.Response.Headers.CacheControl = cacheControl;
+    }
+});
 
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
@@ -210,7 +230,14 @@ app.MapFallback(async context =>
         return;
     }
 
+    // A client route the Angular app owns is a normal page; anything else is a real 404. The shell is
+    // served either way so the Arabic 404 page renders, but the status is the one a crawler and a
+    // monitor expect. /api is handled above and never reaches this branch.
+    context.Response.StatusCode = IsClientRoute(context.Request.Path)
+        ? StatusCodes.Status200OK
+        : StatusCodes.Status404NotFound;
     context.Response.ContentType = "text/html; charset=utf-8";
+    context.Response.Headers.CacheControl = "no-cache";
     await context.Response.SendFileAsync(Path.Combine(app.Environment.WebRootPath, "index.html"));
 });
 
@@ -249,6 +276,22 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.Run();
+
+/// <summary>The routes the Angular router owns; everything else is a genuine 404.</summary>
+static bool IsClientRoute(PathString path)
+{
+    if (!path.HasValue || path == "/")
+    {
+        return true;
+    }
+
+    var value = path.Value!.TrimEnd('/');
+
+    return value is "/search" or "/facilities" or "/equipment" or "/training"
+        || value.StartsWith("/facilities/", StringComparison.Ordinal)
+        || value.StartsWith("/equipment/", StringComparison.Ordinal)
+        || value.StartsWith("/training/", StringComparison.Ordinal);
+}
 
 /// <summary>Exposed so integration tests can host the real application with WebApplicationFactory.</summary>
 public partial class Program;
