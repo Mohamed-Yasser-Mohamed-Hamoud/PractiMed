@@ -390,6 +390,15 @@
     gap: 5px;
   }
 
+  // English is the wide case: "My account" plus the pill plus the burger leave no room for the
+  // wordmark beside the mark, and the two overlapped at 360. The mark alone is the brand on a
+  // phone, in both languages, so the bar always fits.
+  @media (max-width: 480px) {
+    .pm-header__mobile-brand {
+      display: none;
+    }
+  }
+
   .pm-header__actions {
     gap: 5px;
   }
