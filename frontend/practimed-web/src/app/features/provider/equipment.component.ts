@@ -35,12 +35,12 @@ import { EquipmentListItem, ProviderImage } from '../../core/provider/provider.m
         <tbody>
           @for (item of items(); track item.id) {
             <tr>
-              <td>{{ item.nameAr }}</td>
-              <td>{{ item.categoryNameAr }}</td>
-              <td>{{ item.specialtyNameAr }}</td>
-              <td>{{ item.isAvailable ? 'متاح' : 'غير متاح' }}</td>
-              <td class="tabular-nums">{{ item.imageCount }}</td>
-              <td class="pm-table__actions">
+              <td data-label="الجهاز">{{ item.nameAr }}</td>
+              <td data-label="الفئة">{{ item.categoryNameAr }}</td>
+              <td data-label="التخصص">{{ item.specialtyNameAr }}</td>
+              <td data-label="الحالة">{{ item.isAvailable ? 'متاح' : 'غير متاح' }}</td>
+              <td data-label="الصور" class="tabular-nums">{{ item.imageCount }}</td>
+              <td class="pm-table__actions" data-label="">
                 <button type="button" class="pm-btn pm-btn--ghost" (click)="startEdit(item.id)">تعديل</button>
                 <button type="button" class="pm-btn pm-btn--danger" (click)="remove(item)">حذف</button>
               </td>

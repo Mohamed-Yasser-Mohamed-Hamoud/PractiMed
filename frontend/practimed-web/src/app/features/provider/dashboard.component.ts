@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ProviderApiService } from '../../core/provider/provider-api.service';
-import { ImageStatus, ProviderFacilityDetail } from '../../core/provider/provider.models';
+import { ProviderFacilityDetail } from '../../core/provider/provider.models';
 
 @Component({
   selector: 'app-provider-dashboard',
@@ -54,14 +54,10 @@ import { ImageStatus, ProviderFacilityDetail } from '../../core/provider/provide
       <p class="pm-muted">جارٍ تحميل بيانات المنشأة…</p>
     }
 
-    @if (images(); as status) {
-      <section class="pm-card pm-mt">
-        <h2 class="pm-card__title">تخزين الصور</h2>
-        <p class="pm-muted">
-          {{ status.writable ? 'مجلد التخزين جاهز على الخادم.' : 'تنبيه: مجلد التخزين غير قابل للكتابة على الخادم.' }}
-          <span dir="ltr">({{ status.store }})</span>
-        </p>
-      </section>
+    @if (uploadsUnavailable()) {
+      <p class="pm-alert pm-alert--error pm-mt" role="status">
+        رفع الصور غير متاح حالياً. حاول مرة أخرى بعد قليل.
+      </p>
     }
   `
 })
@@ -69,7 +65,8 @@ export class ProviderDashboardComponent {
   private readonly api = inject(ProviderApiService);
 
   readonly facility = signal<ProviderFacilityDetail | null>(null);
-  readonly images = signal<ImageStatus | null>(null);
+  /** Only a failed probe is worth showing; a working one is not the provider's business. */
+  readonly uploadsUnavailable = signal(false);
 
   constructor() {
     this.api.getFacility().subscribe({
@@ -77,8 +74,8 @@ export class ProviderDashboardComponent {
       error: () => this.facility.set(null)
     });
     this.api.imageStatus().subscribe({
-      next: (status) => this.images.set(status),
-      error: () => this.images.set(null)
+      next: (status) => this.uploadsUnavailable.set(!status.writable),
+      error: () => this.uploadsUnavailable.set(false)
     });
   }
 }

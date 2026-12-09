@@ -324,20 +324,41 @@ textarea:focus-visible,
 
 .pm-portal__tabs-inner {
   display: flex;
-  gap: var(--pm-gutter-lg);
-  overflow-x: auto;
+  align-items: center;
+  gap: var(--pm-gutter-sm);
+  overflow: visible;
 }
 
 .pm-portal__tabs a {
-  padding-block: 12px;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  margin-block: 8px;
+  border-radius: 999px;
   color: var(--pm-on-primary-container);
-  border-bottom: 3px solid transparent;
   white-space: nowrap;
 
   &.is-active {
-    color: var(--pm-on-primary);
-    border-bottom-color: var(--pm-secondary-container);
-    font-weight: 600;
+    background: var(--pm-secondary-container);
+    color: var(--pm-on-secondary-container);
+    font-weight: 700;
+  }
+}
+
+@media (max-width: 720px) {
+  .pm-portal__tabs-inner {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding-block: 8px;
+  }
+
+  .pm-portal__tabs a {
+    justify-content: center;
+    margin: 0;
+    padding: 8px 6px;
+    font-size: 13px;
+    text-align: center;
   }
 }
 
@@ -691,5 +712,73 @@ textarea:focus-visible,
     border-radius: 12px;
     border: 1px solid var(--pm-outline-variant);
     background: var(--pm-surface-container);
+  }
+}
+
+@media (max-width: 767px) {
+  .pm-table thead {
+    display: none;
+  }
+
+  .pm-table,
+  .pm-table tbody,
+  .pm-table tr,
+  .pm-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .pm-table tr {
+    padding: var(--pm-gutter-md);
+    border-bottom: 1px solid var(--pm-surface-container);
+  }
+
+  .pm-table tr:last-child {
+    border-bottom: none;
+  }
+
+  .pm-table td {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    gap: var(--pm-gutter-sm);
+    padding: 6px 0;
+    border: none;
+    white-space: normal;
+
+    &::before {
+      content: attr(data-label);
+      color: var(--pm-on-surface-variant);
+      font-size: 12px;
+    }
+
+    &:first-child {
+      font-weight: 700;
+      padding-bottom: 10px;
+    }
+  }
+
+  .pm-table td[data-label='']::before {
+    content: none;
+  }
+
+  .pm-table__actions {
+    display: flex;
+    gap: var(--pm-gutter-sm);
+    padding-top: 10px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 900px) {
+  .pm-table {
+    font-size: 13px;
+  }
+
+  .pm-table th,
+  .pm-table td {
+    padding: 8px 10px;
+  }
+
+  .pm-table td:first-child {
+    white-space: normal;
   }
 }

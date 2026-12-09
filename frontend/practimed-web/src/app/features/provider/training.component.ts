@@ -35,12 +35,12 @@ import { ProviderImage, TrainingListItem } from '../../core/provider/provider.mo
         <tbody>
           @for (item of items(); track item.id) {
             <tr>
-              <td>{{ item.titleAr }}</td>
-              <td>{{ item.specialtyNameAr }}</td>
-              <td>{{ item.durationAr || '—' }}</td>
-              <td>{{ item.isAvailable ? 'متاحة' : 'غير متاحة' }}</td>
-              <td class="tabular-nums">{{ item.imageCount }}</td>
-              <td class="pm-table__actions">
+              <td data-label="الفرصة">{{ item.titleAr }}</td>
+              <td data-label="التخصص">{{ item.specialtyNameAr }}</td>
+              <td data-label="المدة">{{ item.durationAr || '—' }}</td>
+              <td data-label="الحالة">{{ item.isAvailable ? 'متاحة' : 'غير متاحة' }}</td>
+              <td data-label="الصور" class="tabular-nums">{{ item.imageCount }}</td>
+              <td class="pm-table__actions" data-label="">
                 <button type="button" class="pm-btn pm-btn--ghost" (click)="startEdit(item.id)">تعديل</button>
                 <button type="button" class="pm-btn pm-btn--danger" (click)="remove(item)">حذف</button>
               </td>
