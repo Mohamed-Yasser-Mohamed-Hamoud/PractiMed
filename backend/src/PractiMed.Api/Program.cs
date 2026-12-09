@@ -404,10 +404,11 @@ static bool IsClientRoute(PathString path)
 
     var value = path.Value!.TrimEnd('/');
 
-    return value is "/search" or "/facilities" or "/equipment" or "/training"
+    return value is "/search" or "/facilities" or "/equipment" or "/training" or "/provider"
         || value.StartsWith("/facilities/", StringComparison.Ordinal)
         || value.StartsWith("/equipment/", StringComparison.Ordinal)
-        || value.StartsWith("/training/", StringComparison.Ordinal);
+        || value.StartsWith("/training/", StringComparison.Ordinal)
+        || value.StartsWith("/provider/", StringComparison.Ordinal);
 }
 
 /// <summary>Exposed so integration tests can host the real application with WebApplicationFactory.</summary>
