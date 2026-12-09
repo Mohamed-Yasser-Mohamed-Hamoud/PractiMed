@@ -130,18 +130,20 @@
         </button>
       </div>
       <div class="pm-modal__body">
-        <span class="pm-badge pm-badge--teal">المرحلة الثانية قريباً</span>
         <p class="text-body-md">
-          تركز المرحلة الحالية من منصة <strong dir="ltr">PractiMed</strong> على تجربة الطلاب والباحثين لاستكشاف الأجهزة الطبية وفرص التدريب العملي مجاناً بدون تسجيل.
+          بوابة مقدمي الخدمة متاحة الآن: سجّل منشأتك، وأضف أجهزتك وفرص التدريب، وعدّل ملفك التعريفي.
         </p>
         <p class="text-body-sm pm-text-muted">
-          ستُتاح بوابة تسجيل وإدارة المعامل والمستشفيات الخاصة وإضافة الأجهزة والدورات التدريبية في المرحلة الثانية من التطوير مع التحقق الكامل من الهوية والصلاحيات.
+          تُنشر المنشأة الجديدة بحالة "قيد المراجعة" ولا تظهر للزوار حتى تُعتمد.
         </p>
       </div>
       <div class="pm-modal__footer">
-        <button type="button" (click)="closeProviderModal()" class="pm-btn pm-btn--primary pm-btn--full">
-          حسناً، فهمت
-        </button>
+        <a routerLink="/provider/login" class="pm-btn pm-btn--primary pm-btn--full" (click)="closeProviderModal()">
+          دخول مقدمي الخدمة
+        </a>
+        <a routerLink="/provider/register" class="pm-btn pm-btn--outline pm-btn--full" (click)="closeProviderModal()">
+          تسجيل منشأة جديدة
+        </a>
       </div>
     </div>
   </div>

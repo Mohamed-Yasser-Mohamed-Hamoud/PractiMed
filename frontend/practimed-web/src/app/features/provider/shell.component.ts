@@ -1,0 +1,64 @@
+import { Component, computed, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ProviderAuthService } from '../../core/provider/provider-auth.service';
+
+/** Chrome around every signed-in portal screen: who is signed in, which facility, and the tabs. */
+@Component({
+  selector: 'app-provider-shell',
+  standalone: true,
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  template: `
+    <div class="pm-portal">
+      <header class="pm-portal__bar">
+        <div class="pm-container pm-portal__bar-inner">
+          <a routerLink="/" class="pm-portal__brand" aria-label="PractiMed">
+            <span class="material-symbols-outlined" aria-hidden="true">medical_services</span>
+            <span>PractiMed</span>
+          </a>
+
+          <div class="pm-portal__who">
+            @if (auth.me(); as me) {
+              <span class="pm-portal__name">{{ me.fullName }}</span>
+              @if (me.facility; as facility) {
+                <span class="pm-badge" [class.pm-badge--pending]="facility.approvalStatus !== 'Approved'">
+                  {{ facility.approvalStatus === 'Approved' ? 'منشأة معتمدة' : 'قيد المراجعة' }}
+                </span>
+              }
+            }
+            <button type="button" class="pm-btn pm-btn--ghost" (click)="signOut()">تسجيل الخروج</button>
+          </div>
+        </div>
+
+        <nav class="pm-portal__tabs" aria-label="أقسام بوابة المنشأة">
+          <div class="pm-container pm-portal__tabs-inner">
+            <a routerLink="/provider" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">لوحة المنشأة</a>
+            <a routerLink="/provider/facility" routerLinkActive="is-active">الملف التعريفي</a>
+            <a routerLink="/provider/equipment" routerLinkActive="is-active">الأجهزة</a>
+            <a routerLink="/provider/training" routerLinkActive="is-active">فرص التدريب</a>
+            <a routerLink="/provider/account" routerLinkActive="is-active">الحساب</a>
+          </div>
+        </nav>
+      </header>
+
+      <main class="pm-container pm-portal__main">
+        <router-outlet />
+      </main>
+    </div>
+  `
+})
+export class ProviderShellComponent {
+  readonly auth = inject(ProviderAuthService);
+  private readonly router = inject(Router);
+
+  readonly facilityName = computed(() => this.auth.me()?.facility?.nameAr ?? '');
+
+  signOut(): void {
+    this.auth.logout().subscribe({
+      next: () => this.router.navigateByUrl('/provider/login'),
+      error: () => {
+        this.auth.clear();
+        this.router.navigateByUrl('/provider/login');
+      }
+    });
+  }
+}
