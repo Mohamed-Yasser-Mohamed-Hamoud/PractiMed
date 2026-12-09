@@ -1,9 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="صورة توضيحية - صورة توضيحية">
-  <rect width="400" height="300" fill="#F8F9FF"/>
-  <g stroke="#C2C7CF" stroke-width="1" opacity="0.35">
-    <path d="M0 75h400M0 150h400M0 225h400M100 0v300M200 0v300M300 0v300"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="صورة توضيحية">
+  <rect width="800" height="450" fill="#F1F4F8"/>
+  <g transform="translate(200,40)">
+    <rect x="128" y="96" width="144" height="108" rx="10" fill="none" stroke="#0F3D66" stroke-width="6" opacity="0.32"/>
+    <circle cx="168" cy="130" r="14" fill="#006A61" opacity="0.3"/>
+    <path d="M136 190l44-40 26 24 20-16 34 32z" fill="#006A61" opacity="0.24"/>
   </g>
-  <rect x="128" y="96" width="144" height="108" rx="10" fill="none" stroke="#0F3D66" stroke-width="6" opacity="0.7"/><circle cx="168" cy="130" r="14" fill="#006A61" opacity="0.6"/><path d="M136 190l44-40 26 24 20-16 34 32z" fill="#006A61" opacity="0.45"/>
-  <text x="200" y="238" text-anchor="middle" font-family="IBM Plex Sans Arabic, system-ui, sans-serif" font-size="15" fill="#4A5A6A">صورة توضيحية</text>
-  <text x="200" y="260" text-anchor="middle" font-family="IBM Plex Sans Arabic, system-ui, sans-serif" font-size="12" fill="#6B7A8A">صورة توضيحية — لا تخص سجلاً بعينه</text>
 </svg>

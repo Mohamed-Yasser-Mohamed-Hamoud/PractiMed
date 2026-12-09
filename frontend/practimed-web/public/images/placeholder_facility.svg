@@ -1,9 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="منشأة - صورة توضيحية">
-  <rect width="400" height="300" fill="#F8F9FF"/>
-  <g stroke="#C2C7CF" stroke-width="1" opacity="0.35">
-    <path d="M0 75h400M0 150h400M0 225h400M100 0v300M200 0v300M300 0v300"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="منشأة - صورة توضيحية">
+  <rect width="800" height="450" fill="#F1F4F8"/>
+  <g transform="translate(200,40)">
+    <path d="M140 96h60v108h-60z" fill="#0F3D66" opacity="0.35"/>
+    <path d="M200 128h60v76h-60z" fill="#006A61" opacity="0.28"/>
+    <g fill="#F1F4F8"><rect x="152" y="110" width="14" height="14"/><rect x="174" y="110" width="14" height="14"/><rect x="152" y="134" width="14" height="14"/><rect x="174" y="134" width="14" height="14"/><rect x="152" y="158" width="14" height="14"/><rect x="174" y="158" width="14" height="14"/><rect x="212" y="142" width="14" height="14"/><rect x="234" y="142" width="14" height="14"/><rect x="212" y="166" width="14" height="14"/><rect x="234" y="166" width="14" height="14"/></g>
   </g>
-  <path d="M140 96h60v108h-60z" fill="#0F3D66" opacity="0.7"/><path d="M200 128h60v76h-60z" fill="#006A61" opacity="0.55"/><g fill="#F8F9FF"><rect x="152" y="110" width="14" height="14"/><rect x="174" y="110" width="14" height="14"/><rect x="152" y="134" width="14" height="14"/><rect x="174" y="134" width="14" height="14"/><rect x="152" y="158" width="14" height="14"/><rect x="174" y="158" width="14" height="14"/><rect x="212" y="142" width="14" height="14"/><rect x="234" y="142" width="14" height="14"/><rect x="212" y="166" width="14" height="14"/><rect x="234" y="166" width="14" height="14"/></g>
-  <text x="200" y="238" text-anchor="middle" font-family="IBM Plex Sans Arabic, system-ui, sans-serif" font-size="15" fill="#4A5A6A">منشأة</text>
-  <text x="200" y="260" text-anchor="middle" font-family="IBM Plex Sans Arabic, system-ui, sans-serif" font-size="12" fill="#6B7A8A">صورة توضيحية — لا تخص سجلاً بعينه</text>
 </svg>

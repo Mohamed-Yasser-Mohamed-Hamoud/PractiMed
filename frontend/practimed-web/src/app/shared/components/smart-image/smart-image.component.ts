@@ -12,6 +12,7 @@ import { ChangeDetectionStrategy, Component, computed, input, signal } from '@an
   template: `<img
     [src]="resolvedSrc()"
     [alt]="alt()"
+    [class.is-placeholder]="isPlaceholder()"
     [attr.loading]="loading()"
     decoding="async"
     (error)="onError()"
@@ -31,6 +32,15 @@ import { ChangeDetectionStrategy, Component, computed, input, signal } from '@an
         height: 100%;
         object-fit: cover;
       }
+
+      /* The placeholder is drawn whole, never cropped: it keeps the card's shape with a calm
+         neutral surface and the icon fully inside, whatever aspect ratio the container has. */
+      img.is-placeholder {
+        object-fit: contain;
+        background: #f1f4f8;
+        padding: 6%;
+        box-sizing: border-box;
+      }
     `
   ]
 })
@@ -41,6 +51,8 @@ export class SmartImageComponent {
   readonly loading = input<'lazy' | 'eager'>('lazy');
 
   private readonly failedSrc = signal<string | null>(null);
+
+  readonly isPlaceholder = computed(() => this.resolvedSrc() === this.fallback());
 
   readonly resolvedSrc = computed(() => {
     const value = this.src();

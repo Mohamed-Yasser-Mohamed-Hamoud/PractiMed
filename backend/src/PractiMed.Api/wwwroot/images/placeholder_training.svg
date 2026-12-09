@@ -1,9 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="فرصة تدريب - صورة توضيحية">
-  <rect width="400" height="300" fill="#F8F9FF"/>
-  <g stroke="#C2C7CF" stroke-width="1" opacity="0.35">
-    <path d="M0 75h400M0 150h400M0 225h400M100 0v300M200 0v300M300 0v300"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="فرصة تدريب - صورة توضيحية">
+  <rect width="800" height="450" fill="#F1F4F8"/>
+  <g transform="translate(200,60)">
+    <path d="M200 92l92 40-92 40-92-40z" fill="#0F3D66" opacity="0.35"/>
+    <path d="M140 150v34c0 16 27 28 60 28s60-12 60-28v-34l-60 26z" fill="#006A61" opacity="0.28"/>
   </g>
-  <path d="M200 92l92 40-92 40-92-40z" fill="#0F3D66" opacity="0.75"/><path d="M140 150v34c0 16 27 28 60 28s60-12 60-28v-34l-60 26z" fill="#006A61" opacity="0.55"/>
-  <text x="200" y="238" text-anchor="middle" font-family="IBM Plex Sans Arabic, system-ui, sans-serif" font-size="15" fill="#4A5A6A">فرصة تدريب</text>
-  <text x="200" y="260" text-anchor="middle" font-family="IBM Plex Sans Arabic, system-ui, sans-serif" font-size="12" fill="#6B7A8A">صورة توضيحية — لا تخص سجلاً بعينه</text>
 </svg>

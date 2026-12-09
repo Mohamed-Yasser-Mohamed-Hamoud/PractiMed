@@ -1,27 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="PractiMed Medical Facility Cover">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#002747"/>
-      <stop offset="65%" stop-color="#0F3D66"/>
-      <stop offset="100%" stop-color="#006A61"/>
-    </linearGradient>
-    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
-    </pattern>
-  </defs>
-  <rect width="1280" height="320" fill="url(#bg)"/>
-  <rect width="1280" height="320" fill="url(#grid)"/>
-  <circle cx="1060" cy="80" r="140" fill="#86F2E4" fill-opacity="0.08"/>
-  <circle cx="1140" cy="240" r="95" fill="#D2E4FF" fill-opacity="0.08"/>
-  <circle cx="180" cy="260" r="110" fill="#86F2E4" fill-opacity="0.07"/>
-  <!-- Stylized Laboratory Building & Medical Flask Motifs -->
-  <g transform="translate(880, 56)" fill="none" stroke="#86F2E4" stroke-width="2.5" stroke-opacity="0.35">
-    <rect x="0" y="30" width="220" height="170" rx="12" fill="#FFFFFF" fill-opacity="0.04"/>
-    <path d="M40 30 V10 H180 V30"/>
-    <rect x="30" y="65" width="45" height="35" rx="4"/>
-    <rect x="90" y="65" width="45" height="35" rx="4"/>
-    <rect x="150" y="65" width="45" height="35" rx="4"/>
-    <rect x="85" y="135" width="50" height="65" rx="4"/>
-    <path d="M110 42 V58 M102 50 H118" stroke="#86F2E4" stroke-width="3" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="منشأة - غلاف توضيحي">
+  <rect width="800" height="450" fill="#F1F4F8"/>
+  <g transform="translate(200,40)">
+    <path d="M140 96h60v108h-60z" fill="#0F3D66" opacity="0.3"/>
+    <path d="M200 128h60v76h-60z" fill="#006A61" opacity="0.24"/>
+    <g fill="#F1F4F8"><rect x="152" y="110" width="14" height="14"/><rect x="174" y="110" width="14" height="14"/><rect x="152" y="134" width="14" height="14"/><rect x="174" y="134" width="14" height="14"/><rect x="152" y="158" width="14" height="14"/><rect x="174" y="158" width="14" height="14"/><rect x="212" y="142" width="14" height="14"/><rect x="234" y="142" width="14" height="14"/><rect x="212" y="166" width="14" height="14"/><rect x="234" y="166" width="14" height="14"/></g>
   </g>
 </svg>
