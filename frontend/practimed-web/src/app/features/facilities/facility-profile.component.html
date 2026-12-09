@@ -1,0 +1,283 @@
+<div class="pm-container pm-detail-page">
+  @if (loading()) {
+    <app-state-feedback kind="loading" message="جاري تحميل ملف المنشأة..." />
+  } @else if (notFound()) {
+    <app-state-feedback
+      kind="not-found"
+      title="ملف المنشأة غير موجود"
+      message="لم يتم العثور على المعمل أو المستشفى المطلوب."
+    />
+  } @else if (error()) {
+    <app-state-feedback kind="error" (retry)="loadFacility()" />
+  } @else if (facility(); as fac) {
+    <!-- Breadcrumb -->
+    <nav aria-label="مسار التنقل" class="pm-breadcrumb">
+      <a routerLink="/">الرئيسية</a>
+      <span>/</span>
+      <a routerLink="/facilities">ملفات المنشآت</a>
+      <span>/</span>
+      <span class="pm-breadcrumb__current">{{ fac.nameAr }}</span>
+    </nav>
+
+    <!-- Facility Cover & Identity Card -->
+    <section class="pm-card pm-facility-hero">
+      <div class="pm-facility-hero__cover">
+        <img
+          [src]="fac.images[0]?.imageUrl || '/images/facility_cover.svg'"
+          [alt]="fac.nameAr"
+        />
+      </div>
+
+      <div class="pm-facility-hero__head">
+        <div class="pm-facility-hero__identity">
+          <div class="pm-facility-hero__avatar">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              {{ fac.facilityTypeCode === 'PrivateHospital' ? 'local_hospital' : 'science' }}
+            </span>
+          </div>
+          <div>
+            <div class="pm-badges-row">
+              <h1 class="text-headline-md">{{ fac.nameAr }}</h1>
+              <span class="pm-badge pm-badge--blue">{{ fac.facilityTypeNameAr }}</span>
+              @if (fac.isDemoData) {
+                <span class="pm-badge pm-badge--neutral">نموذج تجريبي</span>
+              }
+            </div>
+            <div class="pm-meta-line">
+              <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+              <span>{{ fac.cityArea }} — محافظة {{ fac.governorateNameAr }}</span>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          (click)="setTab('contact')"
+          class="pm-btn pm-btn--secondary pm-btn--lg"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+          <span>تواصل مع المنشأة</span>
+        </button>
+      </div>
+
+      <div class="pm-facility-hero__notice">
+        <span class="material-symbols-outlined" aria-hidden="true">info</span>
+        <p class="text-body-sm">
+          جميع المعلومات والصور وقوائم الأجهزة والتدريب في هذا الملف مقدمة من المنشأة نفسها لأغراض التعريف والتواصل المباشر.
+        </p>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <div class="pm-tabs" role="tablist" aria-label="أقسام ملف المنشأة">
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeTab() === 'overview'"
+        (click)="setTab('overview')"
+        class="pm-tab"
+        [class.is-active]="activeTab() === 'overview'"
+      >
+        نظرة عامة
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeTab() === 'training'"
+        (click)="setTab('training')"
+        class="pm-tab"
+        [class.is-active]="activeTab() === 'training'"
+      >
+        التدريب العملي (<span class="tabular-nums">{{ fac.trainingOpportunities.length }}</span>)
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeTab() === 'equipment'"
+        (click)="setTab('equipment')"
+        class="pm-tab"
+        [class.is-active]="activeTab() === 'equipment'"
+      >
+        الأجهزة الطبية (<span class="tabular-nums">{{ fac.equipment.length }}</span>)
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeTab() === 'contact'"
+        (click)="setTab('contact')"
+        class="pm-tab"
+        [class.is-active]="activeTab() === 'contact'"
+      >
+        معلومات التواصل
+      </button>
+    </div>
+
+    <!-- Tab Panels -->
+    @if (activeTab() === 'overview') {
+      <section class="pm-detail-grid">
+        <div class="pm-card pm-detail-card">
+          <h2 class="text-headline-sm">نبذة عن المنشأة</h2>
+          <p class="text-body-lg pm-text-muted">{{ fac.descriptionAr }}</p>
+
+          <div class="pm-two-col">
+            <div class="pm-info-tile">
+              <span class="text-title-sm pm-info-tile__title">التخصصات المتاحة</span>
+              <p class="text-body-sm">
+                {{ fac.availableSpecialties.length > 0 ? fac.availableSpecialties.join('، ') : 'تواصل مع المنشأة لمعرفة التخصصات المتاحة' }}
+              </p>
+            </div>
+            <div class="pm-info-tile">
+              <span class="text-title-sm pm-info-tile__title">سياسة الإشراف</span>
+              <p class="text-body-sm">
+                {{ fac.supervisionPolicyAr || 'جميع الأنشطة العملية للطلاب تتم تحت إشراف متخصص داخل المنشأة.' }}
+              </p>
+            </div>
+          </div>
+
+          @if (fac.images.length > 1) {
+            <div class="pm-facility-gallery">
+              <h3 class="text-title-md">صور المنشأة</h3>
+              <div class="pm-two-col">
+                @for (img of fac.images; track img.id) {
+                  <div class="pm-facility-gallery__item">
+                    <img [src]="img.imageUrl" [alt]="img.altText || fac.nameAr" />
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <aside class="pm-card pm-detail-card">
+          <h3 class="text-title-md">بيانات الموقع والعمل</h3>
+          <div class="pm-facility-aside-meta">
+            <div class="pm-meta-line">
+              <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+              <span>{{ fac.address }}</span>
+            </div>
+            @if (fac.workingHours) {
+              <div class="pm-meta-line">
+                <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+                <span>{{ fac.workingHours }}</span>
+              </div>
+            }
+          </div>
+          <app-contact-panel
+            [contact]="fac.contact"
+            [isDemoData]="fac.isDemoData"
+            buttonLabel="عرض قنوات التواصل"
+          />
+        </aside>
+      </section>
+    } @else if (activeTab() === 'training') {
+      <section>
+        @if (fac.trainingOpportunities.length === 0) {
+          <app-state-feedback
+            kind="empty"
+            title="لا توجد فرص تدريب منشورة حالياً"
+            message="يمكنك التواصل مباشرة مع المنشأة للاستفسار عن المواعيد القادمة للتدريب العملي."
+          />
+        } @else {
+          <div class="pm-two-col">
+            @for (tr of fac.trainingOpportunities; track tr.id) {
+              <article class="pm-card pm-fac-listing-card">
+                <div>
+                  <img
+                    [src]="tr.primaryImageUrl || '/images/training_molecular.jpg'"
+                    [alt]="tr.titleAr"
+                    class="pm-fac-listing-card__img"
+                  />
+                  <div class="pm-fac-listing-card__body">
+                    <span class="pm-badge pm-badge--teal">{{ tr.specialtyNameAr }}</span>
+                    <h3 class="text-title-lg">{{ tr.titleAr }}</h3>
+                    <p class="text-body-sm pm-text-muted">
+                      @if (tr.durationAr) {
+                        المدة: {{ tr.durationAr }} •
+                      }
+                      {{ tr.isSupervised ? 'بإشراف متخصص' : 'التدريب العملي' }}
+                    </p>
+                  </div>
+                </div>
+                <div class="pm-fac-listing-card__footer">
+                  <span class="text-body-sm pm-text-muted">تواصل مع المعمل لمعرفة التفاصيل</span>
+                  <a [routerLink]="['/training', tr.id]" class="pm-btn pm-btn--primary">عرض التفاصيل</a>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    } @else if (activeTab() === 'equipment') {
+      <section>
+        @if (fac.equipment.length === 0) {
+          <app-state-feedback
+            kind="empty"
+            title="لا توجد أجهزة طبية منشورة حالياً"
+            message="يمكنك استكشاف أجهزة أخرى في نفس المحافظة عبر صفحة البحث."
+          />
+        } @else {
+          <div class="pm-two-col">
+            @for (eq of fac.equipment; track eq.id) {
+              <article class="pm-card pm-fac-listing-card">
+                <div>
+                  <img
+                    [src]="eq.primaryImageUrl || '/images/equip_chemistry_analyzer.jpg'"
+                    [alt]="eq.nameAr"
+                    class="pm-fac-listing-card__img pm-fac-listing-card__img--4x3"
+                  />
+                  <div class="pm-fac-listing-card__body">
+                    <div class="pm-badges-row">
+                      <span class="pm-badge pm-badge--teal">{{ eq.availabilityLabelAr }}</span>
+                      <span class="pm-badge pm-badge--blue">{{ eq.specialtyNameAr }}</span>
+                    </div>
+                    <h3 class="text-title-lg">{{ eq.nameAr }}</h3>
+                    <p class="text-body-sm pm-text-muted">{{ eq.categoryNameAr }}</p>
+                  </div>
+                </div>
+                <div class="pm-fac-listing-card__footer">
+                  <span class="text-body-sm pm-text-muted">تواصل مع المعمل لمعرفة التفاصيل</span>
+                  <a [routerLink]="['/equipment', eq.id]" class="pm-btn pm-btn--primary">عرض التفاصيل</a>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    } @else {
+      <section id="contact" class="pm-card pm-detail-card pm-contact-tab">
+        <h2 class="text-headline-sm">قنوات التواصل المباشر</h2>
+        <p class="text-body-md pm-text-muted">
+          يرجى التواصل مباشرة مع إدارة المنشأة لتأكيد المواعيد، شروط الحضور، وتفاصيل الإشراف قبل الزيارة.
+        </p>
+        <div class="pm-meta-line">
+          <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+          <span>{{ fac.address }}</span>
+        </div>
+        @if (fac.workingHours) {
+          <div class="pm-meta-line">
+            <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+            <span>{{ fac.workingHours }}</span>
+          </div>
+        }
+        <app-contact-panel
+          [contact]="fac.contact"
+          [isDemoData]="fac.isDemoData"
+          [startExpanded]="true"
+          buttonLabel="إظهار / إخفاء قنوات التواصل"
+        />
+      </section>
+    }
+
+    <!-- Mobile Sticky CTA -->
+    <div class="pm-mobile-sticky-cta">
+      <button
+        type="button"
+        (click)="setTab('contact')"
+        class="pm-btn pm-btn--secondary pm-mobile-sticky-cta__primary"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+        <span>تواصل مع المنشأة</span>
+      </button>
+    </div>
+  }
+</div>

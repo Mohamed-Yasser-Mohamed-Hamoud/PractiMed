@@ -1,0 +1,64 @@
+:root {
+  // Light Color Tokens (from Stitch design_system.md)
+  --pm-primary: #002747;
+  --pm-on-primary: #FFFFFF;
+  --pm-primary-container: #0F3D66;
+  --pm-on-primary-container: #D2E4FF;
+
+  --pm-secondary: #006A61;
+  --pm-on-secondary: #FFFFFF;
+  --pm-secondary-container: #86F2E4;
+  --pm-on-secondary-container: #003732;
+
+  --pm-tertiary: #3C1E00;
+  --pm-on-tertiary: #FFFFFF;
+  --pm-tertiary-container: #FFEEE1;
+  --pm-on-tertiary-container: #4B2800;
+
+  --pm-error: #BA1A1A;
+  --pm-on-error: #FFFFFF;
+  --pm-error-container: #FFDAD6;
+  --pm-on-error-container: #93000A;
+
+  --pm-background: #F8F9FF;
+  --pm-on-background: #0D1C2E;
+  --pm-surface: #F8F9FF;
+  --pm-surface-dim: #CCDBF3;
+  --pm-surface-bright: #F8F9FF;
+  --pm-surface-container-lowest: #FFFFFF;
+  --pm-surface-container-low: #EFF4FF;
+  --pm-surface-container: #E6EEFF;
+  --pm-surface-container-high: #DCE9FF;
+  --pm-surface-container-highest: #D5E3FC;
+  --pm-on-surface: #0D1C2E;
+  --pm-surface-variant: #DFE2EC;
+  --pm-on-surface-variant: #42474E;
+  --pm-outline: #73777F;
+  --pm-outline-variant: #C2C7CF;
+
+  // Typography
+  --pm-font-sans: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif;
+  --pm-font-mono: 'IBM Plex Mono', monospace;
+
+  // Spacing
+  --pm-gutter-xs: 4px;
+  --pm-gutter-sm: 8px;
+  --pm-gutter-md: 16px;
+  --pm-gutter-lg: 24px;
+  --pm-gutter-xl: 32px;
+  --pm-section: 56px;
+  --pm-page-margin: 24px;
+  --pm-max-width: 1280px;
+
+  // Radii
+  --pm-radius-sm: 6px;
+  --pm-radius: 8px;
+  --pm-radius-md: 12px;
+  --pm-radius-lg: 16px;
+  --pm-radius-xl: 20px;
+  --pm-radius-full: 9999px;
+
+  // Motion
+  --pm-motion-state: 120ms ease-out;
+  --pm-motion-enter: 220ms cubic-bezier(0.2, 0, 0, 1);
+}

@@ -1,0 +1,268 @@
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
+import {
+  EquipmentCategory,
+  FacilityType,
+  Governorate,
+  PagedResult,
+  SearchFilters,
+  SearchResultItem,
+  Specialty
+} from '../../core/models/practimed.models';
+import { PractiMedApiService } from '../../core/services/practimed-api.service';
+import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
+import { StateFeedbackComponent } from '../../shared/components/state-feedback/state-feedback.component';
+import { TrustBannerComponent } from '../../shared/components/trust-banner/trust-banner.component';
+
+interface ActiveChip {
+  key: string;
+  label: string;
+}
+
+@Component({
+  selector: 'app-search',
+  standalone: true,
+  imports: [ReactiveFormsModule, RouterLink, PaginationComponent, StateFeedbackComponent, TrustBannerComponent],
+  templateUrl: './search.component.html',
+  styleUrl: './search.component.scss'
+})
+export class SearchComponent implements OnInit {
+  private readonly api = inject(PractiMedApiService);
+  private readonly fb = inject(FormBuilder);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+
+  readonly governorates = signal<Governorate[]>([]);
+  readonly specialties = signal<Specialty[]>([]);
+  readonly categories = signal<EquipmentCategory[]>([]);
+  readonly facilityTypes = signal<FacilityType[]>([]);
+
+  readonly loading = signal(true);
+  readonly error = signal(false);
+  readonly results = signal<PagedResult<SearchResultItem> | null>(null);
+  readonly currentPage = signal(1);
+  readonly mobileSheetOpen = signal(false);
+
+  readonly pageSize = 6;
+
+  readonly filterForm = this.fb.group({
+    q: [''],
+    type: ['all' as 'all' | 'training' | 'equipment'],
+    specialtyId: ['' as string],
+    categoryId: ['' as string],
+    governorateId: ['' as string],
+    facilityTypeId: ['' as string],
+    supervisedOnly: [false],
+    availableOnly: [false],
+    sort: ['training-first']
+  });
+
+  readonly activeChips = computed<ActiveChip[]>(() => {
+    // Depend on results() so chips re-evaluate whenever a search completes
+    this.results();
+    const v = this.filterForm.getRawValue();
+    const chips: ActiveChip[] = [];
+
+    if (v.q?.trim()) {
+      chips.push({ key: 'q', label: `بحث: ${v.q.trim()}` });
+    }
+    if (v.type && v.type !== 'all') {
+      chips.push({
+        key: 'type',
+        label: v.type === 'training' ? 'تدريب عملي' : 'أجهزة طبية'
+      });
+    }
+    if (v.specialtyId) {
+      const spec = this.specialties().find((s) => s.id === Number(v.specialtyId));
+      if (spec) chips.push({ key: 'specialtyId', label: spec.nameAr });
+    }
+    if (v.categoryId) {
+      const cat = this.categories().find((c) => c.id === Number(v.categoryId));
+      if (cat) chips.push({ key: 'categoryId', label: cat.nameAr });
+    }
+    if (v.governorateId) {
+      const gov = this.governorates().find((g) => g.id === Number(v.governorateId));
+      if (gov) chips.push({ key: 'governorateId', label: gov.nameAr });
+    }
+    if (v.facilityTypeId) {
+      const ft = this.facilityTypes().find((f) => f.id === Number(v.facilityTypeId));
+      if (ft) chips.push({ key: 'facilityTypeId', label: ft.nameAr });
+    }
+    if (v.supervisedOnly) {
+      chips.push({ key: 'supervisedOnly', label: 'تحت إشراف عملي فقط' });
+    }
+    if (v.availableOnly) {
+      chips.push({ key: 'availableOnly', label: 'المتاح حالياً فقط' });
+    }
+    return chips;
+  });
+
+  ngOnInit(): void {
+    forkJoin({
+      governorates: this.api.getGovernorates(),
+      specialties: this.api.getSpecialties(),
+      categories: this.api.getEquipmentCategories(),
+      facilityTypes: this.api.getFacilityTypes()
+    }).subscribe({
+      next: (lookups) => {
+        this.governorates.set(lookups.governorates);
+        this.specialties.set(lookups.specialties);
+        this.categories.set(lookups.categories);
+        this.facilityTypes.set(lookups.facilityTypes);
+      },
+      error: () => {
+        // Non-blocking: search results call will also report error if API is down
+      }
+    });
+
+    this.route.queryParams.subscribe((params) => {
+      const typeParam = params['type'];
+      const validType: 'all' | 'training' | 'equipment' =
+        typeParam === 'training' || typeParam === 'equipment' ? typeParam : 'all';
+
+      this.filterForm.patchValue(
+        {
+          q: params['q'] ?? '',
+          type: validType,
+          specialtyId: params['specialtyId'] ?? '',
+          categoryId: params['categoryId'] ?? '',
+          governorateId: params['governorateId'] ?? '',
+          facilityTypeId: params['facilityTypeId'] ?? '',
+          supervisedOnly: params['supervisedOnly'] === 'true',
+          availableOnly: params['availableOnly'] === 'true',
+          sort: params['sort'] ?? 'training-first'
+        },
+        { emitEvent: false }
+      );
+
+      const page = Number(params['page']) > 0 ? Number(params['page']) : 1;
+      this.currentPage.set(page);
+      this.executeSearch(page);
+    });
+  }
+
+  onFilterSubmit(): void {
+    this.mobileSheetOpen.set(false);
+    this.updateUrlAndSearch(1);
+  }
+
+  onFilterChanged(): void {
+    if (!this.mobileSheetOpen()) {
+      this.updateUrlAndSearch(1);
+    }
+  }
+
+  onPageChange(page: number): void {
+    this.updateUrlAndSearch(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  clearKeyword(): void {
+    this.filterForm.patchValue({ q: '' });
+    this.updateUrlAndSearch(1);
+  }
+
+  removeChip(key: string): void {
+    switch (key) {
+      case 'q':
+        this.filterForm.patchValue({ q: '' });
+        break;
+      case 'type':
+        this.filterForm.patchValue({ type: 'all' });
+        break;
+      case 'specialtyId':
+        this.filterForm.patchValue({ specialtyId: '' });
+        break;
+      case 'categoryId':
+        this.filterForm.patchValue({ categoryId: '' });
+        break;
+      case 'governorateId':
+        this.filterForm.patchValue({ governorateId: '' });
+        break;
+      case 'facilityTypeId':
+        this.filterForm.patchValue({ facilityTypeId: '' });
+        break;
+      case 'supervisedOnly':
+        this.filterForm.patchValue({ supervisedOnly: false });
+        break;
+      case 'availableOnly':
+        this.filterForm.patchValue({ availableOnly: false });
+        break;
+    }
+    this.updateUrlAndSearch(1);
+  }
+
+  resetAllFilters(): void {
+    this.mobileSheetOpen.set(false);
+    this.filterForm.reset({
+      q: '',
+      type: 'all',
+      specialtyId: '',
+      categoryId: '',
+      governorateId: '',
+      facilityTypeId: '',
+      supervisedOnly: false,
+      availableOnly: false,
+      sort: 'training-first'
+    });
+    this.updateUrlAndSearch(1);
+  }
+
+  retrySearch(): void {
+    this.executeSearch(this.currentPage());
+  }
+
+  private updateUrlAndSearch(page: number): void {
+    const v = this.filterForm.getRawValue();
+    const queryParams: Record<string, string> = {};
+
+    if (v.q?.trim()) queryParams['q'] = v.q.trim();
+    if (v.type && v.type !== 'all') queryParams['type'] = v.type;
+    if (v.specialtyId) queryParams['specialtyId'] = v.specialtyId;
+    if (v.categoryId) queryParams['categoryId'] = v.categoryId;
+    if (v.governorateId) queryParams['governorateId'] = v.governorateId;
+    if (v.facilityTypeId) queryParams['facilityTypeId'] = v.facilityTypeId;
+    if (v.supervisedOnly) queryParams['supervisedOnly'] = 'true';
+    if (v.availableOnly) queryParams['availableOnly'] = 'true';
+    if (v.sort && v.sort !== 'training-first') queryParams['sort'] = v.sort;
+    if (page > 1) queryParams['page'] = String(page);
+
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams
+    });
+  }
+
+  private executeSearch(page: number): void {
+    const v = this.filterForm.getRawValue();
+    const filters: SearchFilters = {
+      q: v.q?.trim() || undefined,
+      type: v.type || 'all',
+      specialtyId: v.specialtyId ? Number(v.specialtyId) : null,
+      categoryId: v.categoryId ? Number(v.categoryId) : null,
+      governorateId: v.governorateId ? Number(v.governorateId) : null,
+      facilityTypeId: v.facilityTypeId ? Number(v.facilityTypeId) : null,
+      supervisedOnly: Boolean(v.supervisedOnly),
+      availableOnly: Boolean(v.availableOnly),
+      sort: v.sort || 'training-first',
+      page,
+      pageSize: this.pageSize
+    };
+
+    this.loading.set(true);
+    this.error.set(false);
+
+    this.api.search(filters).subscribe({
+      next: (res) => {
+        this.results.set(res);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set(true);
+        this.loading.set(false);
+      }
+    });
+  }
+}

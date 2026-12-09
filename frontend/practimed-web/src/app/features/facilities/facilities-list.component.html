@@ -1,0 +1,75 @@
+<div class="pm-container pm-facilities-page">
+  <div class="pm-facilities-header">
+    <div>
+      <h1 class="text-headline-md">ملفات المعامل والمستشفيات الخاصة</h1>
+      <p class="text-body-md pm-text-muted">
+        استعرض المنشآت المسجلة واطلع على فرص التدريب العملي والأجهزة الطبية المتاحة في كل منشأة.
+      </p>
+    </div>
+
+    <form [formGroup]="filterForm" class="pm-facilities-filter">
+      <label for="fac-gov" class="text-title-sm">المحافظة:</label>
+      <select id="fac-gov" formControlName="governorateId" (change)="loadPage(1)" class="pm-select">
+        <option value="">كل المحافظات</option>
+        @for (gov of governorates(); track gov.id) {
+          <option [value]="gov.id">{{ gov.nameAr }}</option>
+        }
+      </select>
+    </form>
+  </div>
+
+  @if (loading()) {
+    <app-state-feedback kind="loading" message="جاري تحميل قائمة المنشآت..." />
+  } @else if (error()) {
+    <app-state-feedback kind="error" (retry)="loadPage()" />
+  } @else if (facilities(); as res) {
+    @if (res.items.length === 0) {
+      <app-state-feedback
+        kind="empty"
+        title="لا توجد منشآت في هذه المحافظة حالياً"
+        message="جرب اختيار محافظة أخرى أو عرض كل المحافظات."
+        actionLabel="عرض كل المنشآت"
+        (action)="resetFilter()"
+      />
+    } @else {
+      <div class="pm-facilities-grid">
+        @for (fac of res.items; track fac.id) {
+          <article class="pm-card pm-facility-card">
+            <div>
+              <div class="pm-facility-card__media">
+                <img [src]="fac.coverImageUrl || '/images/facility_cover.svg'" [alt]="fac.nameAr" />
+              </div>
+              <div class="pm-facility-card__body">
+                <div class="pm-badges-row">
+                  <span class="pm-badge pm-badge--blue">{{ fac.facilityTypeNameAr }}</span>
+                  @if (fac.isDemoData) {
+                    <span class="pm-badge pm-badge--neutral">نموذج تجريبي</span>
+                  }
+                </div>
+                <h2 class="text-title-lg">{{ fac.nameAr }}</h2>
+                <p class="text-body-sm pm-text-muted">{{ fac.cityArea }} — {{ fac.governorateNameAr }}</p>
+                <div class="pm-facility-card__counts text-body-sm">
+                  <span>فرص التدريب: <strong class="tabular-nums">{{ fac.trainingCount }}</strong></span>
+                  <span>الأجهزة المتاحة: <strong class="tabular-nums">{{ fac.equipmentCount }}</strong></span>
+                </div>
+              </div>
+            </div>
+            <footer class="pm-facility-card__footer">
+              <a [routerLink]="['/facilities', fac.id]" class="pm-btn pm-btn--primary pm-btn--full">
+                عرض ملف المنشأة
+              </a>
+            </footer>
+          </article>
+        }
+      </div>
+
+      <app-pagination
+        [currentPage]="res.page"
+        [totalPages]="res.totalPages"
+        (pageChange)="loadPage($event)"
+      />
+    }
+  }
+
+  <app-trust-banner />
+</div>

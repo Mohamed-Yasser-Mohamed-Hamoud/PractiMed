@@ -1,0 +1,18 @@
+<footer class="pm-footer">
+  <div class="pm-container pm-footer__inner">
+    <div class="pm-footer__brand">
+      <span class="text-title-md pm-footer__title">PractiMed — مصر</span>
+      <p class="text-body-sm pm-footer__subtitle">
+        منصة اكتشاف وتواصل مباشر للتدريب العملي والأجهزة الطبية — مجانية بالكامل للطلاب والمعامل والمستشفيات الخاصة.
+      </p>
+    </div>
+
+    <nav aria-label="روابط التذييل" class="pm-footer__links">
+      <a routerLink="/" fragment="how-it-works" class="pm-footer__link">عن المنصة</a>
+      <a routerLink="/search" class="pm-footer__link">البحث والاستكشاف</a>
+      <a routerLink="/search" [queryParams]="{ type: 'training' }" class="pm-footer__link">التدريب العملي</a>
+      <a routerLink="/search" [queryParams]="{ type: 'equipment' }" class="pm-footer__link">الأجهزة الطبية</a>
+      <a routerLink="/facilities" class="pm-footer__link">ملفات المنشآت</a>
+    </nav>
+  </div>
+</footer>

@@ -1,0 +1,38 @@
+.pm-training-hero {
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+}
+
+.pm-skill-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pm-gutter-sm);
+
+  &__icon {
+    font-size: 20px;
+    color: var(--pm-secondary);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+}
+
+.pm-info-tile--wide {
+  @media (min-width: 768px) {
+    grid-column: span 2;
+  }
+}
+
+.pm-facility-link {
+  color: var(--pm-primary);
+  display: inline-block;
+  margin-block: 4px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

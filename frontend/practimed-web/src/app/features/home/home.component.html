@@ -1,0 +1,324 @@
+<!-- Hero Section -->
+<section class="pm-hero">
+  <div class="pm-container pm-hero__grid">
+    <div class="pm-hero__content">
+      <div class="pm-badge pm-badge--teal pm-badge--pill pm-hero__pill">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <span>منصة تواصل مباشر لطلاب التخصصات الطبية في مصر — تصفح مجاني بدون حساب</span>
+      </div>
+
+      <h1 class="text-display-lg pm-hero__title">
+        اكتشف فرص التدريب العملي والأجهزة الطبية في المعامل والمستشفيات
+      </h1>
+
+      <p class="text-body-lg pm-hero__subtitle">
+        وصل للمعامل والمستشفيات الخاصة اللي بتوفر فرص تدريب عملي وإمكانية استخدام الأجهزة الطبية تحت إشراف متخصص.
+      </p>
+
+      <form [formGroup]="searchForm" (ngSubmit)="onSearchSubmit()" role="search" class="pm-searchbar">
+        <span class="material-symbols-outlined pm-searchbar__icon" aria-hidden="true">search</span>
+        <input
+          type="search"
+          formControlName="q"
+          aria-label="ابحث عن جهاز، تخصص، أو فرصة تدريب"
+          placeholder="ابحث عن جهاز، تخصص، أو فرصة تدريب..."
+          class="pm-searchbar__input"
+        />
+        <button type="submit" class="pm-btn pm-btn--primary pm-btn--lg pm-searchbar__btn">
+          ابحث الآن
+        </button>
+      </form>
+
+      <div class="pm-hero__shortcuts">
+        <span class="pm-hero__shortcuts-label">عمليات بحث شائعة:</span>
+        <a routerLink="/search" [queryParams]="{ q: 'PCR' }" class="pm-chip">جهاز PCR</a>
+        <a routerLink="/search" [queryParams]="{ q: 'CBC' }" class="pm-chip">تحاليل أمراض الدم CBC</a>
+        <a routerLink="/search" [queryParams]="{ q: 'الميكروبيولوجي' }" class="pm-chip">ميكروبيولوجي</a>
+        <a routerLink="/search" [queryParams]="{ q: 'الكيمياء الإكلينيكية' }" class="pm-chip">الكيمياء الإكلينيكية</a>
+        <a routerLink="/search" class="pm-chip">كل المحافظات</a>
+      </div>
+    </div>
+
+    <div class="pm-hero__media">
+      <div class="pm-hero__media-card">
+        <img
+          src="/images/hero_lab_training.jpg"
+          alt="تدريب عملي لطلاب التخصصات الطبية داخل معمل تحاليل حديث تحت إشراف متخصص"
+          class="pm-hero__media-img"
+        />
+        <div class="pm-hero__media-caption">
+          <span class="text-body-sm">صورة توضيحية للتدريب المعملي تحت إشراف متخصص</span>
+          <span class="pm-hero__media-badge">إشراف مباشر</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+@if (loading()) {
+  <section class="pm-section pm-container">
+    <app-state-feedback kind="loading" message="جاري تحميل التخصصات والفرص التدريبية والأجهزة..." />
+  </section>
+} @else if (error()) {
+  <section class="pm-section pm-container">
+    <app-state-feedback kind="error" (retry)="loadOverview()" />
+  </section>
+} @else if (overview(); as data) {
+  <!-- Explore by Specialty -->
+  <section class="pm-section pm-container">
+    <div class="pm-section__header">
+      <div>
+        <h2 class="text-headline-md">استكشف حسب التخصص الطبي</h2>
+        <p class="text-body-md pm-text-muted">اختر التخصص المناسب لدراستك أو لمشروع التخرج لاستعراض التدريب والأجهزة المتاحة.</p>
+      </div>
+    </div>
+
+    <div class="pm-specialties-grid">
+      @for (spec of data.specialties; track spec.id; let i = $index) {
+        <a
+          routerLink="/search"
+          [queryParams]="{ specialtyId: spec.id }"
+          class="pm-card pm-specialty-card"
+        >
+          <span class="pm-specialty-card__icon" [class.is-teal]="i % 2 === 1">
+            <span class="material-symbols-outlined" aria-hidden="true">{{ spec.iconName }}</span>
+          </span>
+          <h3 class="text-title-sm">{{ spec.nameAr }}</h3>
+        </a>
+      }
+    </div>
+  </section>
+
+  <!-- Featured Practical Training -->
+  <section id="featured-training" class="pm-section pm-section--alt">
+    <div class="pm-container">
+      <div class="pm-section__header pm-section__header--split">
+        <div>
+          <h2 class="text-headline-md">فرص التدريب العملي المميزة</h2>
+          <p class="text-body-md pm-text-muted">
+            برامج وورش عمل منظمة تقدمها المعامل والمستشفيات الخاصة — البيانات الحالية نماذج تجريبية للتوضيح.
+          </p>
+        </div>
+        <a routerLink="/search" [queryParams]="{ type: 'training' }" class="pm-link-arrow">
+          <span>عرض جميع فرص التدريب</span>
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        </a>
+      </div>
+
+      <div class="pm-cards-grid">
+        @for (tr of data.featuredTrainings; track tr.id) {
+          <article class="pm-card pm-listing-card">
+            <div class="pm-listing-card__top">
+              <div class="pm-listing-card__media pm-listing-card__media--16x9">
+                <img
+                  [src]="tr.primaryImageUrl || '/images/training_molecular.jpg'"
+                  [alt]="tr.titleAr"
+                />
+              </div>
+              <div class="pm-listing-card__body">
+                <div class="pm-listing-card__badges">
+                  <span class="pm-badge pm-badge--teal">{{ tr.specialtyNameAr }}</span>
+                  @if (tr.isDemoData) {
+                    <span class="pm-badge pm-badge--neutral">نموذج تجريبي</span>
+                  }
+                </div>
+                <h3 class="text-title-lg pm-listing-card__title">{{ tr.titleAr }}</h3>
+                <a [routerLink]="['/facilities', tr.facilityId]" class="text-body-sm pm-listing-card__facility">
+                  {{ tr.facilityNameAr }}
+                </a>
+                <div class="pm-listing-card__meta">
+                  <div class="pm-meta-row">
+                    <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+                    <span>{{ tr.cityArea }}، {{ tr.governorateNameAr }}</span>
+                  </div>
+                  @if (tr.durationAr) {
+                    <div class="pm-meta-row">
+                      <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+                      <span>المدة: {{ tr.durationAr }} (بإشراف متخصص)</span>
+                    </div>
+                  }
+                  @if (tr.certificateInfoAr) {
+                    <div class="pm-meta-row">
+                      <span class="material-symbols-outlined" aria-hidden="true">workspace_premium</span>
+                      <span>{{ tr.certificateInfoAr }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+            <footer class="pm-listing-card__footer">
+              <span class="text-body-sm pm-text-muted">تواصل مع المعمل لمعرفة التفاصيل</span>
+              <a [routerLink]="['/training', tr.id]" class="pm-btn pm-btn--primary">
+                عرض التفاصيل
+              </a>
+            </footer>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Explore Medical Equipment -->
+  <section id="medical-equipment" class="pm-section pm-container">
+    <div class="pm-section__header pm-section__header--split">
+      <div>
+        <h2 class="text-headline-md">استكشف الأجهزة الطبية المتاحة للتدريب</h2>
+        <p class="text-body-md pm-text-muted">
+          أجهزة معملية وتشخيصية متاحة للاستخدام العملي أو لمشاريع التخرج تحت إشراف طاقم المنشأة.
+        </p>
+      </div>
+      <a routerLink="/search" [queryParams]="{ type: 'equipment' }" class="pm-link-arrow">
+        <span>تصفح كل الأجهزة</span>
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      </a>
+    </div>
+
+    <div class="pm-cards-grid">
+      @for (eq of data.featuredEquipment; track eq.id) {
+        <article class="pm-card pm-listing-card">
+          <div class="pm-listing-card__top">
+            <div class="pm-listing-card__media pm-listing-card__media--4x3">
+              <img
+                [src]="eq.primaryImageUrl || '/images/equip_chemistry_analyzer.jpg'"
+                [alt]="eq.nameAr"
+              />
+            </div>
+            <div class="pm-listing-card__body">
+              <div class="pm-listing-card__badges">
+                <span class="pm-badge pm-badge--teal">{{ eq.availabilityLabelAr }}</span>
+                <span class="pm-badge pm-badge--blue">{{ eq.specialtyNameAr }}</span>
+                @if (eq.isDemoData) {
+                  <span class="pm-badge pm-badge--neutral">نموذج تجريبي</span>
+                }
+              </div>
+              <h3 class="text-title-lg pm-listing-card__title">{{ eq.nameAr }}</h3>
+              <a [routerLink]="['/facilities', eq.facilityId]" class="text-body-sm pm-listing-card__facility">
+                {{ eq.facilityNameAr }} — {{ eq.cityArea }}، {{ eq.governorateNameAr }}
+              </a>
+            </div>
+          </div>
+          <footer class="pm-listing-card__footer">
+            <span class="text-body-sm pm-text-muted">تواصل مع المعمل لمعرفة التفاصيل</span>
+            <a [routerLink]="['/equipment', eq.id]" class="pm-btn pm-btn--primary">
+              عرض التفاصيل
+            </a>
+          </footer>
+        </article>
+      }
+    </div>
+  </section>
+}
+
+<!-- How It Works -->
+<section id="how-it-works" class="pm-section pm-section--alt">
+  <div class="pm-container">
+    <div class="pm-section__header">
+      <h2 class="text-headline-md">كيف تعمل المنصة؟</h2>
+      <p class="text-body-md pm-text-muted">تجربة واضحة ومباشرة بدون حجز معقد أو وسطاء — مجانية بالكامل للطلاب والمنشآت.</p>
+    </div>
+
+    <div class="pm-how-grid">
+      <div class="pm-card pm-how-card">
+        <div class="pm-how-card__head">
+          <span class="pm-how-card__icon pm-how-card__icon--teal">
+            <span class="material-symbols-outlined" aria-hidden="true">person</span>
+          </span>
+          <h3 class="text-headline-sm">للطلاب والباحثين</h3>
+        </div>
+        <div class="pm-how-steps">
+          <div class="pm-how-step">
+            <span class="pm-how-step__num tabular-nums">١</span>
+            <div>
+              <h4 class="text-title-sm">ابحث عن الجهاز أو التدريب</h4>
+              <p class="text-body-sm pm-text-muted">استكشف الفرص المتاحة حسب تخصصك الطبي والمحافظة بدون الحاجة لإنشاء حساب.</p>
+            </div>
+          </div>
+          <div class="pm-how-step">
+            <span class="pm-how-step__num tabular-nums">٢</span>
+            <div>
+              <h4 class="text-title-sm">راجع التفاصيل وشروط الإشراف</h4>
+              <p class="text-body-sm pm-text-muted">تعرّف على المهارات المكتسبة، المدة، ومتطلبات الحضور الموضحة من المنشأة.</p>
+            </div>
+          </div>
+          <div class="pm-how-step">
+            <span class="pm-how-step__num tabular-nums">٣</span>
+            <div>
+              <h4 class="text-title-sm">تواصل مع المعمل لمعرفة التفاصيل</h4>
+              <p class="text-body-sm pm-text-muted">تواصل مباشرة عبر القنوات المعلنة لتأكيد المواعيد وشروط الإشراف والدخول قبل الزيارة.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pm-card pm-how-card">
+        <div class="pm-how-card__head">
+          <span class="pm-how-card__icon">
+            <span class="material-symbols-outlined" aria-hidden="true">domain</span>
+          </span>
+          <h3 class="text-headline-sm">للمعامل والمستشفيات الخاصة</h3>
+        </div>
+        <div class="pm-how-steps">
+          <div class="pm-how-step">
+            <span class="pm-how-step__num tabular-nums">١</span>
+            <div>
+              <h4 class="text-title-sm">أنشئ ملف منشأتك</h4>
+              <p class="text-body-sm pm-text-muted">أضف اسم المعمل أو المستشفى الخاص، المحافظة، والوصف التعريفي وقنوات التواصل.</p>
+            </div>
+          </div>
+          <div class="pm-how-step">
+            <span class="pm-how-step__num tabular-nums">٢</span>
+            <div>
+              <h4 class="text-title-sm">أضف الأجهزة وفرص التدريب</h4>
+              <p class="text-body-sm pm-text-muted">انشر الدورات التدريبية أو الأجهزة المتاحة للاستخدام العملي بإشراف من لوحة التحكم.</p>
+            </div>
+          </div>
+          <div class="pm-how-step">
+            <span class="pm-how-step__num tabular-nums">٣</span>
+            <div>
+              <h4 class="text-title-sm">استقبل استفسارات الطلاب مباشرة</h4>
+              <p class="text-body-sm pm-text-muted">يتواصل معك الطلاب المهتمون بتخصصك عبر أرقام التواصل التي تحددها بنفسك.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pm-mt-xl">
+      <app-trust-banner />
+    </div>
+  </div>
+</section>
+
+<!-- Provider CTA -->
+<section id="provider-cta" class="pm-section pm-container">
+  <div class="pm-provider-cta">
+    <div class="pm-provider-cta__text">
+      <h2 class="text-headline-md">هل تدير معملاً أو مستشفى خاصاً؟</h2>
+      <p class="text-body-lg">
+        اعرض أجهزتك وفرص التدريب العملي ووصل للطلاب المهتمين بتخصصك مجاناً — بوابة مقدمي الخدمة ستُطلق في المرحلة الثانية.
+      </p>
+    </div>
+    <button type="button" (click)="providerInfoOpen.set(true)" class="pm-btn pm-btn--lg pm-provider-cta__btn">
+      معرفة المزيد عن المرحلة الثانية
+    </button>
+  </div>
+</section>
+
+@if (providerInfoOpen()) {
+  <div class="pm-modal-backdrop" role="dialog" aria-modal="true" (click)="providerInfoOpen.set(false)">
+    <div class="pm-modal" (click)="$event.stopPropagation()">
+      <div class="pm-modal__header">
+        <h2 class="text-title-lg">بوابة مقدمي الخدمة — المرحلة الثانية</h2>
+        <button type="button" (click)="providerInfoOpen.set(false)" aria-label="إغلاق" class="pm-modal__close">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <p class="text-body-md">
+        في المرحلة الثانية من تطوير منصة <strong dir="ltr">PractiMed</strong>، سيتمكن أصحاب المعامل والمستشفيات الخاصة من تسجيل منشآتهم وإدارة قوائم الأجهزة وفرص التدريب العملي مجاناً وبشكل آمن.
+      </p>
+      <button type="button" (click)="providerInfoOpen.set(false)" class="pm-btn pm-btn--primary pm-btn--full">
+        إغلاق
+      </button>
+    </div>
+  </div>
+}

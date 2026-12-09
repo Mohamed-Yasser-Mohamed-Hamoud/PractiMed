@@ -1,0 +1,109 @@
+# =====================================================
+# PractiMed - Root .gitignore
+# Backend: .NET 10 (ASP.NET Core + EF Core)
+# Frontend: Angular (frontend/practimed-web)
+# =====================================================
+
+# ---------- Project helper files ----------
+project-structure.txt
+
+# ---------- OS files ----------
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ---------- IDE / Editors ----------
+.vs/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.swp
+*~
+
+# ---------- Secrets / Environment ----------
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+secrets.json
+appsettings.Local.json
+appsettings.Production.json
+# لو appsettings.Development.json فيه Connection String أو باسورد، شيل # من السطر اللي تحت:
+# backend/src/PractiMed.Api/appsettings.Development.json
+
+# ---------- .NET build output ----------
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Ll]og/
+[Ll]ogs/
+*.log
+publish/
+artifacts/
+
+# ---------- .NET misc ----------
+*.dll
+*.exe
+*.pdb
+*.cache
+*.nuget.props
+*.nuget.targets
+project.assets.json
+project.nuget.cache
+.nuget/
+packages/
+*.nupkg
+*.snupkg
+launchSettings.json.bak
+
+# ---------- Test / Coverage ----------
+TestResults/
+[Tt]est[Rr]esult*/
+coverage/
+*.coverage
+*.coveragexml
+*.trx
+.msCoverageSourceRootsMapping_*
+CoverletSourceRootsMapping_*
+
+# ---------- Local databases ----------
+*.mdf
+*.ldf
+*.ndf
+*.sqlite
+*.sqlite3
+*.db
+
+# ---------- Angular / Node (frontend) ----------
+node_modules/
+frontend/**/node_modules/
+frontend/**/dist/
+frontend/**/.angular/
+frontend/**/out-tsc/
+frontend/**/tmp/
+frontend/**/.sass-cache/
+frontend/**/connect.lock
+frontend/**/libpeerconnection.log
+frontend/**/testem.log
+frontend/**/.nx/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.eslintcache
+*.tsbuildinfo
+
+# ---------- Misc ----------
+*.tmp
+*.bak
+*.orig

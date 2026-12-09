@@ -1,0 +1,195 @@
+<div class="pm-container pm-detail-page">
+  @if (loading()) {
+    <app-state-feedback kind="loading" message="جاري تحميل تفاصيل التدريب العملي..." />
+  } @else if (notFound()) {
+    <app-state-feedback
+      kind="not-found"
+      title="فرصة التدريب غير موجودة"
+      message="لم يتم العثور على فرصة التدريب المطلوبة أو لم تعد متاحة حالياً."
+    />
+  } @else if (error()) {
+    <app-state-feedback kind="error" (retry)="loadTraining()" />
+  } @else if (item(); as tr) {
+    <!-- Breadcrumb -->
+    <nav aria-label="مسار التنقل" class="pm-breadcrumb">
+      <a routerLink="/">الرئيسية</a>
+      <span>/</span>
+      <a routerLink="/search" [queryParams]="{ type: 'training' }">التدريب العملي</a>
+      <span>/</span>
+      <span class="pm-breadcrumb__current">{{ tr.titleAr }}</span>
+    </nav>
+
+    <div class="pm-detail-grid">
+      <!-- Main Content -->
+      <div class="pm-detail-main">
+        <div class="pm-card pm-training-hero">
+          <img
+            [src]="tr.images[0]?.imageUrl || '/images/training_molecular.jpg'"
+            [alt]="tr.titleAr"
+          />
+        </div>
+
+        <section class="pm-card pm-detail-card">
+          <div class="pm-badges-row">
+            <span class="pm-badge pm-badge--teal">{{ tr.specialtyNameAr }}</span>
+            @if (tr.attendanceModeAr) {
+              <span class="pm-badge pm-badge--blue">{{ tr.attendanceModeAr }}</span>
+            }
+            @if (tr.durationAr) {
+              <span class="pm-badge pm-badge--neutral">{{ tr.durationAr }}</span>
+            }
+            @if (tr.isDemoData) {
+              <span class="pm-badge pm-badge--neutral">نموذج تجريبي</span>
+            }
+          </div>
+
+          <h1 class="text-headline-lg">{{ tr.titleAr }}</h1>
+          @if (tr.titleEn) {
+            <p class="text-body-sm pm-text-muted" dir="ltr">{{ tr.titleEn }}</p>
+          }
+
+          <p class="text-body-lg pm-text-muted">{{ tr.descriptionAr }}</p>
+        </section>
+
+        <!-- Learning Objectives / Skills -->
+        @if (tr.learningObjectives.length > 0) {
+          <section class="pm-card pm-detail-card">
+            <h2 class="text-headline-sm">الأهداف التعليمية والمهارات العملية</h2>
+            <div class="pm-two-col">
+              @for (obj of tr.learningObjectives; track $index) {
+                <div class="pm-skill-item">
+                  <span class="material-symbols-outlined pm-skill-item__icon" aria-hidden="true">check_circle</span>
+                  <span class="text-body-md pm-text-muted">{{ obj }}</span>
+                </div>
+              }
+            </div>
+          </section>
+        }
+
+        <!-- Equipment Covered, Prerequisites, Schedule & Supervision -->
+        <section class="pm-card pm-detail-card pm-two-col">
+          @if (tr.equipmentCoveredAr) {
+            <div class="pm-info-tile">
+              <span class="text-title-sm pm-info-tile__title">الأجهزة المشمولة بالتدريب</span>
+              <p class="text-body-sm">{{ tr.equipmentCoveredAr }}</p>
+            </div>
+          }
+          <div class="pm-info-tile">
+            <span class="text-title-sm pm-info-tile__title">المتطلبات المسبقة</span>
+            <p class="text-body-sm">{{ tr.requirementsAr }}</p>
+          </div>
+          @if (tr.scheduleAr) {
+            <div class="pm-info-tile">
+              <span class="text-title-sm pm-info-tile__title">المدة والجدول الزمني</span>
+              <p class="text-body-sm">{{ tr.scheduleAr }}</p>
+            </div>
+          }
+          <div class="pm-info-tile">
+            <span class="text-title-sm pm-info-tile__title">الإشراف المعملي</span>
+            <p class="text-body-sm">{{ tr.supervisionDetailsAr }}</p>
+          </div>
+          @if (tr.certificateInfoAr) {
+            <div class="pm-info-tile pm-info-tile--wide">
+              <span class="text-title-sm pm-info-tile__title">الشهادة / الإفادة</span>
+              <p class="text-body-sm">{{ tr.certificateInfoAr }}</p>
+            </div>
+          }
+        </section>
+
+        <app-trust-banner
+          title="تنبيه الشفافية"
+          message="تفاصيل التدريب والشهادة مقدمة من المنشأة نفسها. لا تُعد منصة PractiMed جهة اعتماد أكاديمي، ولا توفر حجزاً أو دفعاً إلكترونياً؛ تواصل مباشرة مع المنشأة لمعرفة التفاصيل وتأكيد المقاعد المتاحة."
+        />
+      </div>
+
+      <!-- Right Sidebar -->
+      <aside class="pm-detail-sidebar">
+        <div class="pm-card pm-detail-card">
+          <div>
+            <span class="text-body-sm pm-text-muted">مقدم التدريب</span>
+            <div>
+              <a [routerLink]="['/facilities', tr.facilityId]" class="text-title-lg pm-facility-link">
+                {{ tr.facilityNameAr }}
+              </a>
+            </div>
+            <div class="pm-meta-line">
+              <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+              <span>{{ tr.cityArea }}، {{ tr.governorateNameAr }}</span>
+            </div>
+          </div>
+
+          <div class="pm-sidebar-meta">
+            <div class="pm-sidebar-meta__row">
+              <span class="pm-text-muted">نوع المنشأة:</span>
+              <span>{{ tr.facilityTypeNameAr }}</span>
+            </div>
+            @if (tr.durationAr) {
+              <div class="pm-sidebar-meta__row">
+                <span class="pm-text-muted">المدة:</span>
+                <span>{{ tr.durationAr }}</span>
+              </div>
+            }
+            <div class="pm-sidebar-meta__row">
+              <span class="pm-text-muted">الإشراف:</span>
+              <span class="pm-text-teal">{{ tr.isSupervised ? 'إشراف مباشر' : 'حسب تنسيق المنشأة' }}</span>
+            </div>
+            <div class="pm-sidebar-meta__row">
+              <span class="pm-text-muted">التفاصيل والالتحاق:</span>
+              <span>تواصل مع المعمل لمعرفة التفاصيل</span>
+            </div>
+          </div>
+
+          <app-contact-panel
+            [contact]="tr.contact"
+            [isDemoData]="tr.isDemoData"
+            buttonLabel="تواصل مع مقدم التدريب"
+          />
+
+          <a [routerLink]="['/facilities', tr.facilityId]" class="pm-btn pm-btn--outline pm-btn--full">
+            زيارة ملف المنشأة
+          </a>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Related Trainings -->
+    @if (tr.relatedTrainings.length > 0) {
+      <section class="pm-related-section">
+        <h2 class="text-headline-sm">فرص تدريب عملي ذات صلة</h2>
+        <div class="pm-related-grid">
+          @for (rel of tr.relatedTrainings; track rel.id) {
+            <article class="pm-card pm-related-card">
+              <div>
+                <img
+                  [src]="rel.primaryImageUrl || '/images/training_molecular.jpg'"
+                  [alt]="rel.titleAr"
+                />
+                <div class="pm-related-card__body">
+                  <span class="pm-badge pm-badge--teal">{{ rel.specialtyNameAr }}</span>
+                  <h3 class="text-title-md">{{ rel.titleAr }}</h3>
+                  <p class="text-body-sm pm-text-muted">{{ rel.facilityNameAr }} — {{ rel.governorateNameAr }}</p>
+                </div>
+              </div>
+              <div class="pm-related-card__footer">
+                <a [routerLink]="['/training', rel.id]" class="pm-btn pm-btn--primary pm-btn--full">
+                  عرض التفاصيل
+                </a>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Mobile Sticky Bottom CTA -->
+    <div class="pm-mobile-sticky-cta">
+      <a [routerLink]="['/facilities', tr.facilityId]" fragment="contact" class="pm-btn pm-btn--secondary pm-mobile-sticky-cta__primary">
+        <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+        <span>تواصل مع مقدم التدريب</span>
+      </a>
+      <a [routerLink]="['/facilities', tr.facilityId]" class="pm-btn pm-btn--outline">
+        ملف المنشأة
+      </a>
+    </div>
+  }
+</div>

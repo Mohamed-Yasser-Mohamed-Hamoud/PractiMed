@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة فرص التدريب العملي — PractiMed</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#002747',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F3D66',
+        'light-on-primary-container': '#D2E4FF',
+        'light-secondary': '#006A61',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#86F2E4',
+        'light-on-secondary-container': '#003732',
+        'light-tertiary': '#3C1E00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFEEE1',
+        'light-on-tertiary-container': '#4B2800',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0D1C2E',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#CCDBF3',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E6EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D5E3FC',
+        'light-on-surface': '#0D1C2E',
+        'light-surface-variant': '#DFE2EC',
+        'light-on-surface-variant': '#42474E',
+        'light-outline': '#73777F',
+        'light-outline-variant': '#C2C7CF',
+        'light-inverse-surface': '#233144',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#A3C9FA',
+        'dark-primary': '#A3C9FA',
+        'dark-on-primary': '#003259',
+        'dark-primary-container': '#0F3D66',
+        'dark-on-primary-container': '#D2E4FF',
+        'dark-secondary': '#6BD8CB',
+        'dark-on-secondary': '#003732',
+        'dark-secondary-container': '#005049',
+        'dark-on-secondary-container': '#B3FFF3',
+        'dark-tertiary': '#FBB97D',
+        'dark-on-tertiary': '#4B2800',
+        'dark-tertiary-container': '#5B3100',
+        'dark-on-tertiary-container': '#FFDCC0',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#051425',
+        'dark-on-background': '#D5E3FC',
+        'dark-surface': '#051425',
+        'dark-surface-dim': '#051425',
+        'dark-surface-bright': '#2C3A4D',
+        'dark-surface-container-lowest': '#010F20',
+        'dark-surface-container-low': '#0D1C2E',
+        'dark-surface-container': '#122032',
+        'dark-surface-container-high': '#1D2B3D',
+        'dark-surface-container-highest': '#283648',
+        'dark-on-surface': '#D5E3FC',
+        'dark-surface-variant': '#42474E',
+        'dark-on-surface-variant': '#C2C7CF',
+        'dark-outline': '#8C9199',
+        'dark-outline-variant': '#42474E',
+        'dark-inverse-surface': '#D5E3FC',
+        'dark-inverse-on-surface': '#233144',
+        'dark-inverse-primary': '#3A618C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'title': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '54px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <aside class="w-64 shrink-0 bg-light-surface-container-lowest border-l border-light-outline-variant min-h-[1024px] flex flex-col justify-between p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col gap-gutter-lg">
+      <a href="../home-desktop/HomeDesktop.html" class="flex items-center gap-gutter-sm px-2 py-1">
+        <span class="w-9 h-9 rounded-DEFAULT bg-light-primary text-light-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">biotech</span></span>
+        <span class="font-headline text-title-md text-light-primary">PractiMed</span>
+      </a>
+      <nav class="flex flex-col gap-gutter-xs">
+        <a href="../provider-dashboard-desktop/ProviderDashboardDesktop.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span><span>الرئيسية</span></a>
+        <a href="../provider-facility-desktop/ProviderFacilityDesktop.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">domain</span><span>ملف المنشأة</span></a>
+        <a href="../provider-equipment-desktop/ProviderEquipmentDesktop.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">precision_manufacturing</span><span>الأجهزة الطبية</span></a>
+        <a href="ProviderTrainingDesktop.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-DEFAULT bg-light-surface-container-low text-light-primary font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">school</span><span>فرص التدريب</span></a>
+        <a href="../provider-settings-desktop/ProviderSettingsDesktop.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span><span>إعدادات الحساب</span></a>
+      </nav>
+    </div>
+    <a href="../provider-login-desktop/ProviderLoginDesktop.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-DEFAULT text-light-error hover:bg-light-error-container font-label text-label-lg"><span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span><span>تسجيل الخروج</span></a>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl py-4 flex items-center justify-between gap-gutter-md">
+      <div>
+        <h1 class="font-headline text-headline-sm text-light-on-surface">فرص التدريب العملي</h1>
+        <p class="font-body text-body-sm text-light-on-surface-variant">إدارة الدورات والورش والتدريبات العملية التي تقدمها منشأتك.</p>
+      </div>
+      <a href="../provider-training-add-desktop/ProviderTrainingAddDesktop.html" class="inline-flex items-center gap-gutter-xs px-5 py-2.5 rounded-DEFAULT bg-light-secondary text-light-on-secondary hover:opacity-95 font-label text-label-lg">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+        <span>إضافة فرصة تدريب</span>
+      </a>
+    </header>
+
+    <main class="p-gutter-xl flex flex-col gap-gutter-lg max-w-6xl">
+      <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+        <table class="w-full text-right">
+          <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+            <tr>
+              <th class="p-gutter-md font-title text-title-sm">عنوان التدريب</th>
+              <th class="p-gutter-md font-title text-title-sm">التخصص</th>
+              <th class="p-gutter-md font-title text-title-sm">المدة والرسوم</th>
+              <th class="p-gutter-md font-title text-title-sm">الحالة</th>
+              <th class="p-gutter-md font-title text-title-sm">الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-light-outline-variant">
+            <tr>
+              <td class="p-gutter-md">
+                <div class="flex items-center gap-gutter-sm">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAScK_KgVPoatHQUVrNCxzWIy9z7TebLHEjLY1ON8ggS-_TCpcTB7C2WaymOtAMkwKAItqzA2UnNKLKvwX1bZCxexby4L_MMEQ9Bs3nepU8_kftIl5RQ9U3MyF9mwVf9R2hScAbfIOdcIeryV0GF-sTnGB4C8CURQk2hqNMF5IWRmJyP7AuDJnpvrBrj0ftfAo6IM9roolSGUbAJO1S2to4ZV63N9JryQxX_Er54sF3NLFH1Oc5dth2t-tbMQ" alt="تدريب PCR" class="w-14 h-10 rounded-sm object-cover">
+                  <span class="font-title text-title-sm">تدريب عملي على تقنية PCR واستخلاص الحمض النووي</span>
+                </div>
+              </td>
+              <td class="p-gutter-md font-body text-body-sm text-light-on-surface-variant">البيولوجيا الجزيئية</td>
+              <td class="p-gutter-md font-body text-body-sm text-light-on-surface tabular-nums">٤ أسابيع • ١,٨٠٠ ج.م</td>
+              <td class="p-gutter-md"><span class="px-2.5 py-1 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">منشور</span></td>
+              <td class="p-gutter-md">
+                <div class="flex items-center gap-gutter-sm">
+                  <a href="../training-details-desktop/TrainingDetailsDesktop.html" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">عرض</a>
+                  <a href="../provider-training-edit-desktop/ProviderTrainingEditDesktop.html" class="font-label text-label-md text-light-primary hover:underline">تعديل</a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+
+
+</body></html>

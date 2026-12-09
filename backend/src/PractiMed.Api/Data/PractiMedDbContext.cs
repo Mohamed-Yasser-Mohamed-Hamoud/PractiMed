@@ -1,0 +1,256 @@
+using Microsoft.EntityFrameworkCore;
+using PractiMed.Api.Entities;
+
+namespace PractiMed.Api.Data;
+
+public class PractiMedDbContext : DbContext
+{
+    public PractiMedDbContext(DbContextOptions<PractiMedDbContext> options) : base(options)
+    {
+    }
+
+    public DbSet<Role> Roles => Set<Role>();
+    public DbSet<User> Users => Set<User>();
+    public DbSet<Governorate> Governorates => Set<Governorate>();
+    public DbSet<Specialty> Specialties => Set<Specialty>();
+    public DbSet<EquipmentCategory> EquipmentCategories => Set<EquipmentCategory>();
+    public DbSet<FacilityType> FacilityTypes => Set<FacilityType>();
+    public DbSet<Facility> Facilities => Set<Facility>();
+    public DbSet<FacilityContact> FacilityContacts => Set<FacilityContact>();
+    public DbSet<FacilityImage> FacilityImages => Set<FacilityImage>();
+    public DbSet<Equipment> Equipment => Set<Equipment>();
+    public DbSet<EquipmentImage> EquipmentImages => Set<EquipmentImage>();
+    public DbSet<TrainingOpportunity> TrainingOpportunities => Set<TrainingOpportunity>();
+    public DbSet<TrainingImage> TrainingImages => Set<TrainingImage>();
+    public DbSet<Report> Reports => Set<Report>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Role>(e =>
+        {
+            e.ToTable("Roles");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Name).HasMaxLength(50).IsRequired();
+            e.Property(x => x.Description).HasMaxLength(200);
+            e.HasIndex(x => x.Name).IsUnique();
+        });
+
+        modelBuilder.Entity<User>(e =>
+        {
+            e.ToTable("Users");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.FullName).HasMaxLength(150).IsRequired();
+            e.Property(x => x.Email).HasMaxLength(200).IsRequired();
+            e.Property(x => x.PasswordHash).HasMaxLength(500);
+            e.Property(x => x.PhoneNumber).HasMaxLength(30);
+            e.HasIndex(x => x.Email).IsUnique();
+            e.HasOne(x => x.Role)
+                .WithMany(r => r.Users)
+                .HasForeignKey(x => x.RoleId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Governorate>(e =>
+        {
+            e.ToTable("Governorates");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.NameAr).HasMaxLength(100).IsRequired();
+            e.Property(x => x.NameEn).HasMaxLength(100).IsRequired();
+            e.HasIndex(x => x.NameAr).IsUnique();
+            e.HasIndex(x => x.SortOrder);
+        });
+
+        modelBuilder.Entity<Specialty>(e =>
+        {
+            e.ToTable("Specialties");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.NameAr).HasMaxLength(120).IsRequired();
+            e.Property(x => x.NameEn).HasMaxLength(120).IsRequired();
+            e.Property(x => x.Slug).HasMaxLength(100).IsRequired();
+            e.Property(x => x.IconName).HasMaxLength(60).IsRequired();
+            e.HasIndex(x => x.NameAr).IsUnique();
+            e.HasIndex(x => x.Slug).IsUnique();
+        });
+
+        modelBuilder.Entity<EquipmentCategory>(e =>
+        {
+            e.ToTable("EquipmentCategories");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.NameAr).HasMaxLength(120).IsRequired();
+            e.Property(x => x.NameEn).HasMaxLength(120).IsRequired();
+            e.Property(x => x.Slug).HasMaxLength(100).IsRequired();
+            e.HasIndex(x => x.NameAr).IsUnique();
+            e.HasIndex(x => x.Slug).IsUnique();
+        });
+
+        modelBuilder.Entity<FacilityType>(e =>
+        {
+            e.ToTable("FacilityTypes");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Code).HasMaxLength(40).IsRequired();
+            e.Property(x => x.NameAr).HasMaxLength(100).IsRequired();
+            e.Property(x => x.NameEn).HasMaxLength(100).IsRequired();
+            e.HasIndex(x => x.Code).IsUnique();
+        });
+
+        modelBuilder.Entity<Facility>(e =>
+        {
+            e.ToTable("Facilities");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.NameAr).HasMaxLength(200).IsRequired();
+            e.Property(x => x.NameEn).HasMaxLength(200);
+            e.Property(x => x.DescriptionAr).HasMaxLength(2000).IsRequired();
+            e.Property(x => x.DescriptionEn).HasMaxLength(2000);
+            e.Property(x => x.CityArea).HasMaxLength(120).IsRequired();
+            e.Property(x => x.Address).HasMaxLength(300).IsRequired();
+            e.Property(x => x.WorkingHours).HasMaxLength(200);
+            e.Property(x => x.SupervisionPolicyAr).HasMaxLength(1000);
+            e.Property(x => x.ApprovalStatus).HasMaxLength(30).IsRequired();
+            e.HasIndex(x => new { x.IsActive, x.ApprovalStatus });
+            e.HasIndex(x => x.GovernorateId);
+            e.HasIndex(x => x.FacilityTypeId);
+
+            e.HasOne(x => x.FacilityType)
+                .WithMany(ft => ft.Facilities)
+                .HasForeignKey(x => x.FacilityTypeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasOne(x => x.Governorate)
+                .WithMany(g => g.Facilities)
+                .HasForeignKey(x => x.GovernorateId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasOne(x => x.OwnerUser)
+                .WithMany(u => u.OwnedFacilities)
+                .HasForeignKey(x => x.OwnerUserId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<FacilityContact>(e =>
+        {
+            e.ToTable("FacilityContacts");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.PhoneNumber).HasMaxLength(30);
+            e.Property(x => x.WhatsAppNumber).HasMaxLength(30);
+            e.Property(x => x.Email).HasMaxLength(200);
+            e.Property(x => x.Website).HasMaxLength(300);
+            e.HasIndex(x => x.FacilityId).IsUnique();
+            e.HasOne(x => x.Facility)
+                .WithOne(f => f.Contact)
+                .HasForeignKey<FacilityContact>(x => x.FacilityId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<FacilityImage>(e =>
+        {
+            e.ToTable("FacilityImages");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.ImageUrl).HasMaxLength(500).IsRequired();
+            e.Property(x => x.AltText).HasMaxLength(250);
+            e.HasOne(x => x.Facility)
+                .WithMany(f => f.Images)
+                .HasForeignKey(x => x.FacilityId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Equipment>(e =>
+        {
+            e.ToTable("Equipment");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.NameAr).HasMaxLength(200).IsRequired();
+            e.Property(x => x.NameEn).HasMaxLength(200);
+            e.Property(x => x.DescriptionAr).HasMaxLength(2000).IsRequired();
+            e.Property(x => x.AvailabilityLabelAr).HasMaxLength(120).IsRequired();
+            e.Property(x => x.SupervisionInfoAr).HasMaxLength(1000).IsRequired();
+            e.Property(x => x.UsageRequirementsAr).HasMaxLength(1000).IsRequired();
+            e.Property(x => x.CapabilitiesText).HasMaxLength(2000);
+            e.Property(x => x.ApplicationsText).HasMaxLength(2000);
+            e.HasIndex(x => x.FacilityId);
+            e.HasIndex(x => x.CategoryId);
+            e.HasIndex(x => x.SpecialtyId);
+            e.HasIndex(x => new { x.IsAvailable, x.IsSupervised });
+
+            e.HasOne(x => x.Facility)
+                .WithMany(f => f.Equipment)
+                .HasForeignKey(x => x.FacilityId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasOne(x => x.Category)
+                .WithMany(c => c.Equipment)
+                .HasForeignKey(x => x.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasOne(x => x.Specialty)
+                .WithMany(s => s.Equipment)
+                .HasForeignKey(x => x.SpecialtyId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<EquipmentImage>(e =>
+        {
+            e.ToTable("EquipmentImages");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.ImageUrl).HasMaxLength(500).IsRequired();
+            e.Property(x => x.AltText).HasMaxLength(250);
+            e.HasOne(x => x.Equipment)
+                .WithMany(eq => eq.Images)
+                .HasForeignKey(x => x.EquipmentId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<TrainingOpportunity>(e =>
+        {
+            e.ToTable("TrainingOpportunities");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.TitleAr).HasMaxLength(220).IsRequired();
+            e.Property(x => x.TitleEn).HasMaxLength(220);
+            e.Property(x => x.DescriptionAr).HasMaxLength(2000).IsRequired();
+            e.Property(x => x.EquipmentCoveredAr).HasMaxLength(1000);
+            e.Property(x => x.LearningObjectivesText).HasMaxLength(2500);
+            e.Property(x => x.SupervisionDetailsAr).HasMaxLength(1000).IsRequired();
+            e.Property(x => x.RequirementsAr).HasMaxLength(1000).IsRequired();
+            e.Property(x => x.DurationAr).HasMaxLength(150);
+            e.Property(x => x.ScheduleAr).HasMaxLength(300);
+            e.Property(x => x.AttendanceModeAr).HasMaxLength(100);
+            e.Property(x => x.CertificateInfoAr).HasMaxLength(500);
+            e.HasIndex(x => x.FacilityId);
+            e.HasIndex(x => x.SpecialtyId);
+            e.HasIndex(x => new { x.IsAvailable, x.IsSupervised });
+
+            e.HasOne(x => x.Facility)
+                .WithMany(f => f.TrainingOpportunities)
+                .HasForeignKey(x => x.FacilityId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasOne(x => x.Specialty)
+                .WithMany(s => s.TrainingOpportunities)
+                .HasForeignKey(x => x.SpecialtyId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<TrainingImage>(e =>
+        {
+            e.ToTable("TrainingImages");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.ImageUrl).HasMaxLength(500).IsRequired();
+            e.Property(x => x.AltText).HasMaxLength(250);
+            e.HasOne(x => x.TrainingOpportunity)
+                .WithMany(t => t.Images)
+                .HasForeignKey(x => x.TrainingOpportunityId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Report>(e =>
+        {
+            e.ToTable("Reports");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.TargetType).HasMaxLength(40).IsRequired();
+            e.Property(x => x.Reason).HasMaxLength(300).IsRequired();
+            e.Property(x => x.Details).HasMaxLength(2000);
+            e.Property(x => x.ReporterEmail).HasMaxLength(200);
+            e.Property(x => x.Status).HasMaxLength(30).IsRequired();
+        });
+    }
+}

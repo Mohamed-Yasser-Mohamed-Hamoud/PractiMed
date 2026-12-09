@@ -1,0 +1,91 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import {
+  EquipmentCategory,
+  EquipmentDetail,
+  EquipmentSummary,
+  FacilityDetail,
+  FacilitySummary,
+  FacilityType,
+  Governorate,
+  HomeOverview,
+  PagedResult,
+  SearchFilters,
+  SearchResultItem,
+  Specialty,
+  TrainingDetail,
+  TrainingSummary
+} from '../models/practimed.models';
+
+@Injectable({ providedIn: 'root' })
+export class PractiMedApiService {
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = environment.apiBaseUrl;
+
+  getHomeOverview(): Observable<HomeOverview> {
+    return this.http.get<HomeOverview>(`${this.baseUrl}/home`);
+  }
+
+  getGovernorates(): Observable<Governorate[]> {
+    return this.http.get<Governorate[]>(`${this.baseUrl}/governorates`);
+  }
+
+  getSpecialties(): Observable<Specialty[]> {
+    return this.http.get<Specialty[]>(`${this.baseUrl}/specialties`);
+  }
+
+  getEquipmentCategories(): Observable<EquipmentCategory[]> {
+    return this.http.get<EquipmentCategory[]>(`${this.baseUrl}/equipment-categories`);
+  }
+
+  getFacilityTypes(): Observable<FacilityType[]> {
+    return this.http.get<FacilityType[]>(`${this.baseUrl}/facility-types`);
+  }
+
+  search(filters: SearchFilters): Observable<PagedResult<SearchResultItem>> {
+    let params = new HttpParams();
+    if (filters.q) params = params.set('q', filters.q);
+    if (filters.type) params = params.set('type', filters.type);
+    if (filters.governorateId) params = params.set('governorateId', filters.governorateId);
+    if (filters.specialtyId) params = params.set('specialtyId', filters.specialtyId);
+    if (filters.categoryId) params = params.set('categoryId', filters.categoryId);
+    if (filters.facilityTypeId) params = params.set('facilityTypeId', filters.facilityTypeId);
+    if (filters.availableOnly) params = params.set('availableOnly', 'true');
+    if (filters.supervisedOnly) params = params.set('supervisedOnly', 'true');
+    if (filters.sort) params = params.set('sort', filters.sort);
+    if (filters.page) params = params.set('page', filters.page);
+    if (filters.pageSize) params = params.set('pageSize', filters.pageSize);
+
+    return this.http.get<PagedResult<SearchResultItem>>(`${this.baseUrl}/search`, { params });
+  }
+
+  getFacilities(page = 1, pageSize = 12, governorateId?: number | null): Observable<PagedResult<FacilitySummary>> {
+    let params = new HttpParams().set('page', page).set('pageSize', pageSize);
+    if (governorateId) params = params.set('governorateId', governorateId);
+    return this.http.get<PagedResult<FacilitySummary>>(`${this.baseUrl}/facilities`, { params });
+  }
+
+  getFacilityById(id: number): Observable<FacilityDetail> {
+    return this.http.get<FacilityDetail>(`${this.baseUrl}/facilities/${id}`);
+  }
+
+  getEquipmentList(page = 1, pageSize = 12): Observable<PagedResult<EquipmentSummary>> {
+    const params = new HttpParams().set('page', page).set('pageSize', pageSize);
+    return this.http.get<PagedResult<EquipmentSummary>>(`${this.baseUrl}/equipment`, { params });
+  }
+
+  getEquipmentById(id: number): Observable<EquipmentDetail> {
+    return this.http.get<EquipmentDetail>(`${this.baseUrl}/equipment/${id}`);
+  }
+
+  getTrainingList(page = 1, pageSize = 12): Observable<PagedResult<TrainingSummary>> {
+    const params = new HttpParams().set('page', page).set('pageSize', pageSize);
+    return this.http.get<PagedResult<TrainingSummary>>(`${this.baseUrl}/training`, { params });
+  }
+
+  getTrainingById(id: number): Observable<TrainingDetail> {
+    return this.http.get<TrainingDetail>(`${this.baseUrl}/training/${id}`);
+  }
+}

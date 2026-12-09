@@ -1,0 +1,314 @@
+<!-- Search Header -->
+<section class="pm-search-header">
+  <div class="pm-container pm-search-header__inner">
+    <div class="pm-search-header__top">
+      <div>
+        <h1 class="text-headline-md">البحث والاستكشاف</h1>
+        <p class="text-body-md pm-text-muted">
+          ابحث بالكلمات المفتاحية عن الأجهزة الطبية، فرص التدريب العملي، أو اسم المعمل والمستشفى في جميع محافظات مصر.
+        </p>
+      </div>
+      <span class="pm-badge pm-badge--neutral pm-badge--pill">نتائج من قاعدة البيانات (بيانات تجريبية للتوضيح)</span>
+    </div>
+
+    <form [formGroup]="filterForm" (ngSubmit)="onFilterSubmit()" role="search" class="pm-searchbar">
+      <span class="material-symbols-outlined pm-searchbar__icon" aria-hidden="true">search</span>
+      <input
+        type="search"
+        formControlName="q"
+        aria-label="ابحث عن جهاز، تخصص، أو فرصة تدريب"
+        placeholder="ابحث عن جهاز، تخصص، فرصة تدريب، أو اسم منشأة..."
+        class="pm-searchbar__input"
+      />
+      @if (filterForm.controls.q.value) {
+        <button type="button" (click)="clearKeyword()" class="pm-btn pm-btn--outline">
+          مسح البحث
+        </button>
+      }
+      <button type="submit" class="pm-btn pm-btn--primary pm-btn--lg">
+        بحث
+      </button>
+    </form>
+
+    <!-- Mobile Filter Trigger & Results Summary -->
+    <div class="pm-mobile-filter-bar">
+      <button
+        type="button"
+        (click)="mobileSheetOpen.set(true)"
+        class="pm-btn pm-btn--outline"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+        <span>تصفية النتائج</span>
+      </button>
+      @if (results(); as res) {
+        <span class="text-title-sm pm-text-muted tabular-nums">{{ res.totalCount }} نتيجة</span>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Main Layout: Sidebar Filters + Results -->
+<section class="pm-container pm-search-layout">
+  <!-- Desktop Filter Sidebar -->
+  <aside class="pm-card pm-filters-sidebar" aria-label="تصفية النتائج">
+    <div class="pm-filters-sidebar__head">
+      <div class="pm-filters-sidebar__title">
+        <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+        <h2 class="text-title-md">تصفية النتائج</h2>
+      </div>
+      <button type="button" (click)="resetAllFilters()" class="pm-link-btn">مسح الكل</button>
+    </div>
+
+    <form [formGroup]="filterForm" class="pm-filters-form">
+      <div class="pm-field">
+        <label for="filter-type" class="text-title-sm">نوع الفرصة</label>
+        <select id="filter-type" formControlName="type" (change)="onFilterChanged()" class="pm-select">
+          <option value="all">الكل (تدريب وأجهزة)</option>
+          <option value="training">تدريب عملي وورش عمل</option>
+          <option value="equipment">أجهزة طبية متاحة</option>
+        </select>
+      </div>
+
+      <div class="pm-field">
+        <label for="filter-specialty" class="text-title-sm">التخصص الطبي</label>
+        <select id="filter-specialty" formControlName="specialtyId" (change)="onFilterChanged()" class="pm-select">
+          <option value="">جميع التخصصات</option>
+          @for (spec of specialties(); track spec.id) {
+            <option [value]="spec.id">{{ spec.nameAr }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="pm-field">
+        <label for="filter-category" class="text-title-sm">فئة الجهاز الطبي</label>
+        <select id="filter-category" formControlName="categoryId" (change)="onFilterChanged()" class="pm-select">
+          <option value="">جميع فئات الأجهزة</option>
+          @for (cat of categories(); track cat.id) {
+            <option [value]="cat.id">{{ cat.nameAr }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="pm-field">
+        <label for="filter-governorate" class="text-title-sm">المحافظة (٢٧ محافظة)</label>
+        <select id="filter-governorate" formControlName="governorateId" (change)="onFilterChanged()" class="pm-select">
+          <option value="">كل محافظات مصر</option>
+          @for (gov of governorates(); track gov.id) {
+            <option [value]="gov.id">{{ gov.nameAr }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="pm-field">
+        <label for="filter-facility-type" class="text-title-sm">نوع المنشأة</label>
+        <select id="filter-facility-type" formControlName="facilityTypeId" (change)="onFilterChanged()" class="pm-select">
+          <option value="">معمل أو مستشفى خاص</option>
+          @for (ft of facilityTypes(); track ft.id) {
+            <option [value]="ft.id">{{ ft.nameAr }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="pm-filters-checks">
+        <label class="pm-check-row">
+          <input type="checkbox" formControlName="supervisedOnly" (change)="onFilterChanged()" />
+          <span class="text-body-md">متاح تحت إشراف عملي فقط</span>
+        </label>
+        <label class="pm-check-row">
+          <input type="checkbox" formControlName="availableOnly" (change)="onFilterChanged()" />
+          <span class="text-body-md">المتاح حالياً فقط</span>
+        </label>
+      </div>
+    </form>
+  </aside>
+
+  <!-- Results Area -->
+  <div class="pm-results-area">
+    <!-- Toolbar & Active Chips -->
+    <div class="pm-card pm-results-toolbar">
+      <div class="pm-results-toolbar__info">
+        @if (results(); as res) {
+          <span class="text-title-sm tabular-nums">عرض {{ res.items.length }} من أصل {{ res.totalCount }} نتيجة</span>
+        } @else {
+          <span class="text-title-sm">نتائج البحث</span>
+        }
+
+        <div class="pm-chips-row">
+          @for (chip of activeChips(); track chip.key) {
+            <button type="button" (click)="removeChip(chip.key)" class="pm-active-chip">
+              <span>{{ chip.label }}</span>
+              <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <form [formGroup]="filterForm" class="pm-sort-box">
+        <label for="sort-select" class="text-body-sm pm-text-muted">ترتيب:</label>
+        <select id="sort-select" formControlName="sort" (change)="onFilterChanged()" class="pm-select pm-sort-select">
+          <option value="training-first">التدريب العملي أولاً</option>
+          <option value="equipment-first">الأجهزة الطبية أولاً</option>
+          <option value="name">الترتيب الأبجدي</option>
+        </select>
+      </form>
+    </div>
+
+    @if (loading()) {
+      <app-state-feedback kind="loading" message="جاري البحث في قاعدة البيانات..." />
+    } @else if (error()) {
+      <app-state-feedback kind="error" (retry)="retrySearch()" />
+    } @else if (results(); as res) {
+      @if (res.items.length === 0) {
+        <app-state-feedback
+          kind="empty"
+          actionLabel="مسح جميع الفلاتر"
+          (action)="resetAllFilters()"
+        />
+      } @else {
+        <div class="pm-results-grid">
+          @for (item of res.items; track item.itemType + '-' + item.id) {
+            <article class="pm-card pm-result-card">
+              <div>
+                <div class="pm-result-card__media">
+                  <img
+                    [src]="item.imageUrl || (item.itemType === 'training' ? '/images/training_molecular.jpg' : '/images/equip_chemistry_analyzer.jpg')"
+                    [alt]="item.titleAr"
+                  />
+                </div>
+                <div class="pm-result-card__body">
+                  <div class="pm-result-card__badges">
+                    <span
+                      class="pm-badge"
+                      [class.pm-badge--teal]="item.itemType === 'training'"
+                      [class.pm-badge--blue]="item.itemType === 'equipment'"
+                    >
+                      {{ item.itemType === 'training' ? 'تدريب عملي' : 'جهاز طبي' }}
+                    </span>
+                    <span class="pm-badge pm-badge--neutral">{{ item.specialtyNameAr }}</span>
+                    @if (item.categoryNameAr) {
+                      <span class="pm-badge pm-badge--neutral">{{ item.categoryNameAr }}</span>
+                    }
+                  </div>
+
+                  <h3 class="text-title-lg pm-result-card__title">{{ item.titleAr }}</h3>
+
+                  <a [routerLink]="['/facilities', item.facilityId]" class="text-body-sm pm-result-card__facility">
+                    {{ item.facilityNameAr }} — {{ item.cityArea }}، {{ item.governorateNameAr }}
+                  </a>
+
+                  <div class="pm-result-card__meta">
+                    @if (item.durationAr) {
+                      <span class="text-body-sm pm-text-muted">المدة: {{ item.durationAr }}</span>
+                    }
+                    @if (item.badgeTextAr) {
+                      <span class="text-body-sm pm-text-teal">{{ item.badgeTextAr }}</span>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <footer class="pm-result-card__footer">
+                <span class="text-body-sm pm-text-muted">تواصل مع المعمل لمعرفة التفاصيل</span>
+                <a
+                  [routerLink]="[item.itemType === 'training' ? '/training' : '/equipment', item.id]"
+                  class="pm-btn pm-btn--primary"
+                >
+                  عرض التفاصيل
+                </a>
+              </footer>
+            </article>
+          }
+        </div>
+
+        <app-pagination
+          [currentPage]="res.page"
+          [totalPages]="res.totalPages"
+          (pageChange)="onPageChange($event)"
+        />
+      }
+    }
+
+    <app-trust-banner
+      message="جميع القوائم والصور مقدمة من المعامل والمستشفيات الخاصة نفسها. يُرجى التواصل المباشر مع المنشأة لتأكيد التوافر، شروط الإشراف، وأي متطلبات قبل الزيارة."
+    />
+  </div>
+</section>
+
+<!-- Mobile Filter Bottom Sheet -->
+@if (mobileSheetOpen()) {
+  <div class="pm-sheet-backdrop" role="dialog" aria-modal="true" (click)="mobileSheetOpen.set(false)">
+    <div class="pm-sheet" (click)="$event.stopPropagation()">
+      <div class="pm-sheet__head">
+        <h2 class="text-title-lg">تصفية النتائج</h2>
+        <button type="button" (click)="mobileSheetOpen.set(false)" aria-label="إغلاق" class="pm-sheet__close">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form [formGroup]="filterForm" class="pm-filters-form">
+        <div class="pm-field">
+          <label for="m-filter-type" class="text-title-sm">نوع الفرصة</label>
+          <select id="m-filter-type" formControlName="type" class="pm-select">
+            <option value="all">الكل (تدريب وأجهزة)</option>
+            <option value="training">تدريب عملي</option>
+            <option value="equipment">أجهزة طبية</option>
+          </select>
+        </div>
+
+        <div class="pm-field">
+          <label for="m-filter-specialty" class="text-title-sm">التخصص الطبي</label>
+          <select id="m-filter-specialty" formControlName="specialtyId" class="pm-select">
+            <option value="">جميع التخصصات</option>
+            @for (spec of specialties(); track spec.id) {
+              <option [value]="spec.id">{{ spec.nameAr }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="pm-field">
+          <label for="m-filter-category" class="text-title-sm">فئة الجهاز الطبي</label>
+          <select id="m-filter-category" formControlName="categoryId" class="pm-select">
+            <option value="">جميع فئات الأجهزة</option>
+            @for (cat of categories(); track cat.id) {
+              <option [value]="cat.id">{{ cat.nameAr }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="pm-field">
+          <label for="m-filter-gov" class="text-title-sm">المحافظة</label>
+          <select id="m-filter-gov" formControlName="governorateId" class="pm-select">
+            <option value="">كل محافظات مصر</option>
+            @for (gov of governorates(); track gov.id) {
+              <option [value]="gov.id">{{ gov.nameAr }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="pm-field">
+          <label for="m-filter-ft" class="text-title-sm">نوع المنشأة</label>
+          <select id="m-filter-ft" formControlName="facilityTypeId" class="pm-select">
+            <option value="">معمل أو مستشفى خاص</option>
+            @for (ft of facilityTypes(); track ft.id) {
+              <option [value]="ft.id">{{ ft.nameAr }}</option>
+            }
+          </select>
+        </div>
+
+        <label class="pm-check-row">
+          <input type="checkbox" formControlName="supervisedOnly" />
+          <span class="text-body-md">متاح تحت إشراف عملي فقط</span>
+        </label>
+      </form>
+
+      <div class="pm-sheet__actions">
+        <button type="button" (click)="resetAllFilters()" class="pm-btn pm-btn--outline pm-sheet__btn">
+          مسح الكل
+        </button>
+        <button type="button" (click)="onFilterSubmit()" class="pm-btn pm-btn--primary pm-sheet__btn">
+          تطبيق
+        </button>
+      </div>
+    </div>
+  </div>
+}

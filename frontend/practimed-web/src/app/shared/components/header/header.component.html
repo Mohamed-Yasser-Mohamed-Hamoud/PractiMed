@@ -1,0 +1,148 @@
+<header class="pm-header">
+  <div class="pm-container pm-header__inner">
+    <div class="pm-header__brand-nav">
+      <a routerLink="/" class="pm-header__logo-link" (click)="closeMobileMenu()">
+        <img
+          src="/images/practimed_logo.png"
+          alt="PractiMed"
+          class="pm-header__logo-desktop"
+        />
+        <img
+          src="/images/practimed_symbol.png"
+          alt="PractiMed"
+          class="pm-header__logo-mobile"
+        />
+        <span class="pm-header__mobile-brand" dir="ltr">PractiMed</span>
+        <div class="pm-header__tagline">
+          <span class="pm-header__tagline-en" dir="ltr">Connect. Explore. Practice.</span>
+          <span class="pm-header__tagline-ar">دليل التدريب والأجهزة الطبية — مصر</span>
+        </div>
+      </a>
+
+      <nav aria-label="التنقل الرئيسي" class="pm-header__nav">
+        <a
+          routerLink="/"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="pm-header__nav-link"
+        >
+          الرئيسية
+        </a>
+        <a
+          routerLink="/search"
+          [queryParams]="{}"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="pm-header__nav-link"
+        >
+          البحث والاستكشاف
+        </a>
+        <a
+          routerLink="/search"
+          [queryParams]="{ type: 'training' }"
+          class="pm-header__nav-link"
+        >
+          التدريب العملي
+        </a>
+        <a
+          routerLink="/search"
+          [queryParams]="{ type: 'equipment' }"
+          class="pm-header__nav-link"
+        >
+          الأجهزة الطبية
+        </a>
+        <a routerLink="/" fragment="how-it-works" class="pm-header__nav-link">
+          عن المنصة
+        </a>
+      </nav>
+    </div>
+
+    <div class="pm-header__actions">
+      <button
+        type="button"
+        (click)="langService.toggleDirection()"
+        class="pm-btn pm-btn--outline pm-header__lang-btn"
+        aria-label="تبديل اتجاه اللغة"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">language</span>
+        <span>{{ langService.currentLang() === 'ar' ? 'EN' : 'AR' }}</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="openProviderModal()"
+        class="pm-btn pm-btn--outline pm-header__desktop-only"
+      >
+        دخول مقدمي الخدمة
+      </button>
+
+      <button
+        type="button"
+        (click)="openProviderModal()"
+        class="pm-btn pm-btn--primary pm-header__desktop-only"
+      >
+        للمعامل والمستشفيات
+      </button>
+
+      <button
+        type="button"
+        (click)="openProviderModal()"
+        class="pm-header__mobile-cta"
+      >
+        للمعامل
+      </button>
+
+      <button
+        type="button"
+        (click)="toggleMobileMenu()"
+        class="pm-header__menu-btn"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        aria-label="فتح القائمة"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">
+          {{ mobileMenuOpen() ? 'close' : 'menu' }}
+        </span>
+      </button>
+    </div>
+  </div>
+
+  @if (mobileMenuOpen()) {
+    <nav aria-label="قائمة الهاتف" class="pm-header__mobile-drawer">
+      <a routerLink="/" class="pm-header__drawer-link" (click)="closeMobileMenu()">الرئيسية</a>
+      <a routerLink="/search" class="pm-header__drawer-link" (click)="closeMobileMenu()">البحث والاستكشاف</a>
+      <a routerLink="/search" [queryParams]="{ type: 'training' }" class="pm-header__drawer-link" (click)="closeMobileMenu()">التدريب العملي</a>
+      <a routerLink="/search" [queryParams]="{ type: 'equipment' }" class="pm-header__drawer-link" (click)="closeMobileMenu()">الأجهزة الطبية</a>
+      <a routerLink="/facilities" class="pm-header__drawer-link" (click)="closeMobileMenu()">ملفات المنشآت</a>
+      <button type="button" class="pm-header__drawer-btn" (click)="openProviderModal()">
+        بوابة المعامل والمستشفيات (المرحلة الثانية)
+      </button>
+    </nav>
+  }
+</header>
+
+@if (providerModalOpen()) {
+  <div class="pm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="provider-modal-title" (click)="closeProviderModal()">
+    <div class="pm-modal" (click)="$event.stopPropagation()">
+      <div class="pm-modal__header">
+        <h2 id="provider-modal-title" class="text-title-lg">بوابة مقدمي الخدمة (المعامل والمستشفيات الخاصة)</h2>
+        <button type="button" (click)="closeProviderModal()" aria-label="إغلاق" class="pm-modal__close">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="pm-modal__body">
+        <span class="pm-badge pm-badge--teal">المرحلة الثانية قريباً</span>
+        <p class="text-body-md">
+          تركز المرحلة الحالية من منصة <strong dir="ltr">PractiMed</strong> على تجربة الطلاب والباحثين لاستكشاف الأجهزة الطبية وفرص التدريب العملي مجاناً بدون تسجيل.
+        </p>
+        <p class="text-body-sm pm-text-muted">
+          ستُتاح بوابة تسجيل وإدارة المعامل والمستشفيات الخاصة وإضافة الأجهزة والدورات التدريبية في المرحلة الثانية من التطوير مع التحقق الكامل من الهوية والصلاحيات.
+        </p>
+      </div>
+      <div class="pm-modal__footer">
+        <button type="button" (click)="closeProviderModal()" class="pm-btn pm-btn--primary pm-btn--full">
+          حسناً، فهمت
+        </button>
+      </div>
+    </div>
+  </div>
+}

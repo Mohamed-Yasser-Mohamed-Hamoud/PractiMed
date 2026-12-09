@@ -1,0 +1,192 @@
+<div class="pm-container pm-detail-page">
+  @if (loading()) {
+    <app-state-feedback kind="loading" message="جاري تحميل تفاصيل الجهاز الطبي..." />
+  } @else if (notFound()) {
+    <app-state-feedback
+      kind="not-found"
+      title="الجهاز الطبي غير موجود"
+      message="لم يتم العثور على الجهاز المطلوب أو لم يعد متاحاً حالياً."
+    />
+  } @else if (error()) {
+    <app-state-feedback kind="error" (retry)="loadEquipment()" />
+  } @else if (item(); as eq) {
+    <!-- Breadcrumb -->
+    <nav aria-label="مسار التنقل" class="pm-breadcrumb">
+      <a routerLink="/">الرئيسية</a>
+      <span>/</span>
+      <a routerLink="/search" [queryParams]="{ type: 'equipment' }">الأجهزة الطبية</a>
+      <span>/</span>
+      <span class="pm-breadcrumb__current">{{ eq.nameAr }}</span>
+    </nav>
+
+    <div class="pm-detail-grid">
+      <!-- Main Content -->
+      <div class="pm-detail-main">
+        <!-- Gallery -->
+        <section class="pm-card pm-gallery">
+          <div class="pm-gallery__stage">
+            <img [src]="selectedImageUrl()" [alt]="eq.nameAr" />
+          </div>
+          @if (eq.images.length > 1) {
+            <div class="pm-gallery__thumbs">
+              @for (img of eq.images; track img.id) {
+                <button
+                  type="button"
+                  (click)="selectImage(img.imageUrl)"
+                  class="pm-gallery__thumb"
+                  [class.is-selected]="selectedImageUrl() === img.imageUrl"
+                >
+                  <img [src]="img.imageUrl" [alt]="img.altText || eq.nameAr" />
+                </button>
+              }
+            </div>
+          }
+        </section>
+
+        <!-- Title & Description -->
+        <section class="pm-card pm-detail-card">
+          <div class="pm-badges-row">
+            <span class="pm-badge pm-badge--teal">{{ eq.availabilityLabelAr }}</span>
+            <span class="pm-badge pm-badge--blue">{{ eq.specialtyNameAr }}</span>
+            <span class="pm-badge pm-badge--neutral">{{ eq.categoryNameAr }}</span>
+            @if (eq.isDemoData) {
+              <span class="pm-badge pm-badge--neutral">نموذج تجريبي</span>
+            }
+          </div>
+
+          <h1 class="text-headline-lg">{{ eq.nameAr }}</h1>
+          @if (eq.nameEn) {
+            <p class="text-body-sm pm-text-muted" dir="ltr">{{ eq.nameEn }}</p>
+          }
+
+          <p class="text-body-lg pm-text-muted">{{ eq.descriptionAr }}</p>
+        </section>
+
+        <!-- Capabilities & Applications -->
+        @if (eq.capabilities.length > 0 || eq.applications.length > 0) {
+          <section class="pm-card pm-detail-card pm-two-col">
+            <div>
+              <h2 class="text-headline-sm">الوظائف والقدرات</h2>
+              <ul class="pm-bullets">
+                @for (cap of eq.capabilities; track $index) {
+                  <li class="text-body-md">{{ cap }}</li>
+                }
+              </ul>
+            </div>
+            <div>
+              <h2 class="text-headline-sm">التطبيقات والاستخدامات</h2>
+              <ul class="pm-bullets">
+                @for (app of eq.applications; track $index) {
+                  <li class="text-body-md">{{ app }}</li>
+                }
+              </ul>
+            </div>
+          </section>
+        }
+
+        <!-- Supervision & Access Conditions -->
+        <section class="pm-card pm-detail-card">
+          <h2 class="text-headline-sm">معلومات الإشراف وشروط الاستخدام</h2>
+          <div class="pm-two-col">
+            <div class="pm-info-tile">
+              <span class="text-title-sm pm-info-tile__title">الإشراف المعملي</span>
+              <p class="text-body-sm">{{ eq.supervisionInfoAr }}</p>
+            </div>
+            <div class="pm-info-tile">
+              <span class="text-title-sm pm-info-tile__title">شروط الاستخدام والدخول</span>
+              <p class="text-body-sm">{{ eq.usageRequirementsAr }}</p>
+            </div>
+          </div>
+
+          <app-trust-banner
+            title="ملاحظة هامة للطلاب"
+            message="جميع المعلومات والصور الواردة في هذه الصفحة مقدمة من المنشأة نفسها. لا تشجع المنصة على التشغيل غير الخاضع للإشراف، ويجب تأكيد المواعيد وشروط الدخول مباشرة مع المعمل قبل الزيارة."
+          />
+        </section>
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="pm-detail-sidebar">
+        <div class="pm-card pm-detail-card">
+          <div>
+            <span class="text-body-sm pm-text-muted">المنشأة المقدمة</span>
+            <div>
+              <a [routerLink]="['/facilities', eq.facilityId]" class="text-title-lg pm-facility-link">
+                {{ eq.facilityNameAr }}
+              </a>
+            </div>
+            <div class="pm-meta-line">
+              <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+              <span>{{ eq.address }}</span>
+            </div>
+          </div>
+
+          <div class="pm-sidebar-meta">
+            <div class="pm-sidebar-meta__row">
+              <span class="pm-text-muted">نوع المنشأة:</span>
+              <span>{{ eq.facilityTypeNameAr }}</span>
+            </div>
+            <div class="pm-sidebar-meta__row">
+              <span class="pm-text-muted">إتاحة الاستخدام:</span>
+              <span class="pm-text-teal">{{ eq.isSupervised ? 'متاح بإشراف' : 'تواصل للتأكيد' }}</span>
+            </div>
+            <div class="pm-sidebar-meta__row">
+              <span class="pm-text-muted">التفاصيل والترتيب:</span>
+              <span>تواصل مع المعمل لمعرفة التفاصيل</span>
+            </div>
+          </div>
+
+          <app-contact-panel
+            [contact]="eq.contact"
+            [isDemoData]="eq.isDemoData"
+            buttonLabel="تواصل مع المنشأة"
+          />
+
+          <a [routerLink]="['/facilities', eq.facilityId]" class="pm-btn pm-btn--outline pm-btn--full">
+            عرض ملف المنشأة الكامل
+          </a>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Related Equipment -->
+    @if (eq.relatedEquipment.length > 0) {
+      <section class="pm-related-section">
+        <h2 class="text-headline-sm">أجهزة طبية ذات صلة</h2>
+        <div class="pm-related-grid">
+          @for (rel of eq.relatedEquipment; track rel.id) {
+            <article class="pm-card pm-related-card">
+              <div>
+                <img
+                  [src]="rel.primaryImageUrl || '/images/equip_chemistry_analyzer.jpg'"
+                  [alt]="rel.nameAr"
+                />
+                <div class="pm-related-card__body">
+                  <span class="pm-badge pm-badge--blue">{{ rel.specialtyNameAr }}</span>
+                  <h3 class="text-title-md">{{ rel.nameAr }}</h3>
+                  <p class="text-body-sm pm-text-muted">{{ rel.facilityNameAr }} — {{ rel.governorateNameAr }}</p>
+                </div>
+              </div>
+              <div class="pm-related-card__footer">
+                <a [routerLink]="['/equipment', rel.id]" class="pm-btn pm-btn--primary pm-btn--full">
+                  عرض التفاصيل
+                </a>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Mobile Sticky Bottom CTA -->
+    <div class="pm-mobile-sticky-cta">
+      <a [routerLink]="['/facilities', eq.facilityId]" fragment="contact" class="pm-btn pm-btn--secondary pm-mobile-sticky-cta__primary">
+        <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+        <span>تواصل مع المنشأة</span>
+      </a>
+      <a [routerLink]="['/facilities', eq.facilityId]" class="pm-btn pm-btn--outline">
+        ملف المنشأة
+      </a>
+    </div>
+  }
+</div>
