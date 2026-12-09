@@ -32,6 +32,12 @@ export class StudentAuthService {
       .pipe(tap((me) => this.accept(me)));
   }
 
+  googleSignIn(idToken: string): Observable<StudentMe> {
+    return this.http
+      .post<StudentMe>(`${this.base}/google`, { idToken }, { withCredentials: true })
+      .pipe(tap((me) => this.accept(me)));
+  }
+
   changePassword(currentPassword: string, newPassword: string): Observable<void> {
     return this.http
       .post<void>(`${this.base}/change-password`, { currentPassword, newPassword }, { withCredentials: true })

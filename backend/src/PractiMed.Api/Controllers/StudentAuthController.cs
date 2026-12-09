@@ -180,6 +180,142 @@ public class StudentAuthController : ControllerBase
         return me is null ? failure : Ok(me);
     }
 
+    /// <summary>
+    /// Signs a student in with a Google ID token. An existing student account with that verified
+    /// email is signed in; a new email gets a student account created on the spot. The token is
+    /// verified by Google on the server, so a forged request cannot create an identity.
+    /// </summary>
+    [HttpPost("google")]
+    [EnableRateLimiting("provider-auth")]
+    [AllowAnonymous]
+    [RequireAntiforgery]
+    public async Task<ActionResult<StudentMeDto>> GoogleSignIn(
+        GoogleSignInRequest request,
+        [FromServices] GoogleIdTokenVerifier verifier,
+        CancellationToken ct)
+    {
+        var identity = await verifier.VerifyAsync(request.IdToken, ct);
+        if (identity is null)
+        {
+            return Unauthorized(new ApiErrorResponse(
+                StatusCodes.Status401Unauthorized,
+                "Unauthorized",
+                "تعذّر التحقق من حساب جوجل. حاول مرة أخرى."));
+        }
+
+        var user = await _db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Email == identity.Email, ct);
+        if (user is not null)
+        {
+            if (user.Role?.Name != "Student")
+            {
+                var message = user.Role?.Name == "Provider"
+                    ? "هذا البريد مسجل كحساب منشأة. استخدم صفحة دخول مقدمي الخدمة."
+                    : "هذا البريد مسجل كحساب إدارة، ولا يدخل صفحات الطلاب.";
+                return Conflict(new ApiErrorResponse(StatusCodes.Status409Conflict, "Conflict", message));
+            }
+
+            if (!user.IsActive)
+            {
+                return Unauthorized(new ApiErrorResponse(
+                    StatusCodes.Status401Unauthorized,
+                    "Unauthorized",
+                    "هذا الحساب غير مُفعّل."));
+            }
+
+            await SignInAsync(user, "Student");
+            var existing = await BuildMeAsync(user.Id, ct);
+            return existing is null ? Unauthorized() : Ok(existing);
+        }
+
+        var studentRole = await _db.Roles.FirstOrDefaultAsync(r => r.Name == "Student", ct);
+        if (studentRole is null)
+        {
+            _log.LogError("The Student role is missing from the Roles table; Google sign-in cannot create the account.");
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new ApiErrorResponse(500, "Server Error", "تعذر إنشاء الحساب الآن. أعد المحاولة بعد قليل."));
+        }
+
+        var created = new User
+        {
+            FullName = identity.FullName,
+            Email = identity.Email,
+            PhoneNumber = string.Empty,
+            RoleId = studentRole.Id,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow,
+            SecurityStamp = Guid.NewGuid().ToString("N")
+        };
+
+        // The account has no password to guess: Google is the only way in until they set one.
+        created.PasswordHash = _hasher.HashPassword(created, Guid.NewGuid().ToString("N") + "!Aa1");
+
+        var studentProfile = new StudentProfile
+        {
+            University = string.Empty,
+            AcademicYear = 0,
+            CreatedAt = DateTime.UtcNow,
+            User = created
+        };
+
+        var transaction = _db.Database.IsRelational() ? await _db.Database.BeginTransactionAsync(ct) : null;
+        try
+        {
+            _db.Users.Add(created);
+            _db.StudentProfiles.Add(studentProfile);
+            await _db.SaveChangesAsync(ct);
+            if (transaction is not null)
+            {
+                await transaction.CommitAsync(ct);
+            }
+        }
+        catch (DbUpdateException ex)
+        {
+            if (transaction is not null)
+            {
+                await transaction.RollbackAsync(ct);
+            }
+
+            _log.LogError(ex, "Creating a student account from Google sign-in failed.");
+            return Conflict(new ApiErrorResponse(
+                StatusCodes.Status409Conflict,
+                "Conflict",
+                "تعذر إنشاء الحساب. حاول مرة أخرى."));
+        }
+        finally
+        {
+            if (transaction is not null)
+            {
+                await transaction.DisposeAsync();
+            }
+        }
+
+        await SignInAsync(created, "Student");
+        var me = await BuildMeAsync(created.Id, ct);
+        return me is null ? Unauthorized() : Ok(me);
+    }
+
+    /// <summary>
+    /// The same Google sign-in, reached by Google's redirect instead of a popup: Google posts the
+    /// credential here, the account is signed in, and the browser lands on the student page. Used
+    /// because a popup is blocked or lost in some browsers and in-app webviews.
+    /// </summary>
+    [HttpPost("google/redirect")]
+    [EnableRateLimiting("provider-auth")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GoogleRedirect(
+        [FromServices] GoogleIdTokenVerifier verifier,
+        CancellationToken ct)
+    {
+        // Google posts a form here. Read it directly: the field name is Google's, not ours.
+        var credential = Request.HasFormContentType
+            ? (Request.Form["credential"].ToString() is { Length: > 0 } posted ? posted : Request.Form["idToken"].ToString())
+            : string.Empty;
+
+        var outcome = await GoogleSignIn(new GoogleSignInRequest { IdToken = credential }, verifier, ct);
+        return outcome.Value is not null ? LocalRedirect("/student") : LocalRedirect("/student/login?google=failed");
+    }
+
     [HttpPost("logout")]
     [EnableRateLimiting("public-api")]
     [Authorize(Policy = "StudentOnly")]

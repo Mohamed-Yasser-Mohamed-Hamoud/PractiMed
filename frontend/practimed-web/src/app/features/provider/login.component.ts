@@ -1,13 +1,15 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProviderAuthService } from '../../core/provider/provider-auth.service';
 import { AuthTabsComponent } from '../../shared/components/auth-tabs/auth-tabs.component';
+import { GoogleButtonComponent } from '../../shared/components/google-button/google-button.component';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-provider-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, AuthTabsComponent],
+  imports: [ReactiveFormsModule, RouterLink, AuthTabsComponent, GoogleButtonComponent],
   template: `
     <div class="pm-auth">
       <form class="pm-card pm-auth__card" [formGroup]="form" (ngSubmit)="submit()">
@@ -47,6 +49,8 @@ import { AuthTabsComponent } from '../../shared/components/auth-tabs/auth-tabs.c
           {{ busy() ? 'جارٍ الدخول…' : 'دخول' }}
         </button>
 
+        <app-google-button [clientId]="googleClientId" role="provider" (credential)="onGoogle($event)" />
+
         <p class="pm-auth__alt">
           ليس لديك حساب؟
           <a routerLink="/provider/register">سجّل منشأتك</a>
@@ -57,12 +61,22 @@ import { AuthTabsComponent } from '../../shared/components/auth-tabs/auth-tabs.c
 })
 export class ProviderLoginComponent {
   readonly showPw = signal(false);
+  readonly googleClientId = environment.googleClientId;
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(ProviderAuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
+
+  constructor() {
+    // Google sends the browser back here when it could not sign the person in.
+    if (this.route.snapshot.queryParamMap.get('google') === 'failed') {
+      this.error.set('تعذّر إكمال الدخول بجوجل. إن كان بريدك مسجّلًا كحساب من نوع آخر فاستخدم صفحته، أو سجّل الدخول بالبريد وكلمة المرور.');
+    }
+  }
+
   readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required]]
@@ -87,6 +101,24 @@ export class ProviderLoginComponent {
         this.error.set(response?.status === 401
           ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'
           : 'تعذّر تسجيل الدخول. حاول مرة أخرى.');
+      }
+    });
+  }
+  onGoogle(idToken: string): void {
+    if (this.busy()) {
+      return;
+    }
+
+    this.busy.set(true);
+    this.error.set(null);
+    this.auth.googleSignIn(idToken).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.router.navigateByUrl('/provider');
+      },
+      error: (response) => {
+        this.busy.set(false);
+        this.error.set(response?.error?.detail ?? 'تعذّر الدخول بجوجل. تأكد من وجود حساب منشأة بهذا البريد.');
       }
     });
   }

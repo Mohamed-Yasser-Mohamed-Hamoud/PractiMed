@@ -224,6 +224,16 @@ export const routes: Routes = [
     ]
   },
   {
+    path: 'privacy',
+    loadComponent: () => import('./features/legal/privacy.component').then((m) => m.PrivacyPageComponent),
+    title: 'سياسة الخصوصية — PractiMed'
+  },
+  {
+    path: 'terms',
+    loadComponent: () => import('./features/legal/terms.component').then((m) => m.TermsPageComponent),
+    title: 'شروط الاستخدام — PractiMed'
+  },
+  {
     path: '**',
     loadComponent: () =>
       import('./shared/components/not-found/not-found.component').then((m) => m.NotFoundPageComponent),

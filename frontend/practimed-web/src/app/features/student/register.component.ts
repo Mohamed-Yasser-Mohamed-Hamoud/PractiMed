@@ -1,14 +1,16 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { StudentAuthService } from '../../core/student/student-auth.service';
 import { ACADEMIC_YEARS } from '../../core/student/student.models';
 import { AuthTabsComponent } from '../../shared/components/auth-tabs/auth-tabs.component';
+import { GoogleButtonComponent } from '../../shared/components/google-button/google-button.component';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-student-register',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, AuthTabsComponent],
+  imports: [ReactiveFormsModule, RouterLink, AuthTabsComponent, GoogleButtonComponent],
   template: `
     <div class="pm-auth">
       <form class="pm-card pm-auth__card" [formGroup]="form" (ngSubmit)="submit()">
@@ -82,6 +84,8 @@ import { AuthTabsComponent } from '../../shared/components/auth-tabs/auth-tabs.c
           {{ busy() ? 'جارٍ إنشاء الحساب…' : 'إنشاء الحساب' }}
         </button>
 
+        <app-google-button [clientId]="googleClientId" role="student" (credential)="onGoogle($event)" />
+
         <p class="pm-auth__alt">
           لديك حساب بالفعل؟
           <a routerLink="/student/login">سجّل الدخول</a>
@@ -92,14 +96,24 @@ import { AuthTabsComponent } from '../../shared/components/auth-tabs/auth-tabs.c
 })
 export class StudentRegisterComponent {
   readonly showPw = signal(false);
+  readonly googleClientId = environment.googleClientId;
   readonly showConfirm = signal(false);
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(StudentAuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   readonly years = ACADEMIC_YEARS;
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
+
+  constructor() {
+    // Google sends the browser back here when it could not sign the person in.
+    if (this.route.snapshot.queryParamMap.get('google') === 'failed') {
+      this.error.set('تعذّر إكمال الدخول بجوجل. إن كان بريدك مسجّلًا كحساب من نوع آخر فاستخدم صفحته، أو سجّل الدخول بالبريد وكلمة المرور.');
+    }
+  }
+
 
   readonly form = this.fb.nonNullable.group({
     fullName: ['', [Validators.required, Validators.minLength(3)]],
@@ -154,5 +168,23 @@ export class StudentRegisterComponent {
           );
         }
       });
+  }
+  onGoogle(idToken: string): void {
+    if (this.busy()) {
+      return;
+    }
+
+    this.busy.set(true);
+    this.error.set(null);
+    this.auth.googleSignIn(idToken).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.router.navigateByUrl('/student');
+      },
+      error: (response) => {
+        this.busy.set(false);
+        this.error.set(response?.error?.detail ?? 'تعذّر الدخول بجوجل. حاول مرة أخرى.');
+      }
+    });
   }
 }

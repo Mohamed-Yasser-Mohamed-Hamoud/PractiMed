@@ -215,6 +215,86 @@ public class ProviderAuthController : ControllerBase
         return Ok(await BuildMeAsync(user.Id, ct));
     }
 
+    /// <summary>
+    /// Signs a provider in with a Google ID token. A facility account must already exist for that
+    /// verified email: a facility is created through registration, never from a Google button.
+    /// </summary>
+    [HttpPost("google")]
+    [EnableRateLimiting("provider-auth")]
+    [AllowAnonymous]
+    [RequireAntiforgery]
+    public async Task<ActionResult<ProviderMeDto>> GoogleSignIn(
+        GoogleSignInRequest request,
+        [FromServices] PractiMed.Api.Services.GoogleIdTokenVerifier verifier,
+        CancellationToken ct)
+    {
+        var identity = await verifier.VerifyAsync(request.IdToken, ct);
+        if (identity is null)
+        {
+            return Unauthorized(new ApiErrorResponse(
+                StatusCodes.Status401Unauthorized,
+                "Unauthorized",
+                "تعذّر التحقق من حساب جوجل. حاول مرة أخرى."));
+        }
+
+        var user = await _db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Email == identity.Email, ct);
+        if (user is null)
+        {
+            return BadRequest(new ApiErrorResponse(
+                StatusCodes.Status400BadRequest,
+                "Bad Request",
+                "لا يوجد حساب منشأة بهذا البريد. أنشئ حساب المنشأة أولاً بنفس البريد، ثم استخدم جوجل للدخول."));
+        }
+
+        if (user.Role?.Name != "Provider")
+        {
+            // Say which door this email belongs to, instead of assuming it is a student.
+            var message = user.Role?.Name == "Student"
+                ? "هذا البريد مسجل كحساب طالب. استخدم صفحة دخول الطلاب."
+                : "هذا البريد مسجل كحساب إدارة، ولا يدخل لوحة المنشأة.";
+            return Conflict(new ApiErrorResponse(StatusCodes.Status409Conflict, "Conflict", message));
+        }
+
+        if (!user.IsActive)
+        {
+            return Unauthorized(new ApiErrorResponse(
+                StatusCodes.Status401Unauthorized,
+                "Unauthorized",
+                "هذا الحساب غير مُفعّل."));
+        }
+
+        await SignInAsync(user, "Provider");
+        return Ok(await BuildMeAsync(user.Id, ct));
+    }
+
+    /// <summary>
+    /// The same Google sign-in, reached by Google's redirect instead of a popup: Google posts the
+    /// credential here, the account is signed in, and the browser lands on the provider dashboard.
+    /// </summary>
+    [HttpPost("google/redirect")]
+    [EnableRateLimiting("provider-auth")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GoogleRedirect(
+        [FromServices] PractiMed.Api.Services.GoogleIdTokenVerifier verifier,
+        CancellationToken ct)
+    {
+        // Google posts a form here. Read it directly: the field name is Google's, not ours.
+        var credential = Request.HasFormContentType
+            ? (Request.Form["credential"].ToString() is { Length: > 0 } posted ? posted : Request.Form["idToken"].ToString())
+            : string.Empty;
+
+        var outcome = await GoogleSignIn(new GoogleSignInRequest { IdToken = credential }, verifier, ct);
+        if (outcome.Value is not null)
+        {
+            return LocalRedirect("/provider");
+        }
+
+        var reason = credential.Length == 0
+            ? (Request.HasFormContentType ? "no-field" : "no-form")
+            : $"s{(outcome.Result as ObjectResult)?.StatusCode ?? 0}-{verifier.LastFailure}";
+        return LocalRedirect($"/provider/login?google=failed&why={reason}");
+    }
+
     [HttpPost("logout")]
     [EnableRateLimiting("public-api")]
     [Authorize(Policy = "ProviderOnly")]

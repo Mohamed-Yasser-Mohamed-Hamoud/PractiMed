@@ -115,6 +115,10 @@ builder.Services.AddAntiforgery(options =>
 
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
+// Verifies Google ID tokens server-side; the browser never decides who someone is.
+builder.Services.AddHttpClient();
+builder.Services.AddSingleton<PractiMed.Api.Services.GoogleIdTokenVerifier>();
+
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {

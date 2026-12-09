@@ -28,6 +28,15 @@ export class ProviderAuthService {
       }));
   }
 
+  googleSignIn(idToken: string): Observable<ProviderMe> {
+    return this.http
+      .post<ProviderMe>(`${this.base}/google`, { idToken }, { withCredentials: true })
+      .pipe(tap((me) => {
+        this.me.set(me);
+        this.csrf.invalidate();
+      }));
+  }
+
   login(email: string, password: string): Observable<ProviderMe> {
     return this.http
       .post<ProviderMe>(`${this.base}/login`, { email, password }, { withCredentials: true })
