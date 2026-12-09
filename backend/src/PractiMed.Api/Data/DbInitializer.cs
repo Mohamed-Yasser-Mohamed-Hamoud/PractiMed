@@ -5,7 +5,27 @@ namespace PractiMed.Api.Data;
 
 public static class DbInitializer
 {
-    public static async Task SeedAsync(PractiMedDbContext context)
+    /// <summary>
+    /// Seeds the reference data and the demo rows. Every set has its own existence check, so a run
+    /// that stopped half way is completed by the next one and a fully seeded database is left alone.
+    /// The whole seed is one transaction on a relational store, so a failure part way through rolls
+    /// back instead of leaving a state that the guards would later skip.
+    /// </summary>
+    public static async Task SeedAsync(PractiMedDbContext context, CancellationToken ct = default)
+    {
+        if (!context.Database.IsRelational())
+        {
+            // The in-memory provider has no transactions; the per-set guards still make this idempotent.
+            await SeedAllAsync(context, ct);
+            return;
+        }
+
+        await using var transaction = await context.Database.BeginTransactionAsync(ct);
+        await SeedAllAsync(context, ct);
+        await transaction.CommitAsync(ct);
+    }
+
+    private static async Task SeedAllAsync(PractiMedDbContext context, CancellationToken ct = default)
     {
         // 1. Seed Roles
         if (!await context.Roles.AnyAsync())
@@ -101,33 +121,38 @@ public static class DbInitializer
         }
 
         // 6. Seed Demo Facilities, Equipment, and Training Opportunities (clearly identified as demo data)
+
+        // The reference sets are resolved before any demo row, so each demo set below can be
+        // seeded on its own. FirstAsync is safe here: the guards above have just ensured them.
+        var labType = await context.FacilityTypes.FirstAsync(ft => ft.Code == "PrivateLab");
+        var hospitalType = await context.FacilityTypes.FirstAsync(ft => ft.Code == "PrivateHospital");
+
+        var cairo = await context.Governorates.FirstAsync(g => g.NameAr == "القاهرة");
+        var giza = await context.Governorates.FirstAsync(g => g.NameAr == "الجيزة");
+        var alex = await context.Governorates.FirstAsync(g => g.NameAr == "الإسكندرية");
+        var dakahlia = await context.Governorates.FirstAsync(g => g.NameAr == "الدقهلية");
+        var assiut = await context.Governorates.FirstAsync(g => g.NameAr == "أسيوط");
+
+        var specMedLab = await context.Specialties.FirstAsync(s => s.Slug == "medical-laboratories");
+        var specBiotech = await context.Specialties.FirstAsync(s => s.Slug == "biotechnology");
+        var specMicro = await context.Specialties.FirstAsync(s => s.Slug == "microbiology");
+        var specHema = await context.Specialties.FirstAsync(s => s.Slug == "hematology");
+        var specMol = await context.Specialties.FirstAsync(s => s.Slug == "molecular-biology");
+        var specChem = await context.Specialties.FirstAsync(s => s.Slug == "clinical-chemistry");
+        var specMedTrain = await context.Specialties.FirstAsync(s => s.Slug == "clinical-training");
+
+        var catChem = await context.EquipmentCategories.FirstAsync(c => c.Slug == "chemistry-analyzers");
+        var catHema = await context.EquipmentCategories.FirstAsync(c => c.Slug == "hematology-analyzers");
+        var catMol = await context.EquipmentCategories.FirstAsync(c => c.Slug == "molecular-devices");
+        var catMicro = await context.EquipmentCategories.FirstAsync(c => c.Slug == "microbiology-devices");
+        var catCent = await context.EquipmentCategories.FirstAsync(c => c.Slug == "centrifuges");
+        var catScope = await context.EquipmentCategories.FirstAsync(c => c.Slug == "microscopes");
+
+        // 6a. Demo facilities. Guarded on its own: a database that already has them keeps them.
         if (!await context.Facilities.AnyAsync())
         {
-            var labType = await context.FacilityTypes.FirstAsync(ft => ft.Code == "PrivateLab");
-            var hospitalType = await context.FacilityTypes.FirstAsync(ft => ft.Code == "PrivateHospital");
 
-            var cairo = await context.Governorates.FirstAsync(g => g.NameAr == "القاهرة");
-            var giza = await context.Governorates.FirstAsync(g => g.NameAr == "الجيزة");
-            var alex = await context.Governorates.FirstAsync(g => g.NameAr == "الإسكندرية");
-            var dakahlia = await context.Governorates.FirstAsync(g => g.NameAr == "الدقهلية");
-            var assiut = await context.Governorates.FirstAsync(g => g.NameAr == "أسيوط");
-
-            var specMedLab = await context.Specialties.FirstAsync(s => s.Slug == "medical-laboratories");
-            var specBiotech = await context.Specialties.FirstAsync(s => s.Slug == "biotechnology");
-            var specMicro = await context.Specialties.FirstAsync(s => s.Slug == "microbiology");
-            var specHema = await context.Specialties.FirstAsync(s => s.Slug == "hematology");
-            var specMol = await context.Specialties.FirstAsync(s => s.Slug == "molecular-biology");
-            var specChem = await context.Specialties.FirstAsync(s => s.Slug == "clinical-chemistry");
-            var specMedTrain = await context.Specialties.FirstAsync(s => s.Slug == "clinical-training");
-
-            var catChem = await context.EquipmentCategories.FirstAsync(c => c.Slug == "chemistry-analyzers");
-            var catHema = await context.EquipmentCategories.FirstAsync(c => c.Slug == "hematology-analyzers");
-            var catMol = await context.EquipmentCategories.FirstAsync(c => c.Slug == "molecular-devices");
-            var catMicro = await context.EquipmentCategories.FirstAsync(c => c.Slug == "microbiology-devices");
-            var catCent = await context.EquipmentCategories.FirstAsync(c => c.Slug == "centrifuges");
-            var catScope = await context.EquipmentCategories.FirstAsync(c => c.Slug == "microscopes");
-
-            var deltaLab = new Facility
+            var newDeltaLab = new Facility
             {
                 NameAr = "معمل الدلتا للتحاليل الطبية (نموذج تجريبي)",
                 NameEn = "Delta Medical Lab (Demo)",
@@ -153,7 +178,7 @@ public static class DbInitializer
                 }
             };
 
-            var nileHospital = new Facility
+            var newNileHospital = new Facility
             {
                 NameAr = "مستشفى النيل التخصصي (نموذج تجريبي)",
                 NameEn = "Nile Specialized Hospital (Demo)",
@@ -178,7 +203,7 @@ public static class DbInitializer
                 }
             };
 
-            var shifaLab = new Facility
+            var newShifaLab = new Facility
             {
                 NameAr = "معمل الشفاء المركزي (نموذج تجريبي)",
                 NameEn = "Al-Shifa Central Lab (Demo)",
@@ -203,7 +228,7 @@ public static class DbInitializer
                 }
             };
 
-            var salamHospital = new Facility
+            var newSalamHospital = new Facility
             {
                 NameAr = "مستشفى السلام الخاص (نموذج تجريبي)",
                 NameEn = "Al-Salam Private Hospital (Demo)",
@@ -228,7 +253,7 @@ public static class DbInitializer
                 }
             };
 
-            var upperEgyptLab = new Facility
+            var newUpperEgyptLab = new Facility
             {
                 NameAr = "معمل الصعيد التخصصي للتحاليل (نموذج تجريبي)",
                 NameEn = "Upper Egypt Specialized Lab (Demo)",
@@ -253,8 +278,21 @@ public static class DbInitializer
                 }
             };
 
-            context.Facilities.AddRange(deltaLab, nileHospital, shifaLab, salamHospital, upperEgyptLab);
+            context.Facilities.AddRange(newDeltaLab, newNileHospital, newShifaLab, newSalamHospital, newUpperEgyptLab);
             await context.SaveChangesAsync();
+        }
+
+        // Read the facilities back from the store instead of reusing the objects above, so the
+        // equipment and training sets can be completed when the facilities already existed.
+        var deltaLab = await context.Facilities.FirstAsync(f => f.NameAr == "معمل الدلتا للتحاليل الطبية (نموذج تجريبي)");
+        var nileHospital = await context.Facilities.FirstAsync(f => f.NameAr == "مستشفى النيل التخصصي (نموذج تجريبي)");
+        var shifaLab = await context.Facilities.FirstAsync(f => f.NameAr == "معمل الشفاء المركزي (نموذج تجريبي)");
+        var salamHospital = await context.Facilities.FirstAsync(f => f.NameAr == "مستشفى السلام الخاص (نموذج تجريبي)");
+        var upperEgyptLab = await context.Facilities.FirstAsync(f => f.NameAr == "معمل الصعيد التخصصي للتحاليل (نموذج تجريبي)");
+
+        // 6b. Demo equipment.
+        if (!await context.Equipment.AnyAsync())
+        {
 
             // Seed Equipment
             var eqChem = new Equipment
@@ -396,6 +434,11 @@ public static class DbInitializer
 
             context.Equipment.AddRange(eqChem, eqCentrifuge, eqHema, eqMicroscope, eqPcr, eqBiosafety);
             await context.SaveChangesAsync();
+        }
+
+        // 6c. Demo training opportunities.
+        if (!await context.TrainingOpportunities.AnyAsync())
+        {
 
             // Seed Training Opportunities
             var trMolecular = new TrainingOpportunity
