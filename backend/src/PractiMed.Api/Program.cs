@@ -18,8 +18,16 @@ if (useInMemoryDatabase && builder.Environment.IsProduction())
 
 var connectionString = useInMemoryDatabase
     ? null
-    : builder.Configuration.GetConnectionString("DefaultConnection")
-        ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is missing.");
+    : builder.Configuration.GetConnectionString("DefaultConnection");
+
+// A deploy can land before the database is reachable. The site must still start and serve the
+// Angular shell so the failure is diagnosable in the log instead of a crash loop; data calls then
+// answer with the normal JSON 500 until ConnectionStrings__DefaultConnection is set in the panel.
+var connectionStringMissing = !useInMemoryDatabase && string.IsNullOrWhiteSpace(connectionString);
+if (connectionStringMissing)
+{
+    connectionString = "Server=(localdb)\\practimed-not-configured;Database=PractiMed;Connect Timeout=2;";
+}
 
 builder.Services.AddDbContext<PractiMedDbContext>(options =>
 {
@@ -84,6 +92,12 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
+if (connectionStringMissing)
+{
+    app.Logger.LogError(
+        "ConnectionStrings__DefaultConnection is not set. The Angular site will be served, but every API call that needs data will fail until the connection string is configured in the hosting panel.");
+}
+
 // Single-site hosting: the Angular production build lives in wwwroot and is served by this app.
 app.UseDefaultFiles();
 app.UseStaticFiles();
@@ -135,6 +149,24 @@ using (var scope = app.Services.CreateScope())
     {
         await db.Database.MigrateAsync();
         await DbInitializer.SeedAsync(db);
+    }
+    else if (!string.Equals(app.Configuration["Seed:OnStartup"], "false", StringComparison.OrdinalIgnoreCase))
+    {
+        // Production: the schema is applied from the hosting panel with practimed-schema.sql,
+        // never by the app. Seed only when the database is reachable and still empty, so a hosted
+        // demo has data and no existing row is ever overwritten. Seed:OnStartup=false disables it.
+        try
+        {
+            if (await db.Database.CanConnectAsync() && !await db.Roles.AnyAsync())
+            {
+                await DbInitializer.SeedAsync(db);
+                app.Logger.LogInformation("Database was empty: applied the demo data set.");
+            }
+        }
+        catch (Exception ex)
+        {
+            app.Logger.LogError(ex, "Skipped demo seeding. Apply practimed-schema.sql in the hosting panel first, then restart the site.");
+        }
     }
 }
 
