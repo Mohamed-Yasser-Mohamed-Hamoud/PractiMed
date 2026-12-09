@@ -1,0 +1,134 @@
+import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { StudentAuthService } from '../../core/student/student-auth.service';
+import { ACADEMIC_YEARS } from '../../core/student/student.models';
+
+@Component({
+  selector: 'app-student-register',
+  standalone: true,
+  imports: [ReactiveFormsModule, RouterLink],
+  template: `
+    <div class="pm-auth">
+      <form class="pm-card pm-auth__card" [formGroup]="form" (ngSubmit)="submit()">
+        <h1 class="pm-auth__title">إنشاء حساب طالب</h1>
+        <p class="pm-auth__hint">
+          حساب واحد يكفي: المنشآت التي تتعامل معها تسجّل تقييمها على ملفك، وتظهر لك هنا.
+          لا يوجد كود تحقق، فقط بريد إلكتروني وكلمة مرور.
+        </p>
+
+        <div class="pm-grid pm-grid--2">
+          <label class="pm-field">
+            <span>الاسم الكامل</span>
+            <input type="text" formControlName="fullName" autocomplete="name" />
+          </label>
+          <label class="pm-field">
+            <span>البريد الإلكتروني</span>
+            <input type="email" formControlName="email" autocomplete="email" dir="ltr" />
+          </label>
+          <label class="pm-field">
+            <span>رقم الموبايل</span>
+            <input type="tel" formControlName="phoneNumber" autocomplete="tel" dir="ltr" />
+          </label>
+          <label class="pm-field">
+            <span>الجامعة</span>
+            <input type="text" formControlName="university" />
+          </label>
+          <label class="pm-field">
+            <span>السنة الدراسية</span>
+            <select formControlName="academicYear">
+              @for (year of years; track year.value) {
+                <option [ngValue]="year.value">{{ year.label }}</option>
+              }
+            </select>
+          </label>
+          <label class="pm-field">
+            <span>كلمة المرور</span>
+            <input type="password" formControlName="password" autocomplete="new-password" dir="ltr" />
+          </label>
+          <label class="pm-field">
+            <span>تأكيد كلمة المرور</span>
+            <input type="password" formControlName="confirmPassword" autocomplete="new-password" dir="ltr" />
+          </label>
+        </div>
+
+        @if (error()) {
+          <p class="pm-alert pm-alert--error" role="alert">{{ error() }}</p>
+        }
+
+        <button type="submit" class="pm-btn pm-btn--primary" [disabled]="busy()">
+          {{ busy() ? 'جارٍ إنشاء الحساب…' : 'إنشاء الحساب' }}
+        </button>
+
+        <p class="pm-auth__alt">
+          لديك حساب بالفعل؟
+          <a routerLink="/student/login">سجّل الدخول</a>
+        </p>
+      </form>
+    </div>
+  `
+})
+export class StudentRegisterComponent {
+  private readonly fb = inject(FormBuilder);
+  private readonly auth = inject(StudentAuthService);
+  private readonly router = inject(Router);
+
+  readonly years = ACADEMIC_YEARS;
+  readonly busy = signal(false);
+  readonly error = signal<string | null>(null);
+
+  readonly form = this.fb.nonNullable.group({
+    fullName: ['', [Validators.required, Validators.minLength(3)]],
+    email: ['', [Validators.required, Validators.email]],
+    phoneNumber: ['', [Validators.required, Validators.minLength(6)]],
+    university: ['', [Validators.required, Validators.minLength(2)]],
+    academicYear: [1, [Validators.required]],
+    password: ['', [Validators.required, Validators.minLength(8)]],
+    confirmPassword: ['', [Validators.required]]
+  });
+
+  submit(): void {
+    if (this.busy()) {
+      return;
+    }
+
+    const value = this.form.getRawValue();
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.error.set('أكمل الحقول المطلوبة. كلمة المرور ٨ أحرف على الأقل.');
+      return;
+    }
+
+    if (value.password !== value.confirmPassword) {
+      this.error.set('كلمتا المرور غير متطابقتين.');
+      return;
+    }
+
+    this.busy.set(true);
+    this.error.set(null);
+    this.auth
+      .register({
+        fullName: value.fullName,
+        email: value.email,
+        phoneNumber: value.phoneNumber,
+        university: value.university,
+        academicYear: value.academicYear,
+        password: value.password,
+        confirmPassword: value.confirmPassword
+      })
+      .subscribe({
+        next: () => {
+          this.busy.set(false);
+          this.router.navigateByUrl('/student');
+        },
+        error: (response) => {
+          this.busy.set(false);
+          this.error.set(
+            response?.status === 409
+              ? 'هذا البريد الإلكتروني مسجّل بالفعل. جرّب تسجيل الدخول.'
+              : 'تعذّر إنشاء الحساب. راجع البيانات وحاول مرة أخرى.'
+          );
+        }
+      });
+  }
+}

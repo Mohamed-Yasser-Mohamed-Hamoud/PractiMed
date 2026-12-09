@@ -170,6 +170,12 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("SuperAdminOnly", policy => policy
         .RequireAuthenticatedUser()
         .RequireRole("SuperAdmin"));
+    options.AddPolicy("StudentOnly", policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole("Student"));
+
+    // Comments are open to every signed-in account, whichever kind it is.
+    options.AddPolicy("SignedIn", policy => policy.RequireAuthenticatedUser());
 });
 
 builder.Services.AddMemoryCache();
@@ -476,12 +482,15 @@ static bool IsClientRoute(PathString path)
 
     return value is "/search" or "/facilities" or "/equipment" or "/training" or "/provider"
         or "/admin" or "/articles"
+        or "/student"
         || value.StartsWith("/facilities/", StringComparison.Ordinal)
         || value.StartsWith("/equipment/", StringComparison.Ordinal)
         || value.StartsWith("/training/", StringComparison.Ordinal)
         || value.StartsWith("/provider/", StringComparison.Ordinal)
         || value.StartsWith("/admin/", StringComparison.Ordinal)
-        || value.StartsWith("/articles/", StringComparison.Ordinal);
+        || value.StartsWith("/articles/", StringComparison.Ordinal)
+        || value.StartsWith("/student/", StringComparison.Ordinal)
+        || value.StartsWith("/students/", StringComparison.Ordinal);
 }
 
 /// <summary>Exposed so integration tests can host the real application with WebApplicationFactory.</summary>

@@ -7,13 +7,14 @@ import { ApiFailure, describeHttpError } from '../../core/http-error';
 import { SmartImageComponent } from '../../shared/components/smart-image/smart-image.component';
 import { ContactPanelComponent } from '../../shared/components/contact-panel/contact-panel.component';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback/state-feedback.component';
+import { ReviewsSectionComponent } from '../../shared/components/reviews/reviews-section.component';
 
-type FacilityTab = 'overview' | 'training' | 'equipment' | 'contact';
+type FacilityTab = 'overview' | 'training' | 'equipment' | 'contact' | 'reviews';
 
 @Component({
   selector: 'app-facility-profile',
   standalone: true,
-  imports: [RouterLink, ContactPanelComponent, StateFeedbackComponent, SmartImageComponent],
+  imports: [RouterLink, ContactPanelComponent, StateFeedbackComponent, SmartImageComponent, ReviewsSectionComponent],
   templateUrl: './facility-profile.component.html',
   styleUrl: './facility-profile.component.scss'
 })
@@ -30,7 +31,7 @@ export class FacilityProfileComponent implements OnInit {
 
   ngOnInit(): void {
     this.route.fragment.subscribe((frag) => {
-      if (frag === 'contact' || frag === 'training' || frag === 'equipment' || frag === 'overview') {
+      if (frag === 'contact' || frag === 'training' || frag === 'equipment' || frag === 'overview' || frag === 'reviews') {
         this.activeTab.set(frag);
       }
     });

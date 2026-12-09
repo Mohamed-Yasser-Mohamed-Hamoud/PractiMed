@@ -698,6 +698,57 @@ namespace PractiMed.Api.Migrations
                     b.ToTable("Reports", (string)null);
                 });
 
+            modelBuilder.Entity("PractiMed.Api.Entities.Review", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AuthorUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("FacilityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int?>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("StudentUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TargetType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorUserId");
+
+                    b.HasIndex("FacilityId");
+
+                    b.HasIndex("StudentUserId");
+
+                    b.HasIndex("TargetType", "FacilityId");
+
+                    b.HasIndex("TargetType", "StudentUserId");
+
+                    b.ToTable("Reviews", (string)null);
+                });
+
             modelBuilder.Entity("PractiMed.Api.Entities.Role", b =>
                 {
                     b.Property<int>("Id")
@@ -799,6 +850,36 @@ namespace PractiMed.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("StoredImages", (string)null);
+                });
+
+            modelBuilder.Entity("PractiMed.Api.Entities.StudentProfile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AcademicYear")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("University")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("StudentProfiles", (string)null);
                 });
 
             modelBuilder.Entity("PractiMed.Api.Entities.TrainingImage", b =>
@@ -1120,6 +1201,41 @@ namespace PractiMed.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Facility");
+                });
+            modelBuilder.Entity("PractiMed.Api.Entities.Review", b =>
+                {
+                    b.HasOne("PractiMed.Api.Entities.User", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PractiMed.Api.Entities.Facility", "Facility")
+                        .WithMany()
+                        .HasForeignKey("FacilityId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("PractiMed.Api.Entities.User", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Author");
+
+                    b.Navigation("Facility");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("PractiMed.Api.Entities.StudentProfile", b =>
+                {
+                    b.HasOne("PractiMed.Api.Entities.User", "User")
+                        .WithOne()
+                        .HasForeignKey("PractiMed.Api.Entities.StudentProfile", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("PractiMed.Api.Entities.TrainingImage", b =>

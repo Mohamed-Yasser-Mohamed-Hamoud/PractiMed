@@ -1,0 +1,99 @@
+/** Shapes the student pages exchange with /api/student, /api/students and /api/reviews. */
+
+export type ReviewTargetType = 'Student' | 'Facility';
+
+export interface Review {
+  id: number;
+  targetType: ReviewTargetType;
+  targetId: number;
+  targetName: string;
+  authorUserId: number;
+  authorName: string;
+  authorRole: string;
+  authorFacilityName: string | null;
+  rating: number | null;
+  note: string;
+  createdAt: string;
+  updatedAt: string | null;
+  canEdit: boolean;
+}
+
+export interface ProfileReviews {
+  averageRating: number | null;
+  reviewCount: number;
+  reviews: Review[];
+}
+
+export interface StudentMe {
+  userId: number;
+  fullName: string;
+  email: string;
+  phoneNumber: string | null;
+  university: string;
+  academicYear: number;
+  averageRating: number | null;
+  reviewCount: number;
+  reviews: Review[];
+}
+
+export interface StudentProfile {
+  userId: number;
+  fullName: string;
+  university: string;
+  academicYear: number;
+  averageRating: number | null;
+  reviewCount: number;
+  reviews: Review[];
+}
+
+export interface StudentListItem {
+  userId: number;
+  fullName: string;
+  university: string;
+  academicYear: number;
+  averageRating: number | null;
+  reviewCount: number;
+}
+
+export interface PagedStudents {
+  items: StudentListItem[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+export interface RegisterStudent {
+  fullName: string;
+  email: string;
+  phoneNumber: string;
+  university: string;
+  academicYear: number;
+  password: string;
+  confirmPassword: string;
+}
+
+export interface ReviewWrite {
+  rating: number | null;
+  note: string;
+}
+
+export interface ReviewCreate extends ReviewWrite {
+  targetType: ReviewTargetType;
+  targetId: number;
+}
+
+/** Arabic label for a year of study, 1 to 7. */
+export const ACADEMIC_YEARS: { value: number; label: string }[] = [
+  { value: 1, label: 'السنة الأولى' },
+  { value: 2, label: 'السنة الثانية' },
+  { value: 3, label: 'السنة الثالثة' },
+  { value: 4, label: 'السنة الرابعة' },
+  { value: 5, label: 'السنة الخامسة' },
+  { value: 6, label: 'السنة السادسة' },
+  { value: 7, label: 'السنة السابعة' }
+];
+
+export function academicYearLabel(year: number): string {
+  return ACADEMIC_YEARS.find((item) => item.value === year)?.label ?? `السنة ${year}`;
+}
