@@ -208,10 +208,15 @@ public class StudentAuthController : ControllerBase
         {
             if (user.Role?.Name != "Student")
             {
-                var message = user.Role?.Name == "Provider"
+                var isProvider = user.Role?.Name == "Provider";
+                var message = isProvider
                     ? "هذا البريد مسجل كحساب منشأة. استخدم صفحة دخول مقدمي الخدمة."
                     : "هذا البريد مسجل كحساب إدارة، ولا يدخل صفحات الطلاب.";
-                return Conflict(new ApiErrorResponse(StatusCodes.Status409Conflict, "Conflict", message));
+                return Conflict(new ApiErrorResponse(
+                    StatusCodes.Status409Conflict,
+                    "Conflict",
+                    message,
+                    AccountTypeErrors(isProvider ? "provider" : "admin")));
             }
 
             if (!user.IsActive)
@@ -313,8 +318,50 @@ public class StudentAuthController : ControllerBase
             : string.Empty;
 
         var outcome = await GoogleSignIn(new GoogleSignInRequest { IdToken = credential }, verifier, ct);
-        return outcome.Value is not null ? LocalRedirect("/student") : LocalRedirect("/student/login?google=failed");
+        if (outcome.Value is not null)
+        {
+            return LocalRedirect("/student");
+        }
+
+        // Say which door this email belongs to instead of a generic failure: the person is not broken,
+        // they are on the wrong tab.
+        var accountType = await AccountTypeOfAsync(credential, verifier, ct);
+        return accountType is null
+            ? LocalRedirect("/student/login?google=failed")
+            : LocalRedirect($"/student/login?google=account&as={accountType}");
     }
+
+    /// <summary>Which account type owns a verified Google email, or null when it cannot be read.</summary>
+    private async Task<string?> AccountTypeOfAsync(string credential, GoogleIdTokenVerifier verifier, CancellationToken ct)
+    {
+        if (string.IsNullOrEmpty(credential))
+        {
+            return null;
+        }
+
+        var identity = await verifier.VerifyAsync(credential, ct);
+        if (identity is null)
+        {
+            return null;
+        }
+
+        var role = await _db.Users.AsNoTracking()
+            .Where(u => u.Email == identity.Email)
+            .Select(u => u.Role.Name)
+            .FirstOrDefaultAsync(ct);
+
+        return role switch
+        {
+            "Provider" => "provider",
+            "Admin" or "SuperAdmin" => "admin",
+            "Student" => "student",
+            _ => null
+        };
+    }
+
+    /// <summary>Marks a conflict so the page can send the person to the right sign-in form.</summary>
+    private static Dictionary<string, string[]> AccountTypeErrors(string accountType) =>
+        new() { ["accountType"] = new[] { accountType } };
 
     [HttpPost("logout")]
     [EnableRateLimiting("public-api")]

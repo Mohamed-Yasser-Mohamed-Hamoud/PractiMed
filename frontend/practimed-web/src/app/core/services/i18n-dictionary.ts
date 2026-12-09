@@ -812,4 +812,13 @@ export const EN: Record<string, string> = {
   "أنت على الباقة المجانية وكل ما كان متاحاً لك سابقاً ما زال متاحاً. يمكنك تفعيل Gold بالتحويل اليدوي من صفحة الباقة، ولا تُفعّل الباقة إلا بعد مراجعة الإدارة للتحويل.": "You are on the Free plan, and everything you had before is still available. You can activate Gold by manual transfer from the plan page; the plan is only activated after an admin reviews the transfer.",
   "لا نطلب بيانات بطاقات دفع: تفعيل الباقات يتم بتحويل يدوي إلى محفظة المنصة، ولا نحتفظ بأي بيانات بطاقة.": "We do not ask for card details: plans are activated by a manual transfer to the platform wallet, and we keep no card data.",
   "وتُضاف المدة إلى أي وقت متبقٍ.": "and the period is added to any remaining time.",
+  "هذا البريد مسجّل كحساب إدارة.": "This email is registered as an admin account.",
+  "هذا البريد مسجّل كحساب منشأة.": "This email is registered as a facility account.",
+  "هذا البريد مسجّل كحساب طالب.": "This email is registered as a student account.",
+  "هذا البريد مسجّل بنوع حساب آخر.": "This email is registered as another account type.",
+  "الدخول من صفحة إدارة المنصة": "Sign in on the platform admin page",
+  "الدخول من صفحة مقدمي الخدمة": "Sign in on the provider page",
+  "الدخول من صفحة الطلاب": "Sign in on the student page",
+  "اختر صفحة الدخول المناسبة": "Choose the right sign-in page",
+  "تعذّر إكمال الدخول بجوجل. حاول مرة أخرى.": "Could not complete Google sign-in. Try again.",
 };
