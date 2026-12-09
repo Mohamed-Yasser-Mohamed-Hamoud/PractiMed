@@ -1301,10 +1301,17 @@ textarea:focus-visible,
   }
 }
 
-/* Gold-only premium section on a facility profile */
+/* Gold-only premium section on a facility profile. It sits at the top of the side column so the
+   two columns stay balanced instead of leaving the sidebar empty under a full-width card. */
 .pm-gold-section {
   border: 1px solid #E8C87A;
   background: #FFFDF6;
+}
+
+.pm-gold-section--inline {
+  border-radius: var(--pm-radius-md);
+  padding: var(--pm-gutter-md);
+  margin-bottom: var(--pm-gutter-md);
 }
 
 .pm-gold-section__body {

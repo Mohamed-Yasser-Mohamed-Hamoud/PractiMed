@@ -162,17 +162,17 @@
           }
         </div>
 
-        @if (fac.isGold && fac.highlightsAr) {
-          <section class="pm-card pm-card--pad pm-gold-section" aria-labelledby="gold-highlights">
-            <div class="pm-admin-card-head">
-              <h2 class="text-headline-sm" id="gold-highlights">ما يميز هذه المنشأة</h2>
-              <span class="pm-badge pm-badge--gold">Gold</span>
-            </div>
-            <p class="pm-gold-section__body">{{ fac.highlightsAr }}</p>
-          </section>
-        }
-
         <aside class="pm-card pm-detail-card">
+          @if (fac.isGold && fac.highlightsAr) {
+            <div class="pm-gold-section pm-gold-section--inline" aria-labelledby="gold-highlights">
+              <div class="pm-admin-card-head">
+                <h3 class="text-title-md" id="gold-highlights">ما يميز هذه المنشأة</h3>
+                <span class="pm-badge pm-badge--gold">Gold</span>
+              </div>
+              <p class="pm-gold-section__body">{{ fac.highlightsAr }}</p>
+            </div>
+          }
+
           <h3 class="text-title-md">بيانات الموقع والعمل</h3>
           <div class="pm-facility-aside-meta">
             <div class="pm-meta-line">
