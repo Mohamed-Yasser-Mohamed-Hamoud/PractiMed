@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, HostListener, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -163,6 +163,14 @@ export class SearchComponent implements OnInit {
     }
   }
 
+  /** Escape closes the mobile filter sheet, so the keyboard is never trapped behind it. */
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.mobileSheetOpen()) {
+      this.mobileSheetOpen.set(false);
+    }
+  }
+
   onPageChange(page: number): void {
     this.updateUrlAndSearch(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -270,6 +278,8 @@ export class SearchComponent implements OnInit {
       },
       error: (err: unknown) => {
         this.error.set(describeHttpError(err));
+        // A failed search must not leave the previous result count on screen next to the error.
+        this.results.set(null);
         this.loading.set(false);
       }
     });

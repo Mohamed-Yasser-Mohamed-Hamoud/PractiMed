@@ -7,3 +7,24 @@
     flex: 1;
   }
 }
+
+/* Keyboard users can jump past the navigation instead of tabbing through it on every page. */
+.pm-skip-link {
+  position: absolute;
+  inset-inline-start: 50%;
+  transform: translate(-50%, -150%);
+  z-index: 1000;
+  background-color: var(--pm-primary);
+  color: var(--pm-on-primary);
+  padding: 10px 18px;
+  border-radius: var(--pm-radius);
+  text-decoration: none;
+  font-weight: 600;
+  transition: transform var(--pm-motion-state, 150ms) ease;
+
+  &:focus-visible {
+    transform: translate(-50%, 0);
+    outline: 2px solid var(--pm-on-primary);
+    outline-offset: 2px;
+  }
+}

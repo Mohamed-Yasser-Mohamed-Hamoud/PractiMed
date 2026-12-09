@@ -269,3 +269,13 @@ textarea {
     border-color: var(--pm-primary);
   }
 }
+
+/* Links, inputs and anything focusable get the same visible ring as the buttons. */
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--pm-primary);
+  outline-offset: 2px;
+}
