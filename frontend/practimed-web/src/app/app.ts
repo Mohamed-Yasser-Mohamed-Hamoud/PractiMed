@@ -22,6 +22,13 @@ export class App {
     { initialValue: this.router.url }
   );
 
-  /** The provider portal brings its own bar and tabs, so the public header and footer stay out of it. */
-  readonly isPortal = computed(() => this.url().startsWith('/provider'));
+  /**
+   * The provider portal and the admin panel bring their own bar and navigation, so the public
+   * header and footer stay out of both. Without this the admin screens render under the public
+   * site header, which also puts a public sign-in and search in front of a staff-only area.
+   */
+  readonly isPortal = computed(() => {
+    const url = this.url();
+    return url.startsWith('/provider') || url.startsWith('/admin');
+  });
 }
