@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using PractiMed.Api.Data;
 using PractiMed.Api.DTOs;
 using PractiMed.Api.Entities;
+using PractiMed.Api.Search;
 
 namespace PractiMed.Api.Services;
 
@@ -163,15 +164,19 @@ public class CatalogService : ICatalogService
             .AsNoTracking()
             .Where(f => f.IsActive && f.ApprovalStatus == "Approved");
 
-        if (!string.IsNullOrWhiteSpace(query.Q))
+        var facilitySearch = SearchPredicates.Build<Facility>(
+            query.Q,
+            f => f.NameAr,
+            f => f.NameEn,
+            f => f.DescriptionAr,
+            f => f.CityArea,
+            f => f.Address,
+            f => f.Governorate.NameAr,
+            f => f.FacilityType.NameAr);
+
+        if (facilitySearch is not null)
         {
-            var term = query.Q.Trim();
-            baseQuery = baseQuery.Where(f =>
-                f.NameAr.Contains(term) ||
-                (f.NameEn != null && f.NameEn.Contains(term)) ||
-                f.DescriptionAr.Contains(term) ||
-                f.CityArea.Contains(term) ||
-                f.Governorate.NameAr.Contains(term));
+            baseQuery = baseQuery.Where(facilitySearch);
         }
 
         if (query.GovernorateId.HasValue)
@@ -193,6 +198,7 @@ public class CatalogService : ICatalogService
         }
 
         var totalCount = await baseQuery.CountAsync(ct);
+        page = ClampPage(page, totalCount, pageSize);
         var items = await baseQuery
             .OrderBy(f => f.Id)
             .Skip((page - 1) * pageSize)
@@ -326,18 +332,23 @@ public class CatalogService : ICatalogService
             .AsNoTracking()
             .Where(e => e.Facility.IsActive && e.Facility.ApprovalStatus == "Approved");
 
-        if (!string.IsNullOrWhiteSpace(query.Q))
+        var equipmentSearch = SearchPredicates.Build<Equipment>(
+            query.Q,
+            e => e.NameAr,
+            e => e.NameEn,
+            e => e.DescriptionAr,
+            e => e.CapabilitiesText,
+            e => e.ApplicationsText,
+            e => e.Specialty.NameAr,
+            e => e.Category.NameAr,
+            e => e.Facility.NameAr,
+            e => e.Facility.FacilityType.NameAr,
+            e => e.Facility.Governorate.NameAr,
+            e => e.Facility.CityArea);
+
+        if (equipmentSearch is not null)
         {
-            var term = query.Q.Trim();
-            baseQuery = baseQuery.Where(e =>
-                e.NameAr.Contains(term) ||
-                (e.NameEn != null && e.NameEn.Contains(term)) ||
-                e.DescriptionAr.Contains(term) ||
-                e.Specialty.NameAr.Contains(term) ||
-                e.Category.NameAr.Contains(term) ||
-                e.Facility.NameAr.Contains(term) ||
-                e.Facility.Governorate.NameAr.Contains(term) ||
-                e.Facility.CityArea.Contains(term));
+            baseQuery = baseQuery.Where(equipmentSearch);
         }
 
         if (query.GovernorateId.HasValue) baseQuery = baseQuery.Where(e => e.Facility.GovernorateId == query.GovernorateId.Value);
@@ -355,6 +366,7 @@ public class CatalogService : ICatalogService
         };
 
         var totalCount = await baseQuery.CountAsync(ct);
+        page = ClampPage(page, totalCount, pageSize);
         var items = await baseQuery
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
@@ -430,17 +442,22 @@ public class CatalogService : ICatalogService
             .AsNoTracking()
             .Where(t => t.Facility.IsActive && t.Facility.ApprovalStatus == "Approved");
 
-        if (!string.IsNullOrWhiteSpace(query.Q))
+        var trainingSearch = SearchPredicates.Build<TrainingOpportunity>(
+            query.Q,
+            t => t.TitleAr,
+            t => t.TitleEn,
+            t => t.DescriptionAr,
+            t => t.EquipmentCoveredAr,
+            t => t.LearningObjectivesText,
+            t => t.Specialty.NameAr,
+            t => t.Facility.NameAr,
+            t => t.Facility.FacilityType.NameAr,
+            t => t.Facility.Governorate.NameAr,
+            t => t.Facility.CityArea);
+
+        if (trainingSearch is not null)
         {
-            var term = query.Q.Trim();
-            baseQuery = baseQuery.Where(t =>
-                t.TitleAr.Contains(term) ||
-                (t.TitleEn != null && t.TitleEn.Contains(term)) ||
-                t.DescriptionAr.Contains(term) ||
-                t.Specialty.NameAr.Contains(term) ||
-                t.Facility.NameAr.Contains(term) ||
-                t.Facility.Governorate.NameAr.Contains(term) ||
-                t.Facility.CityArea.Contains(term));
+            baseQuery = baseQuery.Where(trainingSearch);
         }
 
         if (query.GovernorateId.HasValue) baseQuery = baseQuery.Where(t => t.Facility.GovernorateId == query.GovernorateId.Value);
@@ -457,6 +474,7 @@ public class CatalogService : ICatalogService
         };
 
         var totalCount = await baseQuery.CountAsync(ct);
+        page = ClampPage(page, totalCount, pageSize);
         var items = await baseQuery
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
@@ -528,7 +546,7 @@ public class CatalogService : ICatalogService
         var page = Math.Max(1, query.Page);
         var pageSize = query.PageSize;
         var type = (query.Type ?? "all").ToLowerInvariant();
-        var term = string.IsNullOrWhiteSpace(query.Q) ? null : query.Q.Trim();
+        var sort = NormalizeSort(query.Sort);
         var includeTraining = type is "all" or "training" && !query.CategoryId.HasValue;
         var includeEquipment = type is "all" or "equipment";
 
@@ -541,16 +559,22 @@ public class CatalogService : ICatalogService
                 .AsNoTracking()
                 .Where(t => t.Facility.IsActive && t.Facility.ApprovalStatus == "Approved");
 
-            if (term is not null)
+            var trainingSearch = SearchPredicates.Build<TrainingOpportunity>(
+                query.Q,
+                t => t.TitleAr,
+                t => t.TitleEn,
+                t => t.DescriptionAr,
+                t => t.EquipmentCoveredAr,
+                t => t.LearningObjectivesText,
+                t => t.Specialty.NameAr,
+                t => t.Facility.NameAr,
+                t => t.Facility.FacilityType.NameAr,
+                t => t.Facility.Governorate.NameAr,
+                t => t.Facility.CityArea);
+
+            if (trainingSearch is not null)
             {
-                tq = tq.Where(t =>
-                    t.TitleAr.Contains(term) ||
-                    (t.TitleEn != null && t.TitleEn.Contains(term)) ||
-                    t.DescriptionAr.Contains(term) ||
-                    t.Specialty.NameAr.Contains(term) ||
-                    t.Facility.NameAr.Contains(term) ||
-                    t.Facility.Governorate.NameAr.Contains(term) ||
-                    t.Facility.CityArea.Contains(term));
+                tq = tq.Where(trainingSearch);
             }
             if (query.GovernorateId.HasValue) tq = tq.Where(t => t.Facility.GovernorateId == query.GovernorateId.Value);
             if (query.SpecialtyId.HasValue) tq = tq.Where(t => t.SpecialtyId == query.SpecialtyId.Value);
@@ -565,17 +589,23 @@ public class CatalogService : ICatalogService
                 .AsNoTracking()
                 .Where(e => e.Facility.IsActive && e.Facility.ApprovalStatus == "Approved");
 
-            if (term is not null)
+            var equipmentSearch = SearchPredicates.Build<Equipment>(
+                query.Q,
+                e => e.NameAr,
+                e => e.NameEn,
+                e => e.DescriptionAr,
+                e => e.CapabilitiesText,
+                e => e.ApplicationsText,
+                e => e.Specialty.NameAr,
+                e => e.Category.NameAr,
+                e => e.Facility.NameAr,
+                e => e.Facility.FacilityType.NameAr,
+                e => e.Facility.Governorate.NameAr,
+                e => e.Facility.CityArea);
+
+            if (equipmentSearch is not null)
             {
-                eq = eq.Where(e =>
-                    e.NameAr.Contains(term) ||
-                    (e.NameEn != null && e.NameEn.Contains(term)) ||
-                    e.DescriptionAr.Contains(term) ||
-                    e.Specialty.NameAr.Contains(term) ||
-                    e.Category.NameAr.Contains(term) ||
-                    e.Facility.NameAr.Contains(term) ||
-                    e.Facility.Governorate.NameAr.Contains(term) ||
-                    e.Facility.CityArea.Contains(term));
+                eq = eq.Where(equipmentSearch);
             }
             if (query.GovernorateId.HasValue) eq = eq.Where(e => e.Facility.GovernorateId == query.GovernorateId.Value);
             if (query.SpecialtyId.HasValue) eq = eq.Where(e => e.SpecialtyId == query.SpecialtyId.Value);
@@ -594,29 +624,26 @@ public class CatalogService : ICatalogService
             return CreatePagedResult(Array.Empty<SearchResultItemDto>(), 0, page, pageSize);
         }
 
-        if (query.Sort == "name")
+        page = ClampPage(page, totalCount, pageSize);
+
+        if (sort == "name")
         {
-            var allResults = new List<SearchResultItemDto>(totalCount);
-            if (tq is not null && trainingCount > 0)
-            {
-                allResults.AddRange(await ProjectTrainingSearch(tq).ToListAsync(ct));
-            }
-            if (eq is not null && equipmentCount > 0)
-            {
-                allResults.AddRange(await ProjectEquipmentSearch(eq).ToListAsync(ct));
-            }
-            var pagedByName = allResults
-                .OrderBy(x => x.TitleAr, StringComparer.CurrentCulture)
+            // Ordering happens in SQL over the union of both sources, never in memory.
+            var pagedByName = await Combine(tq, eq)
+                .OrderBy(x => x.TitleAr)
+                .ThenBy(x => x.ItemType)
+                .ThenBy(x => x.Id)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .ToList();
+                .ToListAsync(ct);
+
             return CreatePagedResult(pagedByName, totalCount, page, pageSize);
         }
 
         var skip = (page - 1) * pageSize;
         var results = new List<SearchResultItemDto>(pageSize);
 
-        if (query.Sort == "equipment-first")
+        if (sort == "equipment-first")
         {
             if (eq is not null && skip < equipmentCount)
             {
@@ -725,6 +752,39 @@ public class CatalogService : ICatalogService
     {
         if (string.IsNullOrWhiteSpace(text)) return Array.Empty<string>();
         return text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    }
+
+    private static IQueryable<SearchResultItemDto> Combine(
+        IQueryable<TrainingOpportunity>? trainings,
+        IQueryable<Equipment>? equipment)
+    {
+        if (trainings is not null && equipment is not null)
+        {
+            return ProjectTrainingSearch(trainings).Concat(ProjectEquipmentSearch(equipment));
+        }
+
+        return trainings is not null
+            ? ProjectTrainingSearch(trainings)
+            : ProjectEquipmentSearch(equipment!);
+    }
+
+    private static string NormalizeSort(string? sort) => sort?.Trim().ToLowerInvariant() switch
+    {
+        "name" => "name",
+        "equipment-first" => "equipment-first",
+        _ => "training-first"
+    };
+
+    /// <summary>Keeps a page number inside the real range so an out-of-range page never shows an empty list.</summary>
+    private static int ClampPage(int page, int totalCount, int pageSize)
+    {
+        if (page < 1 || pageSize <= 0 || totalCount <= 0)
+        {
+            return 1;
+        }
+
+        var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+        return page > totalPages ? Math.Max(1, totalPages) : page;
     }
 
     private static PagedResultDto<T> CreatePagedResult<T>(IReadOnlyList<T> items, int totalCount, int page, int pageSize)
