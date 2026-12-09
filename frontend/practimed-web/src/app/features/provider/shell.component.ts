@@ -12,7 +12,7 @@ import { ProviderAuthService } from '../../core/provider/provider-auth.service';
       <header class="pm-portal__bar">
         <div class="pm-container pm-portal__bar-inner">
           <a routerLink="/" class="pm-portal__brand" aria-label="PractiMed">
-            <img src="/images/logo-mark.png" width="512" height="512" alt="" class="pm-portal__logo" aria-hidden="true" />
+            <img src="/images/logo-mark-white.png" width="512" height="512" alt="" class="pm-portal__logo" aria-hidden="true" />
             <span>PractiMed</span>
           </a>
 
