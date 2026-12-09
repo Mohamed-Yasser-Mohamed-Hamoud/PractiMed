@@ -41,11 +41,20 @@
 
     <div class="pm-hero__media">
       <div class="pm-hero__media-card">
-        <img
-          src="/images/hero_lab_training.jpg"
-          alt="تدريب عملي لطلاب التخصصات الطبية داخل معمل تحاليل حديث تحت إشراف متخصص"
-          class="pm-hero__media-img"
-        />
+        <picture>
+          <source
+            type="image/webp"
+            srcset="/images/hero_lab_training-480.webp 480w, /images/hero_lab_training-960.webp 960w"
+            sizes="(max-width: 900px) 92vw, 560px"
+          />
+          <img
+            src="/images/hero_lab_training-960.jpg"
+            srcset="/images/hero_lab_training-480.jpg 480w, /images/hero_lab_training-960.jpg 960w"
+            sizes="(max-width: 900px) 92vw, 560px"
+            alt="تدريب عملي لطلاب التخصصات الطبية داخل معمل تحاليل حديث تحت إشراف متخصص"
+            class="pm-hero__media-img"
+          />
+        </picture>
         <div class="pm-hero__media-caption">
           <span class="text-body-sm">صورة توضيحية للتدريب المعملي تحت إشراف متخصص</span>
           <span class="pm-hero__media-badge">إشراف مباشر</span>

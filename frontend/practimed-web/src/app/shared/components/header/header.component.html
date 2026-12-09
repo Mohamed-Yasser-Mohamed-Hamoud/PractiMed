@@ -2,16 +2,26 @@
   <div class="pm-container pm-header__inner">
     <div class="pm-header__brand-nav">
       <a routerLink="/" class="pm-header__logo-link" (click)="closeMobileMenu()">
-        <img
-          src="/images/practimed_logo.png"
-          alt="PractiMed"
-          class="pm-header__logo-desktop"
-        />
-        <img
-          src="/images/practimed_symbol.png"
-          alt="PractiMed"
-          class="pm-header__logo-mobile"
-        />
+        <picture>
+          <source srcset="/images/practimed_logo-320.webp" type="image/webp" />
+          <img
+            src="/images/practimed_logo-320.png"
+            width="320"
+            height="179"
+            alt="PractiMed"
+            class="pm-header__logo-desktop"
+          />
+        </picture>
+        <picture>
+          <source srcset="/images/practimed_symbol-128.webp" type="image/webp" />
+          <img
+            src="/images/practimed_symbol-128.png"
+            width="128"
+            height="128"
+            alt="PractiMed"
+            class="pm-header__logo-mobile"
+          />
+        </picture>
         <span class="pm-header__mobile-brand" dir="ltr">PractiMed</span>
         <div class="pm-header__tagline">
           <span class="pm-header__tagline-en" dir="ltr">Connect. Explore. Practice.</span>

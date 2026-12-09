@@ -53,4 +53,27 @@ describe('SmartImageComponent', () => {
     const img = fixture.nativeElement.querySelector('img') as HTMLImageElement;
     expect(img.getAttribute('src')).toBe('/images/equip_microscope.jpg');
   });
+
+  it('offers the generated WebP variants for a demo photo', () => {
+    const fixture = create();
+    fixture.componentRef.setInput('src', '/images/equip_centrifuge.jpg');
+    fixture.detectChanges();
+
+    const source = fixture.nativeElement.querySelector('source') as HTMLSourceElement;
+    expect(source.getAttribute('type')).toBe('image/webp');
+    expect(source.getAttribute('srcset')).toContain('/images/equip_centrifuge-480.webp 480w');
+    expect(source.getAttribute('srcset')).toContain('/images/equip_centrifuge-960.webp 960w');
+
+    const img = fixture.nativeElement.querySelector('img') as HTMLImageElement;
+    expect(img.getAttribute('src')).toBe('/images/equip_centrifuge.jpg');
+    expect(img.getAttribute('srcset')).toContain('/images/equip_centrifuge-960.jpg 960w');
+  });
+
+  it('offers no variants for a placeholder', () => {
+    const fixture = create();
+    fixture.componentRef.setInput('src', null);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('source')).toBeNull();
+  });
 });
