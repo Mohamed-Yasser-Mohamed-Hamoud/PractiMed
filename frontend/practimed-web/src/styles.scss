@@ -1000,6 +1000,13 @@ textarea:focus-visible,
   margin: 0;
 }
 
+.pm-portal__logo {
+  width: 26px;
+  height: 26px;
+  display: block;
+  flex: 0 0 auto;
+}
+
 .pm-admin-stats {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
