@@ -316,6 +316,21 @@ namespace PractiMed.Api.Migrations
                     b.ToTable("FacilityImages", (string)null);
                 });
 
+            modelBuilder.Entity("PractiMed.Api.Entities.FacilitySpecialty", b =>
+                {
+                    b.Property<int>("FacilityId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SpecialtyId")
+                        .HasColumnType("int");
+
+                    b.HasKey("FacilityId", "SpecialtyId");
+
+                    b.HasIndex("SpecialtyId");
+
+                    b.ToTable("FacilitySpecialties", (string)null);
+                });
+
             modelBuilder.Entity("PractiMed.Api.Entities.FacilityType", b =>
                 {
                     b.Property<int>("Id")
@@ -740,6 +755,25 @@ namespace PractiMed.Api.Migrations
                     b.Navigation("Facility");
                 });
 
+            modelBuilder.Entity("PractiMed.Api.Entities.FacilitySpecialty", b =>
+                {
+                    b.HasOne("PractiMed.Api.Entities.Facility", "Facility")
+                        .WithMany("Specialties")
+                        .HasForeignKey("FacilityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PractiMed.Api.Entities.Specialty", "Specialty")
+                        .WithMany()
+                        .HasForeignKey("SpecialtyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Facility");
+
+                    b.Navigation("Specialty");
+                });
+
             modelBuilder.Entity("PractiMed.Api.Entities.TrainingImage", b =>
                 {
                     b.HasOne("PractiMed.Api.Entities.TrainingOpportunity", "TrainingOpportunity")
@@ -798,6 +832,8 @@ namespace PractiMed.Api.Migrations
                     b.Navigation("Equipment");
 
                     b.Navigation("Images");
+
+                    b.Navigation("Specialties");
 
                     b.Navigation("TrainingOpportunities");
                 });

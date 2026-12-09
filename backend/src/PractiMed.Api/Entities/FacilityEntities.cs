@@ -24,6 +24,7 @@ public class Facility
     public User? OwnerUser { get; set; }
     public FacilityContact? Contact { get; set; }
     public ICollection<FacilityImage> Images { get; set; } = new List<FacilityImage>();
+    public ICollection<FacilitySpecialty> Specialties { get; set; } = new List<FacilitySpecialty>();
     public ICollection<Equipment> Equipment { get; set; } = new List<Equipment>();
     public ICollection<TrainingOpportunity> TrainingOpportunities { get; set; } = new List<TrainingOpportunity>();
 }
@@ -50,4 +51,14 @@ public class FacilityImage
     public int SortOrder { get; set; }
 
     public Facility Facility { get; set; } = null!;
+}
+
+/// <summary>The specialties a facility declares it works in, chosen by its owner.</summary>
+public class FacilitySpecialty
+{
+    public int FacilityId { get; set; }
+    public int SpecialtyId { get; set; }
+
+    public Facility Facility { get; set; } = null!;
+    public Specialty Specialty { get; set; } = null!;
 }

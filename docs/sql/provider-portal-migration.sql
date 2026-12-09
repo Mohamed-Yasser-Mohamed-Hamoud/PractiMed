@@ -38,7 +38,35 @@ BEGIN
 END
 GO
 
-/* 3. Verification: both statements must return one row. */
+/* 3. FacilitySpecialties: the specialties a facility declares in its profile. Additive, idempotent. */
+IF OBJECT_ID('dbo.FacilitySpecialties') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[FacilitySpecialties] (
+        [FacilityId] int NOT NULL,
+        [SpecialtyId] int NOT NULL,
+        CONSTRAINT [PK_FacilitySpecialties] PRIMARY KEY ([FacilityId], [SpecialtyId]),
+        CONSTRAINT [FK_FacilitySpecialties_Facilities_FacilityId] FOREIGN KEY ([FacilityId]) REFERENCES [dbo].[Facilities] ([Id]) ON DELETE CASCADE,
+        CONSTRAINT [FK_FacilitySpecialties_Specialties_SpecialtyId] FOREIGN KEY ([SpecialtyId]) REFERENCES [dbo].[Specialties] ([Id])
+    );
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [name] = N'IX_FacilitySpecialties_SpecialtyId' AND [object_id] = OBJECT_ID('dbo.FacilitySpecialties'))
+BEGIN
+    CREATE INDEX [IX_FacilitySpecialties_SpecialtyId] ON [dbo].[FacilitySpecialties] ([SpecialtyId]);
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[__EFMigrationsHistory] WHERE [MigrationId] = N'20261209084315_AddFacilitySpecialties')
+BEGIN
+    INSERT INTO [dbo].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261209084315_AddFacilitySpecialties', N'10.0.16');
+END
+GO
+
+/* 4. Verification: both statements must return one row. */
 SELECT COL_LENGTH('dbo.Users', 'SecurityStamp') AS SecurityStampBytes;
 SELECT COUNT(*) AS MigrationRows FROM [dbo].[__EFMigrationsHistory] WHERE [MigrationId] = N'20261209083933_AddProviderPortalAuth';
+SELECT CASE WHEN OBJECT_ID('dbo.FacilitySpecialties') IS NULL THEN 0 ELSE 1 END AS FacilitySpecialtiesExists;
+SELECT COUNT(*) AS FacilitySpecialtiesRows FROM [dbo].[__EFMigrationsHistory] WHERE [MigrationId] = N'20261209084315_AddFacilitySpecialties';
 GO

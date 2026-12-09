@@ -72,6 +72,16 @@ public class ProviderAuthController : ControllerBase
             ModelState.AddModelError(nameof(request.GovernorateId), "المحافظة غير صحيحة.");
         }
 
+        var specialtyIds = request.SpecialtyIds.Distinct().ToArray();
+        var knownSpecialties = await _db.Specialties
+            .Where(s => specialtyIds.Contains(s.Id))
+            .Select(s => s.Id)
+            .ToListAsync(ct);
+        if (specialtyIds.Length == 0 || specialtyIds.Except(knownSpecialties).Any())
+        {
+            ModelState.AddModelError(nameof(request.SpecialtyIds), "أحد التخصصات المختارة غير صحيح.");
+        }
+
         if (!ModelState.IsValid)
         {
             return ValidationProblem(ModelState);
@@ -126,6 +136,10 @@ public class ProviderAuthController : ControllerBase
         var transaction = _db.Database.IsRelational() ? await _db.Database.BeginTransactionAsync(ct) : null;
         try
         {
+            facility.Specialties = specialtyIds
+                .Select(id => new FacilitySpecialty { SpecialtyId = id })
+                .ToList();
+
             _db.Users.Add(user);
             _db.Facilities.Add(facility);
             await _db.SaveChangesAsync(ct);

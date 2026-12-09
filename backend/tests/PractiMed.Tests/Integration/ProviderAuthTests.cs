@@ -45,7 +45,8 @@ public class ProviderAuthTests : IClassFixture<ApiFactory>
         descriptionAr = "معمل تحاليل طبية خاص للاختبار الآلي، يقدم فحوصات روتينية ومتخصصة.",
         phoneNumber = "01000000000",
         contactEmail = email,
-        website = (string?)null
+        website = (string?)null,
+        specialtyIds = new[] { 1 }
     };
 
     /// <summary>
@@ -140,6 +141,7 @@ public class ProviderAuthTests : IClassFixture<ApiFactory>
             ["cityArea"] = "القاهرة",
             ["address"] = "شارع ١",
             ["descriptionAr"] = "وصف كافٍ للاختبار يتجاوز عشرين حرفاً بكل تأكيد.",
+            ["specialtyIds"] = new[] { 1 },
             ["roleId"] = 3,
             ["role"] = "Admin",
             ["isAdmin"] = true
