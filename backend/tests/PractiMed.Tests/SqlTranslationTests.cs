@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using PractiMed.Api.Data;
 using PractiMed.Api.Entities;
@@ -64,5 +65,30 @@ public class SqlTranslationTests
         Assert.Contains("UNION ALL", sql, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("ORDER BY", sql, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("OFFSET", sql, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Cost of the wider variant set: a full eight-token query over three fields. The LIKE terms and
+    /// the statement length stay far below what SQL Server accepts, and the generated statement binds
+    /// no parameters at all (EF inlines the LIKE constants), so the 2100-parameter ceiling is not in
+    /// play. Measured 2026-12-09: 216 LIKE terms, 8,222 characters.
+    /// </summary>
+    [Fact]
+    public void WorstCaseQuery_StaysWithinTheStatementBudget()
+    {
+        using var db = CreateSqlServerContext();
+        var predicate = SearchPredicates.Build<Equipment>(
+            "اجهزه معمل تحاليل الدم كيمياء اكلينيكيه جزيئيه تدريب",
+            e => e.NameAr,
+            e => e.DescriptionAr,
+            e => e.Specialty.NameAr)!;
+
+        var sql = db.Equipment.Where(predicate).ToQueryString();
+        var likeTerms = Regex.Matches(sql, "LIKE", RegexOptions.IgnoreCase).Count;
+        var parameters = Regex.Matches(sql, "@\\w+").Select(m => m.Value).Distinct().Count();
+
+        Assert.True(likeTerms <= 600, $"{likeTerms} LIKE terms");
+        Assert.True(sql.Length <= 40000, $"{sql.Length} characters of SQL");
+        Assert.True(parameters <= 2100, $"{parameters} parameters");
     }
 }

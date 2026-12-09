@@ -8,13 +8,14 @@ namespace PractiMed.Api.Search;
 /// token is then expanded into the spellings the same word can take inside stored data, so that
 /// "مستشفي" finds "مستشفى", "اشعه" finds "أشعة", and "تحاليل" finds "تَحَالِيل".
 /// The definite article is stripped as well, so "الأجهزة" finds "أجهزة" and "المعامل" finds "معمل".
-/// Expansion is bounded (at most 8 spellings per token) so the generated SQL stays small.
+/// Expansion is bounded so the generated SQL stays small: the cap is a hard ceiling, and the
+/// caller can ask for fewer spellings when the query has many tokens or many searched fields.
 /// </summary>
 public static class ArabicSearch
 {
     public const int MaxTermLength = 80;
     public const int MaxTokens = 8;
-    public const int MaxVariantsPerToken = 8;
+    public const int MaxVariantsPerToken = 24;
 
     private static readonly char[] AlefForms = { 'ا', 'أ', 'إ', 'آ' };
 
@@ -82,22 +83,51 @@ public static class ArabicSearch
     }
 
     /// <summary>Returns the stored spellings a normalised token may appear as (always includes the token itself).</summary>
-    public static IReadOnlyList<string> ExpandVariants(string normalizedToken)
+    public static IReadOnlyList<string> ExpandVariants(string normalizedToken) =>
+        ExpandVariants(normalizedToken, MaxVariantsPerToken);
+
+    /// <summary>
+    /// Same, with an explicit budget so a query with many tokens and many searched fields cannot
+    /// generate more LIKE terms than the database will accept.
+    /// </summary>
+    public static IReadOnlyList<string> ExpandVariants(string normalizedToken, int maxVariants)
     {
-        if (string.IsNullOrEmpty(normalizedToken))
+        if (string.IsNullOrEmpty(normalizedToken) || maxVariants < 1)
         {
             return Array.Empty<string>();
         }
 
-        // Every base form is expanded, and the expansions are interleaved so a short variant budget
-        // cannot drop one form entirely (the article-stripped stem is as important as the raw token).
-        var groups = BaseForms(normalizedToken)
-            .Select(ExpandOne)
-            .Where(group => group.Count > 0)
-            .ToList();
+        // Groups are interleaved round by round, so a small budget spreads across every base form
+        // instead of being eaten by the first one.
+        var groups = new List<List<string>>();
+
+        var stem = StripArticle(normalizedToken);
+        var hasArticle = !string.Equals(stem, normalizedToken, StringComparison.Ordinal) && stem.Length >= 3;
+
+        if (hasArticle)
+        {
+            // The bare stem carries the full spelling expansion: because matching is by substring it
+            // also covers the article form, so the article form itself is searched literally only.
+            groups.Add(ExpandOne(stem));
+            groups.Add(new List<string> { normalizedToken });
+
+            foreach (var counterpart in PluralCounterparts(stem))
+            {
+                groups.Add(ExpandOne(counterpart));
+            }
+        }
+        else
+        {
+            groups.Add(ExpandOne(normalizedToken));
+
+            foreach (var counterpart in PluralCounterparts(normalizedToken))
+            {
+                groups.Add(ExpandOne(counterpart));
+            }
+        }
 
         var variants = new List<string>();
-        for (var round = 0; variants.Count < MaxVariantsPerToken; round++)
+        for (var round = 0; variants.Count < maxVariants; round++)
         {
             var addedThisRound = false;
             foreach (var group in groups)
@@ -113,7 +143,7 @@ public static class ArabicSearch
                     variants.Add(group[round]);
                 }
 
-                if (variants.Count >= MaxVariantsPerToken)
+                if (variants.Count >= maxVariants)
                 {
                     break;
                 }
@@ -126,36 +156,6 @@ public static class ArabicSearch
         }
 
         return variants;
-    }
-
-    /// <summary>
-    /// The forms worth searching for one token: the token, the same word without its definite
-    /// article (ال / وال / بال / كال / فال / لل), and the singular/plural counterparts of both.
-    /// Matching is by substring, so a form without the article also matches stored text that has it,
-    /// which covers both directions: "الأجهزة" finds "أجهزة", and "اجهزة" still finds "الأجهزة".
-    /// </summary>
-    private static List<string> BaseForms(string token)
-    {
-        var forms = new List<string> { token };
-
-        var stem = StripArticle(token);
-        if (!string.Equals(stem, token, StringComparison.Ordinal) && stem.Length >= 3)
-        {
-            forms.Add(stem);
-        }
-
-        foreach (var form in forms.ToArray())
-        {
-            foreach (var counterpart in PluralCounterparts(form))
-            {
-                if (!forms.Contains(counterpart, StringComparer.Ordinal))
-                {
-                    forms.Add(counterpart);
-                }
-            }
-        }
-
-        return forms;
     }
 
     /// <summary>Longest prefix first, so "وال" is not mistaken for "و" plus "ال".</summary>
@@ -190,58 +190,155 @@ public static class ArabicSearch
         }
     }
 
-    /// <summary>The spelling axes that apply to a single word form.</summary>
+    /// <summary>
+    /// The spellings of one word form, most useful first: the form itself, then every single-letter
+    /// change (final ه/ة or ي/ى, each alef, each hamza carrier), then the final-letter change applied
+    /// on top of those. Single changes come before combinations so a tight variant budget keeps the
+    /// forms that actually occur in stored text.
+    /// </summary>
     private static List<string> ExpandOne(string form)
     {
         var variants = new List<string> { form };
+        var singles = new List<string>();
 
-        // Axis 1: the letter alef has four written forms in Arabic.
-        var alefIndex = form.IndexOf('ا');
-        if (alefIndex >= 0)
-        {
-            variants = ExpandAt(variants, alefIndex, AlefForms);
-        }
-
-        // Axis 2: a word may end in ه or ة, and in ي or ى.
         var last = form[^1];
-        if (last == 'ه')
+        var finalReplacements = last switch
         {
-            variants = ExpandAt(variants, form.Length - 1, new[] { 'ه', 'ة' });
-        }
-        else if (last == 'ي')
+            'ه' => new[] { 'ه', 'ة' },
+            'ي' => new[] { 'ي', 'ى' },
+            _ => Array.Empty<char>()
+        };
+
+        if (finalReplacements.Length > 0)
         {
-            variants = ExpandAt(variants, form.Length - 1, new[] { 'ي', 'ى' });
+            singles.AddRange(ReplaceAt(form, form.Length - 1, finalReplacements));
         }
 
-        // Axis 3: hamza carriers, only while there is room left. The yeh carrier is never taken from
-        // the final letter, because that position already carries the ي/ى variants above.
-        variants = ExpandHamzaCarrier(variants, 'و', 'ؤ', allowFinal: true);
-        variants = ExpandHamzaCarrier(variants, 'ي', 'ئ', allowFinal: false);
+        for (var i = 0; i < form.Length; i++)
+        {
+            if (form[i] == 'ا')
+            {
+                singles.AddRange(ReplaceAt(form, i, AlefForms));
+            }
+        }
 
-        return variants.Distinct(StringComparer.Ordinal).ToList();
+        // A word can carry the hamza on any و or ي, not only on the first one: الجزيئية carries it
+        // on the third letter. The final letter is left to the ه/ة and ي/ى axis above.
+        for (var i = 0; i < form.Length; i++)
+        {
+            if (form[i] == 'و')
+            {
+                singles.AddRange(ReplaceAt(form, i, new[] { 'و', 'ؤ' }));
+            }
+            else if (form[i] == 'ي' && i < form.Length - 1)
+            {
+                singles.AddRange(ReplaceAt(form, i, new[] { 'ي', 'ئ' }));
+            }
+        }
+
+        foreach (var single in singles)
+        {
+            if (!variants.Contains(single, StringComparer.Ordinal))
+            {
+                variants.Add(single);
+            }
+        }
+
+        if (finalReplacements.Length == 0)
+        {
+            return variants;
+        }
+
+        // Second level: the final-letter change on top of each single change, so a form that needs
+        // both (إكلينيكية: alef form plus ة) is still generated inside a small budget.
+        foreach (var single in singles.ToArray())
+        {
+            if (single[^1] != last)
+            {
+                continue;
+            }
+
+            foreach (var variant in ReplaceAt(single, single.Length - 1, finalReplacements))
+            {
+                if (!variants.Contains(variant, StringComparer.Ordinal))
+                {
+                    variants.Add(variant);
+                }
+            }
+        }
+
+        // Third level: the hamza carrier itself is written loosely in practice. جزيئة is the same
+        // word as جزيئية (the ي after the carrier is often dropped), and جزئي carries the carrier one
+        // letter earlier than جزيئي. One inserted or swapped letter covers both, then the final-letter
+        // axis is applied once more on the result (الجزييه needs carrier, insertion and ة together).
+        var loose = new List<string>();
+        foreach (var variant in variants.ToArray())
+        {
+            for (var k = 0; k < variant.Length; k++)
+            {
+                if (variant[k] != 'ئ')
+                {
+                    continue;
+                }
+
+                if (k < variant.Length - 1)
+                {
+                    loose.Add(variant.Insert(k + 1, "ي"));
+                    loose.Add(Swap(variant, k, k + 1));
+                }
+
+                if (k > 0)
+                {
+                    loose.Add(Swap(variant, k, k - 1));
+                }
+            }
+        }
+
+        foreach (var variant in loose)
+        {
+            if (!variants.Contains(variant, StringComparer.Ordinal))
+            {
+                variants.Add(variant);
+            }
+        }
+
+        if (finalReplacements.Length > 0)
+        {
+            foreach (var variant in loose)
+            {
+                if (variant[^1] != last)
+                {
+                    continue;
+                }
+
+                foreach (var closing in ReplaceAt(variant, variant.Length - 1, finalReplacements))
+                {
+                    if (!variants.Contains(closing, StringComparer.Ordinal))
+                    {
+                        variants.Add(closing);
+                    }
+                }
+            }
+        }
+
+        return variants;
     }
 
-    private static List<string> ExpandHamzaCarrier(List<string> variants, char plain, char withHamza, bool allowFinal)
+    /// <summary>Returns the form with the letters at two positions exchanged.</summary>
+    private static string Swap(string form, int first, int second)
     {
-        if (variants.Count * 2 > MaxVariantsPerToken)
-        {
-            return variants;
-        }
+        var chars = form.ToCharArray();
+        (chars[first], chars[second]) = (chars[second], chars[first]);
+        return new string(chars);
+    }
 
-        var sample = variants[0];
-        var searchable = allowFinal ? sample.Length : sample.Length - 1;
-        if (searchable <= 0)
+    /// <summary>Returns the form with the letter at <paramref name="index"/> replaced by each option.</summary>
+    private static IEnumerable<string> ReplaceAt(string form, int index, char[] replacements)
+    {
+        foreach (var replacement in replacements)
         {
-            return variants;
+            yield return string.Concat(form.AsSpan(0, index), replacement.ToString(), form.AsSpan(index + 1));
         }
-
-        var index = sample.IndexOf(plain, 0, searchable);
-        if (index < 0)
-        {
-            return variants;
-        }
-
-        return ExpandAt(variants, index, new[] { plain, withHamza });
     }
 
     private static List<string> ExpandAt(List<string> source, int index, char[] replacements)

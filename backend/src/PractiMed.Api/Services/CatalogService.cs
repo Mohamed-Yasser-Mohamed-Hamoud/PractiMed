@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using PractiMed.Api.Data;
 using PractiMed.Api.DTOs;
@@ -628,16 +629,27 @@ public class CatalogService : ICatalogService
 
         if (sort == "name")
         {
-            // Ordering happens in SQL over the union of both sources, never in memory.
-            var pagedByName = await Combine(tq, eq)
-                .OrderBy(x => x.TitleAr)
-                .ThenBy(x => x.ItemType)
-                .ThenBy(x => x.Id)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync(ct);
+            // Alphabetical order here means Arabic order, so the ordering keys are read from each
+            // source and sorted with the Arabic culture comparer instead of trusting the database
+            // collation, then the page of records is fetched by key. Two plain queries, no set
+            // operation across a projection (which EF cannot order).
+            var trainingKeys = tq is null
+                ? new List<SearchOrderKey>()
+                : await tq.Select(t => new SearchOrderKey { ItemType = "training", Id = t.Id, TitleAr = t.TitleAr })
+                    .ToListAsync(ct);
 
-            return CreatePagedResult(pagedByName, totalCount, page, pageSize);
+            var equipmentKeys = eq is null
+                ? new List<SearchOrderKey>()
+                : await eq.Select(e => new SearchOrderKey { ItemType = "equipment", Id = e.Id, TitleAr = e.NameAr })
+                    .ToListAsync(ct);
+
+            var orderedKeys = trainingKeys.Concat(equipmentKeys).ToList();
+            orderedKeys.Sort(CompareSearchKeys);
+
+            var pageKeys = orderedKeys.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+            var orderedRows = await LoadSearchRowsAsync(tq, eq, pageKeys, ct);
+
+            return CreatePagedResult(orderedRows, totalCount, page, pageSize);
         }
 
         var skip = (page - 1) * pageSize;
@@ -752,6 +764,67 @@ public class CatalogService : ICatalogService
     {
         if (string.IsNullOrWhiteSpace(text)) return Array.Empty<string>();
         return text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    }
+
+    /// <summary>The minimum a record needs for alphabetical ordering: what it is, which row, and its name.</summary>
+    private sealed class SearchOrderKey
+    {
+        public string ItemType { get; init; } = string.Empty;
+        public int Id { get; init; }
+        public string TitleAr { get; init; } = string.Empty;
+    }
+
+    private static readonly StringComparer ArabicTitleComparer =
+        StringComparer.Create(CultureInfo.GetCultureInfo("ar-EG"), ignoreCase: true);
+
+    private static int CompareSearchKeys(SearchOrderKey left, SearchOrderKey right)
+    {
+        var byTitle = ArabicTitleComparer.Compare(left.TitleAr, right.TitleAr);
+        if (byTitle != 0)
+        {
+            return byTitle;
+        }
+
+        var byType = string.CompareOrdinal(left.ItemType, right.ItemType);
+        return byType != 0 ? byType : left.Id.CompareTo(right.Id);
+    }
+
+    /// <summary>Fetches the records for one page of ordering keys and restores the key order.</summary>
+    private async Task<List<SearchResultItemDto>> LoadSearchRowsAsync(
+        IQueryable<TrainingOpportunity>? trainings,
+        IQueryable<Equipment>? equipment,
+        IReadOnlyList<SearchOrderKey> pageKeys,
+        CancellationToken ct)
+    {
+        var rows = new List<SearchResultItemDto>(pageKeys.Count);
+        if (pageKeys.Count == 0)
+        {
+            return rows;
+        }
+
+        var trainingIds = pageKeys.Where(k => k.ItemType == "training").Select(k => k.Id).ToList();
+        var equipmentIds = pageKeys.Where(k => k.ItemType == "equipment").Select(k => k.Id).ToList();
+
+        if (trainings is not null && trainingIds.Count > 0)
+        {
+            rows.AddRange(await ProjectTrainingSearch(trainings.Where(t => trainingIds.Contains(t.Id))).ToListAsync(ct));
+        }
+
+        if (equipment is not null && equipmentIds.Count > 0)
+        {
+            rows.AddRange(await ProjectEquipmentSearch(equipment.Where(e => equipmentIds.Contains(e.Id))).ToListAsync(ct));
+        }
+
+        var positions = new Dictionary<(string, int), int>();
+        for (var i = 0; i < pageKeys.Count; i++)
+        {
+            positions[(pageKeys[i].ItemType, pageKeys[i].Id)] = i;
+        }
+
+        rows.Sort((left, right) =>
+            positions[(left.ItemType, left.Id)].CompareTo(positions[(right.ItemType, right.Id)]));
+
+        return rows;
     }
 
     private static IQueryable<SearchResultItemDto> Combine(

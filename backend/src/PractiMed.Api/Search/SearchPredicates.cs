@@ -10,6 +10,12 @@ namespace PractiMed.Api.Search;
 /// </summary>
 public static class SearchPredicates
 {
+    /// <summary>
+    /// Ceiling on LIKE terms per query, so a query with many tokens and many fields stays well under
+    /// the database's parameter limit (SQL Server allows 2100 parameters per statement).
+    /// </summary>
+    private const int MaxLikeTermsPerQuery = 1800;
+
     private static readonly MethodInfo ContainsMethod =
         typeof(string).GetMethod(nameof(string.Contains), new[] { typeof(string) })!;
 
@@ -23,11 +29,15 @@ public static class SearchPredicates
 
         var parameter = fields[0].Parameters[0];
         Expression? allTokens = null;
+        var variantsPerToken = Math.Clamp(
+            MaxLikeTermsPerQuery / (fields.Length * tokens.Count),
+            4,
+            ArabicSearch.MaxVariantsPerToken);
 
         foreach (var token in tokens)
         {
             Expression? anyField = null;
-            var variants = ArabicSearch.ExpandVariants(token);
+            var variants = ArabicSearch.ExpandVariants(token, variantsPerToken);
 
             foreach (var field in fields)
             {
