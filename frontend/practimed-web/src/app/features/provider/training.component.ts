@@ -5,6 +5,7 @@ import { ProviderApiService } from '../../core/provider/provider-api.service';
 import { PractiMedApiService } from '../../core/services/practimed-api.service';
 import { Specialty } from '../../core/models/practimed.models';
 import { ProviderImage, TrainingListItem } from '../../core/provider/provider.models';
+import { fieldErrors, formFailureMessage } from '../../shared/form-errors';
 
 @Component({
   selector: 'app-provider-training',
@@ -53,38 +54,70 @@ import { ProviderImage, TrainingListItem } from '../../core/provider/provider.mo
     @if (editing()) {
       <form class="pm-card pm-mt" [formGroup]="form" (ngSubmit)="save()">
         <h2 class="pm-card__title">{{ currentId() ? 'تعديل فرصة' : 'فرصة جديدة' }}</h2>
+        <p class="pm-muted">
+          الحقول المعلَّمة بـ <span class="pm-field__req" aria-hidden="true">*</span> مطلوبة، والقواعد مكتوبة تحت كل حقل.
+        </p>
+
         <div class="pm-grid pm-grid--2">
           <label class="pm-field">
-            <span>عنوان الفرصة</span>
+            <span>عنوان الفرصة <span class="pm-field__req" aria-hidden="true">*</span></span>
             <input type="text" formControlName="titleAr" />
+            <small class="pm-field__hint">{{ hint('titleAr') }}</small>
+            @if (fieldError('titleAr'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field">
-            <span>التخصص</span>
+            <span>التخصص <span class="pm-field__req" aria-hidden="true">*</span></span>
             <select formControlName="specialtyId">
               @for (specialty of specialties(); track specialty.id) {
                 <option [ngValue]="specialty.id">{{ specialty.nameAr }}</option>
               }
             </select>
+            <small class="pm-field__hint">{{ hint('specialtyId') }}</small>
+            @if (fieldError('specialtyId'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field">
             <span>المدة</span>
             <input type="text" formControlName="durationAr" />
+            <small class="pm-field__hint">{{ hint('durationAr') }}</small>
+            @if (fieldError('durationAr'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field">
             <span>طريقة الحضور</span>
             <input type="text" formControlName="attendanceModeAr" />
+            <small class="pm-field__hint">{{ hint('attendanceModeAr') }}</small>
+            @if (fieldError('attendanceModeAr'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field pm-field--full">
-            <span>الوصف</span>
+            <span>الوصف <span class="pm-field__req" aria-hidden="true">*</span></span>
             <textarea rows="3" formControlName="descriptionAr"></textarea>
+            <small class="pm-field__hint">{{ hint('descriptionAr') }}</small>
+            @if (fieldError('descriptionAr'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field">
             <span>تفاصيل الإشراف</span>
             <input type="text" formControlName="supervisionDetailsAr" />
+            <small class="pm-field__hint">{{ hint('supervisionDetailsAr') }}</small>
+            @if (fieldError('supervisionDetailsAr'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field">
             <span>المتطلبات</span>
             <input type="text" formControlName="requirementsAr" />
+            <small class="pm-field__hint">{{ hint('requirementsAr') }}</small>
+            @if (fieldError('requirementsAr'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
         </div>
 
@@ -140,19 +173,48 @@ export class ProviderTrainingComponent {
   readonly busy = signal(false);
   readonly message = signal<string | null>(null);
   readonly failed = signal(false);
+  readonly serverErrors = signal<Record<string, string>>({});
   readonly images = signal<ProviderImage[]>([]);
   readonly fileName = signal<string | null>(null);
   readonly uploadMessage = signal<string | null>(null);
   readonly uploadFailed = signal(false);
 
+  /** The rules, written on the form instead of hidden on the server. */
+  private readonly rules: Record<string, { hint: string; error: string }> = {
+    titleAr: { hint: 'مطلوب · من ٣ إلى ٢٠٠ حرف', error: 'اكتب عنوان الفرصة، ٣ أحرف على الأقل.' },
+    specialtyId: { hint: 'مطلوب · اختر التخصص', error: 'اختر التخصص.' },
+    descriptionAr: {
+      hint: 'مطلوب · ٢٠ حرفاً على الأقل، و٢٠٠٠ كحد أقصى',
+      error: 'الوصف ٢٠ حرفاً على الأقل، و٢٠٠٠ كحد أقصى.'
+    },
+    durationAr: { hint: 'اختياري · حتى ١٠٠ حرف', error: 'المدة حتى ١٠٠ حرف.' },
+    attendanceModeAr: { hint: 'اختياري · حتى ١٠٠ حرف', error: 'طريقة الحضور حتى ١٠٠ حرف.' },
+    supervisionDetailsAr: { hint: 'اختياري · حتى ٥٠٠ حرف', error: 'تفاصيل الإشراف حتى ٥٠٠ حرف.' },
+    requirementsAr: { hint: 'اختياري · حتى ٥٠٠ حرف', error: 'المتطلبات حتى ٥٠٠ حرف.' }
+  };
+
+  /** What the field is called when the banner has to name it. */
+  private readonly labels: Record<string, string> = {
+    titleAr: 'عنوان الفرصة',
+    specialtyId: 'التخصص',
+    descriptionAr: 'الوصف',
+    durationAr: 'المدة',
+    attendanceModeAr: 'طريقة الحضور',
+    supervisionDetailsAr: 'تفاصيل الإشراف',
+    requirementsAr: 'المتطلبات',
+    scheduleAr: 'الجدول',
+    certificateInfoAr: 'معلومات الشهادة',
+    learningObjectivesText: 'الأهداف التعليمية'
+  };
+
   readonly form = this.fb.group({
-    titleAr: ['', Validators.required],
-    descriptionAr: ['', Validators.required],
+    titleAr: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(200)]],
+    descriptionAr: ['', [Validators.required, Validators.minLength(20), Validators.maxLength(2000)]],
     specialtyId: [null as number | null, Validators.required],
-    durationAr: [''],
-    attendanceModeAr: [''],
-    supervisionDetailsAr: [''],
-    requirementsAr: [''],
+    durationAr: ['', Validators.maxLength(100)],
+    attendanceModeAr: ['', Validators.maxLength(100)],
+    supervisionDetailsAr: ['', Validators.maxLength(500)],
+    requirementsAr: ['', Validators.maxLength(500)],
     isAvailable: [true],
     isSupervised: [true]
   });
@@ -177,6 +239,7 @@ export class ProviderTrainingComponent {
     this.currentId.set(null);
     this.images.set([]);
     this.form.reset({ isAvailable: true, isSupervised: true, specialtyId: null });
+    this.serverErrors.set({});
     this.message.set(null);
     this.editing.set(true);
   }
@@ -220,12 +283,35 @@ export class ProviderTrainingComponent {
     this.uploadMessage.set(null);
   }
 
+  hint(name: string): string {
+    return this.rules[name]?.hint ?? '';
+  }
+
+  /** The message under one field: what the server said first, then the rule the local form caught. */
+  fieldError(name: string): string | null {
+    const fromServer = this.serverErrors()[name];
+    if (fromServer) {
+      return fromServer;
+    }
+    const control = this.form.get(name);
+    if (!control || !control.invalid || !control.touched) {
+      return null;
+    }
+    return this.rules[name]?.error ?? 'راجع هذا الحقل.';
+  }
+
+  /** "الوصف، التخصص" — so a failed save says which fields it means. */
+  private nameFields(keys: string[]): string {
+    return keys.map((key) => this.labels[key] ?? key).join('، ');
+  }
+
   save(): void {
     const value = this.form.getRawValue();
     if (this.form.invalid || this.busy()) {
       this.form.markAllAsTouched();
       this.failed.set(true);
-      this.message.set('أكمل الحقول المطلوبة.');
+      const invalid = Object.keys(this.form.controls).filter((key) => this.form.get(key)?.invalid);
+      this.message.set(`أكمل الحقول المطلوبة: ${this.nameFields(invalid)}.`);
       return;
     }
 
@@ -252,16 +338,31 @@ export class ProviderTrainingComponent {
       next: () => {
         this.busy.set(false);
         this.failed.set(false);
+        this.serverErrors.set({});
         this.message.set('تم الحفظ.');
         this.reload();
         if (!id) {
           this.editing.set(false);
         }
       },
-      error: () => {
+      error: (response) => {
         this.busy.set(false);
         this.failed.set(true);
-        this.message.set('تعذّر الحفظ. راجع البيانات وحاول مرة أخرى.');
+        const fromServer = fieldErrors(response);
+        const owned = Object.keys(fromServer).filter((key) => this.form.contains(key));
+        const orphan = Object.entries(fromServer).filter(([key]) => !this.form.contains(key));
+
+        this.serverErrors.set(fromServer);
+        this.form.markAllAsTouched();
+
+        if (owned.length > 0) {
+          this.message.set(`تعذّر الحفظ. راجع: ${this.nameFields(owned)}.`);
+          return;
+        }
+
+        this.message.set(
+          orphan[0]?.[1] ?? formFailureMessage(response, 'تعذّر الحفظ. راجع البيانات وحاول مرة أخرى.')
+        );
       }
     });
   }

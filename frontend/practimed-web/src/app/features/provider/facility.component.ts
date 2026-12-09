@@ -4,6 +4,7 @@ import { ProviderApiService } from '../../core/provider/provider-api.service';
 import { PractiMedApiService } from '../../core/services/practimed-api.service';
 import { Governorate, Specialty } from '../../core/models/practimed.models';
 import { ProviderFacilityDetail } from '../../core/provider/provider.models';
+import { fieldErrors, formFailureMessage } from '../../shared/form-errors';
 
 @Component({
   selector: 'app-provider-facility',
@@ -14,54 +15,101 @@ import { ProviderFacilityDetail } from '../../core/provider/provider.models';
 
     @if (facility(); as f) {
       <form class="pm-card" [formGroup]="form" (ngSubmit)="save()">
+        <p class="pm-muted">
+          الحقول المعلَّمة بـ <span class="pm-field__req" aria-hidden="true">*</span> مطلوبة، والقواعد مكتوبة تحت كل حقل.
+        </p>
         <div class="pm-grid pm-grid--2">
           <label class="pm-field">
-            <span>اسم المنشأة</span>
+            <span>اسم المنشأة <span class="pm-field__req" aria-hidden="true">*</span></span>
             <input type="text" formControlName="nameAr" />
+            <small class="pm-field__hint">{{ hint('nameAr') }}</small>
+            @if (fieldError('nameAr'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field">
-            <span>المحافظة</span>
+            <span>المحافظة <span class="pm-field__req" aria-hidden="true">*</span></span>
             <select formControlName="governorateId">
               @for (governorate of governorates(); track governorate.id) {
                 <option [ngValue]="governorate.id">{{ governorate.nameAr }}</option>
               }
             </select>
+            <small class="pm-field__hint">{{ hint('governorateId') }}</small>
+            @if (fieldError('governorateId'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field">
-            <span>المدينة / المنطقة</span>
+            <span>المدينة / المنطقة <span class="pm-field__req" aria-hidden="true">*</span></span>
             <input type="text" formControlName="cityArea" />
+            <small class="pm-field__hint">{{ hint('cityArea') }}</small>
+            @if (fieldError('cityArea'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field">
-            <span>العنوان</span>
+            <span>العنوان <span class="pm-field__req" aria-hidden="true">*</span></span>
             <input type="text" formControlName="address" />
+            <small class="pm-field__hint">{{ hint('address') }}</small>
+            @if (fieldError('address'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field pm-field--full">
-            <span>الوصف</span>
+            <span>الوصف <span class="pm-field__req" aria-hidden="true">*</span></span>
             <textarea rows="3" formControlName="descriptionAr"></textarea>
+            <small class="pm-field__hint">{{ hint('descriptionAr') }}</small>
+            @if (fieldError('descriptionAr'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field">
             <span>ساعات العمل</span>
             <input type="text" formControlName="workingHours" />
+            <small class="pm-field__hint">{{ hint('workingHours') }}</small>
+            @if (fieldError('workingHours'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field">
             <span>سياسة الإشراف</span>
             <input type="text" formControlName="supervisionPolicyAr" />
+            <small class="pm-field__hint">{{ hint('supervisionPolicyAr') }}</small>
+            @if (fieldError('supervisionPolicyAr'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field">
             <span>هاتف التواصل</span>
             <input type="tel" formControlName="phoneNumber" dir="ltr" />
+            <small class="pm-field__hint">{{ hint('phoneNumber') }}</small>
+            @if (fieldError('phoneNumber'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field">
             <span>واتساب</span>
             <input type="tel" formControlName="whatsAppNumber" dir="ltr" />
+            <small class="pm-field__hint">{{ hint('whatsAppNumber') }}</small>
+            @if (fieldError('whatsAppNumber'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field">
             <span>البريد الإلكتروني</span>
             <input type="email" formControlName="email" dir="ltr" />
+            <small class="pm-field__hint">{{ hint('email') }}</small>
+            @if (fieldError('email'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field">
             <span>الموقع الإلكتروني</span>
             <input type="url" formControlName="website" dir="ltr" />
+            <small class="pm-field__hint">{{ hint('website') }}</small>
+            @if (fieldError('website'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
         </div>
 
@@ -128,22 +176,57 @@ export class ProviderFacilityComponent {
   readonly busy = signal(false);
   readonly message = signal<string | null>(null);
   readonly failed = signal(false);
+  readonly serverErrors = signal<Record<string, string>>({});
   readonly fileName = signal<string | null>(null);
   readonly uploadMessage = signal<string | null>(null);
   readonly uploadFailed = signal(false);
 
+  /** The rules, written on the form instead of hidden on the server. */
+  private readonly rules: Record<string, { hint: string; error: string }> = {
+    nameAr: { hint: 'مطلوب · من ٣ إلى ٢٠٠ حرف', error: 'اسم المنشأة من ٣ إلى ٢٠٠ حرف.' },
+    governorateId: { hint: 'مطلوب · اختر المحافظة', error: 'اختر المحافظة.' },
+    cityArea: { hint: 'مطلوب · حتى ١٢٠ حرفاً', error: 'اكتب المدينة أو المنطقة، حتى ١٢٠ حرفاً.' },
+    address: { hint: 'مطلوب · الشارع والتفاصيل، حتى ٣٠٠ حرف', error: 'اكتب العنوان، حتى ٣٠٠ حرف.' },
+    descriptionAr: {
+      hint: 'مطلوب · ٢٠ حرفاً على الأقل، و٢٠٠٠ كحد أقصى',
+      error: 'الوصف ٢٠ حرفاً على الأقل، و٢٠٠٠ كحد أقصى.'
+    },
+    workingHours: { hint: 'اختياري · حتى ٢٠٠ حرف', error: 'ساعات العمل حتى ٢٠٠ حرف.' },
+    supervisionPolicyAr: { hint: 'اختياري · حتى ١٠٠٠ حرف', error: 'سياسة الإشراف حتى ١٠٠٠ حرف.' },
+    phoneNumber: { hint: 'اختياري · حتى ٣٠ رقماً', error: 'رقم الهاتف حتى ٣٠ رقماً.' },
+    whatsAppNumber: { hint: 'اختياري · حتى ٣٠ رقماً', error: 'رقم واتساب حتى ٣٠ رقماً.' },
+    email: { hint: 'اختياري · مثل name@example.com', error: 'صيغة البريد الإلكتروني غير صحيحة.' },
+    website: { hint: 'اختياري · رابط الموقع إن وُجد', error: 'الموقع الإلكتروني حتى ٢٠٠ حرف.' }
+  };
+
+  /** What the field is called when the banner has to name it. */
+  private readonly labels: Record<string, string> = {
+    nameAr: 'اسم المنشأة',
+    governorateId: 'المحافظة',
+    cityArea: 'المدينة / المنطقة',
+    address: 'العنوان',
+    descriptionAr: 'الوصف',
+    workingHours: 'ساعات العمل',
+    supervisionPolicyAr: 'سياسة الإشراف',
+    phoneNumber: 'هاتف التواصل',
+    whatsAppNumber: 'واتساب',
+    email: 'البريد الإلكتروني',
+    website: 'الموقع الإلكتروني',
+    specialtyIds: 'التخصصات'
+  };
+
   readonly form = this.fb.group({
-    nameAr: ['', Validators.required],
-    descriptionAr: ['', Validators.required],
+    nameAr: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(200)]],
+    descriptionAr: ['', [Validators.required, Validators.minLength(20), Validators.maxLength(2000)]],
     governorateId: [null as number | null, Validators.required],
-    cityArea: ['', Validators.required],
-    address: ['', Validators.required],
-    workingHours: [''],
-    supervisionPolicyAr: [''],
-    phoneNumber: [''],
-    whatsAppNumber: [''],
-    email: [''],
-    website: ['']
+    cityArea: ['', [Validators.required, Validators.maxLength(120)]],
+    address: ['', [Validators.required, Validators.maxLength(300)]],
+    workingHours: ['', Validators.maxLength(200)],
+    supervisionPolicyAr: ['', Validators.maxLength(1000)],
+    phoneNumber: ['', Validators.maxLength(30)],
+    whatsAppNumber: ['', Validators.maxLength(30)],
+    email: ['', [Validators.email, Validators.maxLength(200)]],
+    website: ['', Validators.maxLength(200)]
   });
 
   constructor() {
@@ -177,12 +260,38 @@ export class ProviderFacilityComponent {
     );
   }
 
+  hint(name: string): string {
+    return this.rules[name]?.hint ?? '';
+  }
+
+  /** The message under one field: what the server said first, then the rule the local form caught. */
+  fieldError(name: string): string | null {
+    const fromServer = this.serverErrors()[name];
+    if (fromServer) {
+      return fromServer;
+    }
+    const control = this.form.get(name);
+    if (!control || !control.invalid || !control.touched) {
+      return null;
+    }
+    return this.rules[name]?.error ?? 'راجع هذا الحقل.';
+  }
+
+  /** "الوصف، العنوان" — so a failed save says which fields it means. */
+  private nameFields(keys: string[]): string {
+    return keys.map((key) => this.labels[key] ?? key).join('، ');
+  }
+
   save(): void {
     const value = this.form.getRawValue();
     if (this.form.invalid || this.selected().length === 0 || this.busy()) {
       this.form.markAllAsTouched();
       this.failed.set(true);
-      this.message.set(this.selected().length === 0 ? 'اختر تخصصاً واحداً على الأقل.' : 'أكمل الحقول المطلوبة.');
+      const invalid = Object.keys(this.form.controls).filter((key) => this.form.get(key)?.invalid);
+      if (this.selected().length === 0) {
+        invalid.push('specialtyIds');
+      }
+      this.message.set(`أكمل الحقول المطلوبة: ${this.nameFields(invalid)}.`);
       return;
     }
 
@@ -207,13 +316,28 @@ export class ProviderFacilityComponent {
         next: (facility) => {
           this.busy.set(false);
           this.failed.set(false);
+          this.serverErrors.set({});
           this.facility.set(facility);
           this.message.set('تم حفظ التعديلات.');
         },
-        error: () => {
+        error: (response) => {
           this.busy.set(false);
           this.failed.set(true);
-          this.message.set('تعذّر الحفظ. راجع البيانات وحاول مرة أخرى.');
+          const fromServer = fieldErrors(response);
+          const owned = Object.keys(fromServer).filter((key) => this.form.contains(key));
+          const orphan = Object.entries(fromServer).filter(([key]) => !this.form.contains(key));
+
+          this.serverErrors.set(fromServer);
+          this.form.markAllAsTouched();
+
+          if (owned.length > 0) {
+            this.message.set(`تعذّر الحفظ. راجع: ${this.nameFields(owned)}.`);
+            return;
+          }
+
+          this.message.set(
+            orphan[0]?.[1] ?? formFailureMessage(response, 'تعذّر الحفظ. راجع البيانات وحاول مرة أخرى.')
+          );
         }
       });
   }
