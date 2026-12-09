@@ -5,6 +5,7 @@ import { AdminApiService } from '../../core/admin/admin-api.service';
 import { AdminProviderDetail } from '../../core/admin/admin.models';
 import { AdminAuthService } from '../../core/admin/admin-auth.service';
 import { describeHttpError } from '../../core/http-error';
+import { uiDateLocale } from '../../core/services/language.service';
 
 /** One provider in full: approval, suspension, the manual plan change and its history. */
 @Component({
@@ -255,7 +256,7 @@ export class AdminProviderDetailComponent implements OnInit {
   }
 
   fmt(value: string): string {
-    return new Date(value).toLocaleDateString('ar-EG');
+    return new Date(value).toLocaleDateString(uiDateLocale());
   }
 
   statusLabel(status: string): string {

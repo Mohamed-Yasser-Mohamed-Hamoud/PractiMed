@@ -4,6 +4,7 @@ import { AdminApiService } from '../../core/admin/admin-api.service';
 import { AdminProviderRow } from '../../core/admin/admin.models';
 import { AdminAuthService } from '../../core/admin/admin-auth.service';
 import { describeHttpError } from '../../core/http-error';
+import { uiDateLocale } from '../../core/services/language.service';
 
 /** Pending facility registrations, with the one decision each one needs. */
 @Component({
@@ -82,6 +83,6 @@ export class AdminApprovalsComponent implements OnInit {
   }
 
   fmt(value: string): string {
-    return new Date(value).toLocaleDateString('ar-EG');
+    return new Date(value).toLocaleDateString(uiDateLocale());
   }
 }

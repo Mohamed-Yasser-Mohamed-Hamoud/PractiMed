@@ -4,6 +4,7 @@ import { AdminApiService } from '../../core/admin/admin-api.service';
 import { AdminArticleRow, Paged } from '../../core/admin/admin.models';
 import { AdminAuthService } from '../../core/admin/admin-auth.service';
 import { describeHttpError } from '../../core/http-error';
+import { uiDateLocale } from '../../core/services/language.service';
 
 /** Article moderation: read the submission, then publish it or reject it with a reason. */
 @Component({
@@ -133,6 +134,6 @@ export class AdminArticlesComponent implements OnInit {
   }
 
   fmt(value: string): string {
-    return new Date(value).toLocaleDateString('ar-EG');
+    return new Date(value).toLocaleDateString(uiDateLocale());
   }
 }

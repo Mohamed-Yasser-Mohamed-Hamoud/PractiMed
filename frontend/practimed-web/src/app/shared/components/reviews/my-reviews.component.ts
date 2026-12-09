@@ -2,6 +2,7 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ReviewsService } from '../../../core/student/student-api.service';
 import { Review, ReviewTargetType } from '../../../core/student/student.models';
+import { uiDateLocale } from '../../../core/services/language.service';
 
 /**
  * The comments this account wrote, wherever it wrote them, so the author can change or remove one.
@@ -184,7 +185,7 @@ export class MyReviewsComponent {
   }
 
   formatDate(value: string): string {
-    return new Date(value).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+    return new Date(value).toLocaleDateString(uiDateLocale(), { year: 'numeric', month: 'long', day: 'numeric' });
   }
 
   targetLabel(review: Review): string {

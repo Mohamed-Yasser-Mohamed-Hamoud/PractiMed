@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { ProviderApiService } from '../../core/provider/provider-api.service';
 import { ProviderPlan } from '../../core/provider/provider.models';
 import { describeHttpError } from '../../core/http-error';
+import { uiDateLocale } from '../../core/services/language.service';
 
 /** The provider's own plan: read-only, because only an admin can change it. */
 @Component({
@@ -95,6 +96,6 @@ export class ProviderPlanComponent implements OnInit {
   }
 
   fmt(value: string): string {
-    return new Date(value).toLocaleDateString('ar-EG');
+    return new Date(value).toLocaleDateString(uiDateLocale());
   }
 }

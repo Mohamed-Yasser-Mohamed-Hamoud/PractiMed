@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { ReviewsService } from '../../../core/student/student-api.service';
 import { Review, ReviewTargetType } from '../../../core/student/student.models';
 import { SessionService } from '../../../core/session/session.service';
+import { uiDateLocale } from '../../../core/services/language.service';
 
 /**
  * The comments and ratings on one profile. Any signed-in account can add one, as many times as it
@@ -322,7 +323,7 @@ export class ReviewsSectionComponent {
   }
 
   formatDate(value: string): string {
-    return new Date(value).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+    return new Date(value).toLocaleDateString(uiDateLocale(), { year: 'numeric', month: 'long', day: 'numeric' });
   }
 
   reload(): void {

@@ -4,11 +4,13 @@ import { catchError, of } from 'rxjs';
 import { StudentAuthService } from '../../../core/student/student-auth.service';
 import { ProviderAuthService } from '../../../core/provider/provider-auth.service';
 import { AdminAuthService } from '../../../core/admin/admin-auth.service';
+import { LanguageService } from '../../../core/services/language.service';
+import { LangSwitchComponent } from '../lang-switch/lang-switch.component';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, LangSwitchComponent],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss'
 })
@@ -17,8 +19,10 @@ export class HeaderComponent {
   private readonly student = inject(StudentAuthService);
   private readonly provider = inject(ProviderAuthService);
   private readonly admin = inject(AdminAuthService);
+  private readonly i18n = inject(LanguageService);
 
   readonly mobileMenuOpen = signal(false);
+  readonly lang = this.i18n.lang;
 
   /**
    * The bar has to tell a signed-in person where their account is. The auth services only hold a
@@ -46,6 +50,14 @@ export class HeaderComponent {
 
   toggleMobileMenu(): void {
     this.mobileMenuOpen.update((v) => !v);
+  }
+
+  toggleLanguage(): void {
+    this.i18n.toggle();
+  }
+
+  langToggleLabel(): string {
+    return this.lang() === 'ar' ? 'Switch to English' : 'Switch to Arabic';
   }
 
   closeMobileMenu(): void {

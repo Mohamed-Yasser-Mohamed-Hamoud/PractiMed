@@ -3,6 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PractiMedApiService } from '../../core/services/practimed-api.service';
 import { PublicArticleDetail } from '../../core/models/practimed.models';
 import { describeHttpError } from '../../core/http-error';
+import { uiDateLocale } from '../../core/services/language.service';
 
 /** One published article, with the facility it belongs to. */
 @Component({
@@ -55,6 +56,6 @@ export class ArticleDetailComponent implements OnInit {
   }
 
   fmt(value: string): string {
-    return new Date(value).toLocaleDateString('ar-EG');
+    return new Date(value).toLocaleDateString(uiDateLocale());
   }
 }

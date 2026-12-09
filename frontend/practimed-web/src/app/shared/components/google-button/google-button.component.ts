@@ -1,4 +1,5 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, NgZone, Output, ViewChild, inject, signal } from '@angular/core';
+import { uiLang } from '../../../core/services/language.service';
 
 type GoogleIdentityServices = {
   accounts: {
@@ -84,7 +85,7 @@ export class GoogleButtonComponent implements AfterViewInit {
       const gis = await this.loadScript();
       gis.accounts.id.initialize({
         client_id: this.clientId,
-        locale: 'ar',
+        locale: uiLang(),
         // Redirect, not a popup: a popup is blocked in some browsers and lost in in-app webviews,
         // and it leaves the page behind when Google answers in the same tab.
         ux_mode: 'redirect',
@@ -101,7 +102,7 @@ export class GoogleButtonComponent implements AfterViewInit {
         size: 'large',
         shape: 'pill',
         text: 'continue_with',
-        locale: 'ar',
+        locale: uiLang(),
         width: 320
       });
     } catch {

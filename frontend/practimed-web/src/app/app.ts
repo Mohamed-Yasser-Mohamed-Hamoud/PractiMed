@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { FooterComponent } from './shared/components/footer/footer.component';
 import { HeaderComponent } from './shared/components/header/header.component';
+import { LanguageService } from './core/services/language.service';
 
 @Component({
   selector: 'app-root',
@@ -14,6 +15,7 @@ import { HeaderComponent } from './shared/components/header/header.component';
 })
 export class App {
   private readonly router = inject(Router);
+  private readonly i18n = inject(LanguageService);
   private readonly url = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -31,4 +33,11 @@ export class App {
     const url = this.url();
     return url.startsWith('/provider') || url.startsWith('/admin');
   });
+
+  constructor() {
+    // English is applied per page as it renders, so each navigation gets a fresh pass.
+    this.router.events
+      .pipe(filter((event) => event instanceof NavigationEnd))
+      .subscribe(() => setTimeout(() => this.i18n.refresh(), 0));
+  }
 }

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { AdminApiService } from '../../core/admin/admin-api.service';
 import { AdminProviderRow, Paged } from '../../core/admin/admin.models';
 import { describeHttpError } from '../../core/http-error';
+import { uiDateLocale } from '../../core/services/language.service';
 
 /** Gold subscriptions: who is on Gold, when it ends, and the way back to Free. */
 @Component({
@@ -82,6 +83,6 @@ export class AdminSubscriptionsComponent implements OnInit {
   }
 
   fmt(value: string): string {
-    return new Date(value).toLocaleDateString('ar-EG');
+    return new Date(value).toLocaleDateString(uiDateLocale());
   }
 }

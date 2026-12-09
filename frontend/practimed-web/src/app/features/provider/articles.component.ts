@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProviderApiService } from '../../core/provider/provider-api.service';
 import { ProviderArticle } from '../../core/provider/provider.models';
 import { describeHttpError } from '../../core/http-error';
+import { uiDateLocale } from '../../core/services/language.service';
 
 /** Gold articles: draft, submit for review, and read the admin's answer. */
 @Component({
@@ -209,6 +210,6 @@ export class ProviderArticlesComponent implements OnInit {
   }
 
   fmt(value: string): string {
-    return new Date(value).toLocaleDateString('ar-EG');
+    return new Date(value).toLocaleDateString(uiDateLocale());
   }
 }

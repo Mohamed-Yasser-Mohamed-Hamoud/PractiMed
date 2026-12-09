@@ -2,12 +2,13 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { StudentAuthService } from '../../core/student/student-auth.service';
 import { academicYearLabel } from '../../core/student/student.models';
+import { LangSwitchComponent } from '../../shared/components/lang-switch/lang-switch.component';
 
 /** Chrome around the student pages: who is signed in, which university, and the two tabs. */
 @Component({
   selector: 'app-student-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, LangSwitchComponent],
   template: `
     <div class="pm-portal">
       <header class="pm-portal__bar">
@@ -22,6 +23,7 @@ import { academicYearLabel } from '../../core/student/student.models';
               <span class="pm-portal__name">{{ me.fullName }}</span>
               <span class="pm-badge pm-badge--blue">طالب</span>
             }
+            <app-lang-switch [onDark]="true" />
             <button type="button" class="pm-btn pm-btn--ghost" (click)="signOut()">تسجيل الخروج</button>
           </div>
         </div>

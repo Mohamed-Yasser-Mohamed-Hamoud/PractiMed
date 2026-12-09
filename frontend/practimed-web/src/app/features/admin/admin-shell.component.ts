@@ -2,12 +2,13 @@ import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AdminAuthService } from '../../core/admin/admin-auth.service';
 import { adminRoleLabel } from '../../core/admin/admin-capabilities';
+import { LangSwitchComponent } from '../../shared/components/lang-switch/lang-switch.component';
 
 /** Chrome around the admin panel: the sections, who is signed in, and their role. */
 @Component({
   selector: 'app-admin-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, LangSwitchComponent],
   template: `
     <div class="pm-admin">
       <aside class="pm-admin__side" [class.is-open]="menuOpen">
@@ -75,6 +76,7 @@ import { adminRoleLabel } from '../../core/admin/admin-capabilities';
               <span class="pm-admin__name">{{ me.fullName }}</span>
               <span class="pm-badge" [class.pm-badge--gold]="me.isSuperAdmin">{{ roleLabel() }}</span>
             }
+            <app-lang-switch [onDark]="true" />
             <button type="button" class="pm-btn pm-btn--ghost" (click)="signOut()">خروج</button>
           </div>
         </header>

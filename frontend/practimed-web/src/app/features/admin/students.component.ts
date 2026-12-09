@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { AdminApiService } from '../../core/admin/admin-api.service';
 import { AdminStudentRow, Paged } from '../../core/admin/admin.models';
 import { describeHttpError } from '../../core/http-error';
+import { uiDateLocale } from '../../core/services/language.service';
 
 /** The student directory: read-only, searchable. */
 @Component({
@@ -71,6 +72,6 @@ export class AdminStudentsComponent implements OnInit {
   }
 
   fmt(value: string): string {
-    return new Date(value).toLocaleDateString('ar-EG');
+    return new Date(value).toLocaleDateString(uiDateLocale());
   }
 }

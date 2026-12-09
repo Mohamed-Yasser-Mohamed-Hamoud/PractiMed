@@ -94,14 +94,39 @@
     flex-shrink: 0;
   }
 
-  &__lang-btn {
-    padding: 8px 12px;
-    font-size: 12px;
-    min-height: 36px;
+  &__lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 8px;
+    border-radius: var(--pm-radius);
+    border: 1px solid var(--pm-outline-variant);
+    background-color: var(--pm-surface-container-lowest);
+    font-family: var(--pm-font-latin, inherit);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--pm-on-surface-variant);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
 
-    @media (max-width: 767px) {
-      display: none;
+    &:hover {
+      border-color: var(--pm-primary);
     }
+  }
+
+  &__lang-opt {
+    opacity: 0.5;
+
+    &.is-on {
+      opacity: 1;
+      color: var(--pm-primary);
+    }
+  }
+
+  &__lang-sep {
+    opacity: 0.35;
   }
 
   &__signin-short {
@@ -272,12 +297,36 @@
   }
 
   .pm-header__mobile-brand {
-    display: none;
+    display: inline;
+    font-size: 15px;
+    letter-spacing: -0.01em;
   }
 
   .pm-header__logo-mobile {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .pm-header__lang {
+    padding: 5px 6px;
+    font-size: 10px;
+  }
+
+  .pm-header__logo-link {
+    gap: 5px;
+  }
+
+  .pm-header__actions {
+    gap: 5px;
+  }
+
+  // English labels are longer than the Arabic ones, so the bar tightens a little more there.
+  .pm-header__account {
+    padding: 7px 10px;
+    font-size: 12px;
+    max-width: 44vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .pm-header__signin-long {
@@ -289,7 +338,7 @@
   }
 
   .pm-header__signin {
-    padding: 7px 14px;
+    padding: 7px 12px;
     font-size: 13px;
   }
 

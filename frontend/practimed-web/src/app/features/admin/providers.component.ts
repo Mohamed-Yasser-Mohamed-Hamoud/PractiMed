@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { AdminApiService } from '../../core/admin/admin-api.service';
 import { AdminProviderRow, Paged } from '../../core/admin/admin.models';
 import { describeHttpError } from '../../core/http-error';
+import { uiDateLocale } from '../../core/services/language.service';
 
 /** Every provider, with the filters an admin needs to find one. */
 @Component({
@@ -137,6 +138,6 @@ export class AdminProvidersComponent implements OnInit {
   }
 
   fmtDate(value: string): string {
-    return new Date(value).toLocaleDateString('ar-EG');
+    return new Date(value).toLocaleDateString(uiDateLocale());
   }
 }

@@ -55,6 +55,8 @@
     </div>
 
     <div class="pm-header__actions">
+      <app-lang-switch />
+
       @if (account(); as acc) {
         <a [routerLink]="acc.link" class="pm-btn pm-btn--primary pm-header__account">{{ acc.label }}</a>
       } @else {
@@ -86,6 +88,9 @@
       <a routerLink="/search" [queryParams]="{ type: 'training' }" class="pm-header__drawer-link" (click)="closeMobileMenu()">التدريب العملي</a>
       <a routerLink="/search" [queryParams]="{ type: 'equipment' }" class="pm-header__drawer-link" (click)="closeMobileMenu()">الأجهزة الطبية</a>
       <a routerLink="/facilities" class="pm-header__drawer-link" (click)="closeMobileMenu()">ملفات المنشآت</a>
+      <button type="button" class="pm-header__drawer-link" (click)="toggleLanguage()">
+        {{ lang() === 'ar' ? 'English' : 'العربية' }}
+      </button>
       @if (account(); as acc) {
         <a [routerLink]="acc.link" class="pm-header__drawer-link" (click)="closeMobileMenu()">{{ acc.label }}</a>
       } @else {

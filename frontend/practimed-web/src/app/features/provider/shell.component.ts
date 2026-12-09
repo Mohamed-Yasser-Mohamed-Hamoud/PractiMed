@@ -1,12 +1,13 @@
 import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ProviderAuthService } from '../../core/provider/provider-auth.service';
+import { LangSwitchComponent } from '../../shared/components/lang-switch/lang-switch.component';
 
 /** Chrome around every signed-in portal screen: who is signed in, which facility, and the tabs. */
 @Component({
   selector: 'app-provider-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, LangSwitchComponent],
   template: `
     <div class="pm-portal">
       <header class="pm-portal__bar">
@@ -25,6 +26,7 @@ import { ProviderAuthService } from '../../core/provider/provider-auth.service';
                 </span>
               }
             }
+            <app-lang-switch [onDark]="true" />
             <button type="button" class="pm-btn pm-btn--ghost" (click)="signOut()">تسجيل الخروج</button>
           </div>
         </div>

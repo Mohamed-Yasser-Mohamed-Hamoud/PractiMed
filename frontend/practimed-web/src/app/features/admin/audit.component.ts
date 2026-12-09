@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { AdminApiService } from '../../core/admin/admin-api.service';
 import { AdminAuditEntry, Paged } from '../../core/admin/admin.models';
 import { describeHttpError } from '../../core/http-error';
+import { uiDateLocale } from '../../core/services/language.service';
 
 /** The admin audit log: who did what, to which record, and when. */
 @Component({
@@ -113,6 +114,6 @@ export class AdminAuditComponent implements OnInit {
   }
 
   fmt(value: string): string {
-    return new Date(value).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
+    return new Date(value).toLocaleString(uiDateLocale(), { dateStyle: 'short', timeStyle: 'short' });
   }
 }

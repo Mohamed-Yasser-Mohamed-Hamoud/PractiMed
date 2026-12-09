@@ -4,6 +4,7 @@ import { AdminApiService } from '../../core/admin/admin-api.service';
 import { AdminDashboard } from '../../core/admin/admin.models';
 import { AdminAuthService } from '../../core/admin/admin-auth.service';
 import { describeHttpError } from '../../core/http-error';
+import { uiDateLocale } from '../../core/services/language.service';
 
 /** Platform-wide numbers and the last few admin actions. */
 @Component({
@@ -109,11 +110,11 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   today(): string {
-    return new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+    return new Date().toLocaleDateString(uiDateLocale(), { day: 'numeric', month: 'long', year: 'numeric' });
   }
 
   fmt(value: string): string {
-    return new Date(value).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
+    return new Date(value).toLocaleString(uiDateLocale(), { dateStyle: 'short', timeStyle: 'short' });
   }
 
   actionLabel(action: string): string {
