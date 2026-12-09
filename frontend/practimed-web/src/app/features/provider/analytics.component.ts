@@ -23,7 +23,7 @@ import { describeHttpError } from '../../core/http-error';
       @if (!d.isGold) {
         <p class="pm-alert">الإحصائيات متاحة في باقة Gold. ما يظهر هنا تاريخ سابق محفوظ.</p>
       }
-      <div class="pm-admin-stats">
+      <div class="pm-admin-stats pm-admin-stats--six">
         @for (metric of d.metrics; track metric.metric) {
           <article class="pm-admin-stat">
             <span class="pm-admin-stat__label">{{ metric.metricNameAr }}</span>

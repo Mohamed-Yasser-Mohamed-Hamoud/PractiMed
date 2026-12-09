@@ -1006,6 +1006,24 @@ textarea:focus-visible,
   gap: var(--pm-gutter-md);
 }
 
+/* Six provider metrics should read as one row on a wide screen; auto-fill left the sixth
+   card orphaned on a second row at 1280. */
+.pm-admin-stats--six {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+@media (max-width: 1100px) {
+  .pm-admin-stats--six {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .pm-admin-stats--six {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .pm-admin-stat {
   background: var(--pm-surface-container-lowest);
   border: 1px solid var(--pm-outline-variant);
