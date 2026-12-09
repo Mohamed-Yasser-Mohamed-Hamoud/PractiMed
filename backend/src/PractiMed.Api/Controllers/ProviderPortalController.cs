@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using PractiMed.Api.Data;
 using PractiMed.Api.DTOs;
@@ -31,6 +32,7 @@ public abstract class ProviderControllerBase : ControllerBase
 
 [ApiController]
 [Route("api/provider/facility")]
+[EnableRateLimiting("public-api")]
 [Authorize(Policy = "ProviderOnly")]
 public class ProviderFacilityController : ProviderControllerBase
 {
@@ -152,6 +154,7 @@ public class ProviderFacilityController : ProviderControllerBase
 
 [ApiController]
 [Route("api/provider/equipment")]
+[EnableRateLimiting("public-api")]
 [Authorize(Policy = "ProviderOnly")]
 public class ProviderEquipmentController : ProviderControllerBase
 {
@@ -339,6 +342,7 @@ public class ProviderEquipmentController : ProviderControllerBase
 
 [ApiController]
 [Route("api/provider/training")]
+[EnableRateLimiting("public-api")]
 [Authorize(Policy = "ProviderOnly")]
 public class ProviderTrainingController : ProviderControllerBase
 {

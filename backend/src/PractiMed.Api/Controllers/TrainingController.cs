@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using PractiMed.Api.DTOs;
 using PractiMed.Api.Services;
 
@@ -6,6 +7,7 @@ namespace PractiMed.Api.Controllers;
 
 [ApiController]
 [Route("api/training")]
+[EnableRateLimiting("public-api")]
 public class TrainingController : ControllerBase
 {
     private readonly ICatalogService _catalog;
