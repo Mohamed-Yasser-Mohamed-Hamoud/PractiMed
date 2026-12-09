@@ -25,6 +25,8 @@ public class PractiMedDbContext : DbContext
     public DbSet<TrainingOpportunity> TrainingOpportunities => Set<TrainingOpportunity>();
     public DbSet<TrainingImage> TrainingImages => Set<TrainingImage>();
     public DbSet<Report> Reports => Set<Report>();
+    public DbSet<StudentProfile> StudentProfiles => Set<StudentProfile>();
+    public DbSet<Review> Reviews => Set<Review>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -276,6 +278,46 @@ public class PractiMedDbContext : DbContext
             e.Property(x => x.Details).HasMaxLength(2000);
             e.Property(x => x.ReporterEmail).HasMaxLength(200);
             e.Property(x => x.Status).HasMaxLength(30).IsRequired();
+        });
+
+        modelBuilder.Entity<StudentProfile>(e =>
+        {
+            e.ToTable("StudentProfiles");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.University).HasMaxLength(150).IsRequired();
+            e.HasIndex(x => x.UserId).IsUnique();
+            e.HasOne(x => x.User)
+                .WithOne()
+                .HasForeignKey<StudentProfile>(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // One table for both kinds of comment. Exactly one of StudentUserId / FacilityId is set,
+        // which the controller enforces when it resolves the target.
+        modelBuilder.Entity<Review>(e =>
+        {
+            e.ToTable("Reviews");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.TargetType).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Note).HasMaxLength(1000).IsRequired();
+            e.HasIndex(x => new { x.TargetType, x.StudentUserId });
+            e.HasIndex(x => new { x.TargetType, x.FacilityId });
+            e.HasIndex(x => x.AuthorUserId);
+
+            e.HasOne(x => x.Author)
+                .WithMany()
+                .HasForeignKey(x => x.AuthorUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasOne(x => x.Student)
+                .WithMany()
+                .HasForeignKey(x => x.StudentUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasOne(x => x.Facility)
+                .WithMany()
+                .HasForeignKey(x => x.FacilityId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

@@ -1,0 +1,248 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
+using PractiMed.Api.Data;
+using PractiMed.Api.DTOs;
+using PractiMed.Api.Entities;
+using PractiMed.Api.Filters;
+using PractiMed.Api.Services;
+
+namespace PractiMed.Api.Controllers;
+
+/// <summary>
+/// Student registration, sign-in and the student's own page. Email and password only: there is no
+/// verification code step, by design. The role is decided by the server, never by the request.
+/// </summary>
+[ApiController]
+[Route("api/student/auth")]
+public class StudentAuthController : ControllerBase
+{
+    private readonly PractiMedDbContext _db;
+    private readonly IPasswordHasher<User> _hasher;
+    private readonly ILogger<StudentAuthController> _log;
+
+    public StudentAuthController(PractiMedDbContext db, IPasswordHasher<User> hasher, ILogger<StudentAuthController> log)
+    {
+        _db = db;
+        _hasher = hasher;
+        _log = log;
+    }
+
+    /// <summary>Issues the antiforgery token the student pages send back as a header on every write.</summary>
+    [HttpGet("csrf")]
+    [EnableRateLimiting("public-api")]
+    [AllowAnonymous]
+    public IActionResult Csrf([FromServices] Microsoft.AspNetCore.Antiforgery.IAntiforgery antiforgery)
+    {
+        var tokens = antiforgery.GetAndStoreTokens(HttpContext);
+        return Ok(new { token = tokens.RequestToken });
+    }
+
+    [HttpPost("register")]
+    [EnableRateLimiting("provider-auth")]
+    [AllowAnonymous]
+    [RequireAntiforgery]
+    public async Task<ActionResult<StudentMeDto>> Register(RegisterStudentRequest request, CancellationToken ct)
+    {
+        if (!string.Equals(request.Password, request.ConfirmPassword, StringComparison.Ordinal))
+        {
+            ModelState.AddModelError(nameof(request.ConfirmPassword), "كلمتا المرور غير متطابقتين.");
+            return ValidationProblem(ModelState);
+        }
+
+        var email = request.Email.Trim().ToLowerInvariant();
+
+        if (await _db.Users.AnyAsync(u => u.Email == email, ct))
+        {
+            return Conflict(new ApiErrorResponse(
+                StatusCodes.Status409Conflict,
+                "Conflict",
+                "هذا البريد الإلكتروني مسجل بالفعل. جرّب تسجيل الدخول أو استخدم بريداً آخر."));
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return ValidationProblem(ModelState);
+        }
+
+        var studentRole = await _db.Roles.FirstOrDefaultAsync(r => r.Name == "Student", ct);
+        if (studentRole is null)
+        {
+            _log.LogError("The Student role is missing from the Roles table; registration cannot continue.");
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new ApiErrorResponse(500, "Server Error", "تعذر إنشاء الحساب الآن. أعد المحاولة بعد قليل."));
+        }
+
+        var user = new User
+        {
+            FullName = request.FullName.Trim(),
+            Email = email,
+            PhoneNumber = request.PhoneNumber.Trim(),
+            RoleId = studentRole.Id,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow,
+            SecurityStamp = Guid.NewGuid().ToString("N")
+        };
+        user.PasswordHash = _hasher.HashPassword(user, request.Password);
+
+        var profile = new StudentProfile
+        {
+            University = request.University.Trim(),
+            AcademicYear = request.AcademicYear,
+            CreatedAt = DateTime.UtcNow,
+            User = user
+        };
+
+        // One unit of work: an account without its student profile would be a broken page.
+        // The in-memory provider used by the tests has no transactions, so it runs without one.
+        var transaction = _db.Database.IsRelational() ? await _db.Database.BeginTransactionAsync(ct) : null;
+        try
+        {
+            _db.Users.Add(user);
+            _db.StudentProfiles.Add(profile);
+            await _db.SaveChangesAsync(ct);
+            if (transaction is not null)
+            {
+                await transaction.CommitAsync(ct);
+            }
+        }
+        catch (DbUpdateException ex)
+        {
+            if (transaction is not null)
+            {
+                await transaction.RollbackAsync(ct);
+            }
+
+            _log.LogError(ex, "Student registration failed while saving the account.");
+            return Conflict(new ApiErrorResponse(
+                StatusCodes.Status409Conflict,
+                "Conflict",
+                "تعذر إتمام التسجيل. تأكد من البيانات وحاول مرة أخرى."));
+        }
+        finally
+        {
+            if (transaction is not null)
+            {
+                await transaction.DisposeAsync();
+            }
+        }
+
+        await SignInAsync(user, studentRole.Name);
+
+        var me = await BuildMeAsync(user.Id, ct);
+        return CreatedAtAction(nameof(Me), null, me);
+    }
+
+    [HttpPost("login")]
+    [EnableRateLimiting("provider-auth")]
+    [AllowAnonymous]
+    [RequireAntiforgery]
+    public async Task<ActionResult<StudentMeDto>> Login(LoginRequest request, CancellationToken ct)
+    {
+        var email = request.Email.Trim().ToLowerInvariant();
+        var user = await _db.Users
+            .Include(u => u.Role)
+            .FirstOrDefaultAsync(u => u.Email == email, ct);
+
+        // The same answer for an unknown email, a wrong password, a provider account and a
+        // deactivated account: a student sign-in never reveals which accounts exist.
+        var failure = Unauthorized(new ApiErrorResponse(
+            StatusCodes.Status401Unauthorized,
+            "Unauthorized",
+            "البريد الإلكتروني أو كلمة المرور غير صحيحة."));
+
+        if (user?.PasswordHash is null || user.Role is null || user.Role.Name != "Student" || !user.IsActive)
+        {
+            return failure;
+        }
+
+        var result = _hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
+        if (result == PasswordVerificationResult.Failed)
+        {
+            return failure;
+        }
+
+        if (result == PasswordVerificationResult.SuccessRehashNeeded)
+        {
+            user.PasswordHash = _hasher.HashPassword(user, request.Password);
+            await _db.SaveChangesAsync(ct);
+        }
+
+        await SignInAsync(user, user.Role.Name);
+
+        var me = await BuildMeAsync(user.Id, ct);
+        return me is null ? failure : Ok(me);
+    }
+
+    [HttpPost("logout")]
+    [EnableRateLimiting("public-api")]
+    [Authorize(Policy = "StudentOnly")]
+    [RequireAntiforgery]
+    public async Task<IActionResult> Logout()
+    {
+        await HttpContext.SignOutAsync();
+        return NoContent();
+    }
+
+    /// <summary>The student's own page: details, the comments received, and the average score.</summary>
+    [HttpGet("me")]
+    [EnableRateLimiting("public-api")]
+    [Authorize(Policy = "StudentOnly")]
+    public async Task<ActionResult<StudentMeDto>> Me(CancellationToken ct)
+    {
+        var id = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var me = await BuildMeAsync(id, ct);
+        return me is null ? Unauthorized() : Ok(me);
+    }
+
+    private Task SignInAsync(User user, string roleName)
+    {
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new(ClaimTypes.Name, user.FullName),
+            new(ClaimTypes.Email, user.Email),
+            new(ClaimTypes.Role, roleName),
+            new("sstamp", user.SecurityStamp ?? string.Empty)
+        };
+
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        return HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
+    }
+
+    private async Task<StudentMeDto?> BuildMeAsync(int userId, CancellationToken ct)
+    {
+        var user = await _db.Users.AsNoTracking().Include(u => u.Role)
+            .FirstOrDefaultAsync(u => u.Id == userId, ct);
+        if (user is null || user.Role.Name != "Student")
+        {
+            return null;
+        }
+
+        var profile = await _db.StudentProfiles.AsNoTracking()
+            .FirstOrDefaultAsync(p => p.UserId == userId, ct);
+
+        var reviews = await _db.Reviews.AsNoTracking()
+            .WithDisplayData()
+            .Where(r => r.TargetType == Review.TargetStudent && r.StudentUserId == userId)
+            .OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id)
+            .ToListAsync(ct);
+
+        return new StudentMeDto(
+            user.Id,
+            user.FullName,
+            user.Email,
+            user.PhoneNumber,
+            profile?.University ?? string.Empty,
+            profile?.AcademicYear ?? 0,
+            ReviewMapping.AverageRating(reviews),
+            reviews.Count,
+            reviews.Select(r => r.ToDto(userId)).ToList());
+    }
+}
