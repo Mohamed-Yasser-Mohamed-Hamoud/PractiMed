@@ -14,7 +14,7 @@ import { LangSwitchComponent } from '../../shared/components/lang-switch/lang-sw
       <aside class="pm-admin__side" [class.is-open]="menuOpen">
         <a routerLink="/admin" class="pm-admin__brand">
           <img
-            src="/images/logo-mark-white.png"
+            src="/images/logo-mark-white.png?v=2"
             width="512"
             height="512"
             alt=""
