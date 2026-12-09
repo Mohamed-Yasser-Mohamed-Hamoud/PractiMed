@@ -8,4 +8,12 @@ import { RouterLink } from '@angular/router';
   templateUrl: './footer.component.html',
   styleUrl: './footer.component.scss'
 })
-export class FooterComponent {}
+export class FooterComponent {
+  /** No #fragment, for the same reason as the header: a refresh must open at the top. */
+  scrollToAbout(): void {
+    const path = window.location.pathname;
+    if (path === '/' || path === '') {
+      document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+}

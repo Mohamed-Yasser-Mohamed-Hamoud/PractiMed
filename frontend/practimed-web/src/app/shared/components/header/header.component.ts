@@ -1,5 +1,5 @@
-import { Component, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'app-header',
@@ -9,8 +9,10 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   styleUrl: './header.component.scss'
 })
 export class HeaderComponent {
+  private readonly router = inject(Router);
+
   readonly mobileMenuOpen = signal(false);
-  readonly providerModalOpen = signal(false);
+  readonly accountModalOpen = signal(false);
 
   toggleMobileMenu(): void {
     this.mobileMenuOpen.update((v) => !v);
@@ -20,12 +22,27 @@ export class HeaderComponent {
     this.mobileMenuOpen.set(false);
   }
 
-  openProviderModal(): void {
+  openAccountModal(): void {
     this.mobileMenuOpen.set(false);
-    this.providerModalOpen.set(true);
+    this.accountModalOpen.set(true);
   }
 
-  closeProviderModal(): void {
-    this.providerModalOpen.set(false);
+  closeAccountModal(): void {
+    this.accountModalOpen.set(false);
+  }
+
+  /**
+   * Scrolls to the "how it works" section without a #fragment in the address bar: a fragment
+   * survives a refresh, and then the browser re-opens the page at that section, not the top.
+   */
+  scrollToAbout(): void {
+    this.closeMobileMenu();
+    const go = () =>
+      document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (this.router.url.split('#')[0].split('?')[0] === '/') {
+      go();
+      return;
+    }
+    void this.router.navigateByUrl('/').then(() => setTimeout(go, 350));
   }
 }

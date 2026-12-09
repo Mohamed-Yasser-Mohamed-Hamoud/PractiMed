@@ -1361,3 +1361,94 @@ textarea:focus-visible,
   line-height: 28px;
   color: var(--pm-on-surface);
 }
+
+/* One signup entry point: a dialog that offers the two account types, with both sign-ins under it. */
+.pm-account-choice {
+  display: grid;
+  gap: 12px;
+  margin-block: 12px;
+}
+
+.pm-account-choice__card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--pm-outline-variant);
+  border-radius: var(--pm-radius);
+  background-color: var(--pm-surface);
+  text-decoration: none;
+  color: inherit;
+
+  .material-symbols-outlined {
+    font-size: 28px;
+    color: var(--pm-primary);
+    flex: none;
+  }
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--pm-primary);
+    background-color: var(--pm-surface-container-low);
+  }
+}
+
+.pm-account-choice__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pm-account-choice__login {
+  margin-top: 4px;
+
+  a {
+    font-weight: 600;
+  }
+}
+
+.pm-two-sided {
+  display: grid;
+  gap: var(--pm-gutter-md);
+
+  @media (min-width: 900px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pm-two-sided__card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+}
+
+.pm-two-sided__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-inline-start: 18px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--pm-on-surface-variant);
+}
+
+.pm-hero__cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.pm-header__signin {
+  font-weight: 600;
+  color: var(--pm-primary);
+  text-decoration: none;
+  padding: 8px 12px;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}

@@ -29,6 +29,13 @@
         </button>
       </form>
 
+      <div class="pm-hero__cta-row">
+        <button type="button" class="pm-btn pm-btn--primary pm-btn--lg" (click)="accountOpen.set(true)">
+          اعمل حساب
+        </button>
+        <a routerLink="/student/login" class="pm-btn pm-btn--outline pm-btn--lg">دخول</a>
+      </div>
+
       <div class="pm-hero__shortcuts">
         <span class="pm-hero__shortcuts-label">عمليات بحث شائعة:</span>
         <a routerLink="/search" [queryParams]="{ q: 'PCR' }" class="pm-chip">جهاز PCR</a>
@@ -61,6 +68,46 @@
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- What the platform offers each side -->
+<section class="pm-section pm-container">
+  <div class="pm-section__header">
+    <div>
+      <h2 class="text-headline-md">منصة واحدة، للطالب وللمنشأة</h2>
+      <p class="text-body-md pm-text-muted">
+        PractiMed بتوصل طلاب التخصصات الطبية بالمعامل والمستشفيات الخاصة، وبتدي كل طرف اللي محتاجه في مكان واحد.
+      </p>
+    </div>
+  </div>
+
+  <div class="pm-two-sided">
+    <article class="pm-card pm-two-sided__card">
+      <span class="pm-specialty-card__icon" [class.is-teal]="false">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+      </span>
+      <h3 class="text-title-md">للطلاب</h3>
+      <ul class="pm-two-sided__list">
+        <li>اعرف المعامل والمستشفيات اللي بتوفر تدريب عملي في تخصصك.</li>
+        <li>شوف الأجهزة الطبية المتاحة وإمكانية استخدامها تحت إشراف متخصص.</li>
+        <li>قارن المنشآت، واقرأ تقييمات الطلاب، واحفظ اللي يناسبك.</li>
+      </ul>
+      <a routerLink="/student/register" class="pm-btn pm-btn--primary pm-btn--full">اعمل حساب طالب</a>
+    </article>
+
+    <article class="pm-card pm-two-sided__card">
+      <span class="pm-specialty-card__icon is-teal">
+        <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+      </span>
+      <h3 class="text-title-md">للمعامل والمستشفيات</h3>
+      <ul class="pm-two-sided__list">
+        <li>ملف تعريفي مجاني لمنشأتك يظهر لطلاب التخصصات الطبية.</li>
+        <li>أضف أجهزتك وفرص التدريب العملي اللي بتوفرها.</li>
+        <li>وصل للطلاب المهتمين بتخصصك، وتابع اهتمامهم بمنشأتك.</li>
+      </ul>
+      <a routerLink="/provider/register" class="pm-btn pm-btn--primary pm-btn--full">سجّل منشأتك</a>
+    </article>
   </div>
 </section>
 
@@ -338,6 +385,44 @@
       <button type="button" (click)="providerInfoOpen.set(false)" class="pm-btn pm-btn--outline pm-btn--full">
         إغلاق
       </button>
+    </div>
+  </div>
+}
+
+@if (accountOpen()) {
+  <div class="pm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="home-account-title" (click)="accountOpen.set(false)">
+    <div class="pm-modal" (click)="$event.stopPropagation()">
+      <div class="pm-modal__header">
+        <h2 id="home-account-title" class="text-title-lg">اعمل حسابك في PractiMed</h2>
+        <button type="button" (click)="accountOpen.set(false)" aria-label="إغلاق" class="pm-modal__close">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="pm-modal__body">
+        <p class="text-body-md">اختار نوع الحساب اللي يناسبك:</p>
+        <div class="pm-account-choice">
+          <a routerLink="/student/register" class="pm-account-choice__card" (click)="accountOpen.set(false)">
+            <span class="material-symbols-outlined" aria-hidden="true">school</span>
+            <span class="pm-account-choice__text">
+              <strong>حساب طالب</strong>
+              <span class="text-body-sm pm-text-muted">تابع المنشآت، واكتب تقييماتك، واحفظ اللي يهمك.</span>
+            </span>
+          </a>
+          <a routerLink="/provider/register" class="pm-account-choice__card" (click)="accountOpen.set(false)">
+            <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+            <span class="pm-account-choice__text">
+              <strong>حساب مقدم خدمة</strong>
+              <span class="text-body-sm pm-text-muted">سجّل منشأتك، وأضف أجهزتك وفرص التدريب، وأدر ملفك.</span>
+            </span>
+          </a>
+        </div>
+        <p class="text-body-sm pm-text-muted pm-account-choice__login">
+          عندك حساب بالفعل؟
+          <a routerLink="/student/login" (click)="accountOpen.set(false)">دخول الطلاب</a>
+          ·
+          <a routerLink="/provider/login" (click)="accountOpen.set(false)">دخول مقدمي الخدمة</a>
+        </p>
+      </div>
     </div>
   </div>
 }

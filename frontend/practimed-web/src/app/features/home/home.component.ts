@@ -24,6 +24,7 @@ export class HomeComponent implements OnInit {
   readonly error = signal<ApiFailure | null>(null);
   readonly overview = signal<HomeOverview | null>(null);
   readonly providerInfoOpen = signal(false);
+  readonly accountOpen = signal(false);
 
   readonly searchForm = this.fb.nonNullable.group({
     q: ['']
