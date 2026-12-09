@@ -21,6 +21,11 @@ const PATTERNS: Array<[RegExp, string]> = [
   [/^(\d+)\s*\/\s*٥$/, '$1 / 5'],
   [/^(\d{1,2}\/\d{1,2}\/\d{4})\s+إلى\s+(\d{1,2}\/\d{1,2}\/\d{4})$/, '$1 to $2'],
   [/^الإجمالي منذ البداية\s+(\d+)$/, 'Total since launch $1'],
+  [/^(\d+)\s+تنتهي خلال ١٤ يوماً$/, '$1 expiring within 14 days'],
+  [/^(\d+)\s+منشأة موقوفة$/, '$1 suspended facilities'],
+  [/^(\d+)\s+منشأة$/, '$1 facilities'],
+  [/^(\d+)\s+معتمدة$/, '$1 approved'],
+  [/^الإجمالي\s+(\d+)$/, 'Total $1'],
   [/^عرض\s+(\d+)\s+من\s+(\d+)$/, 'Showing $1 of $2'],
   [/^تقييم\s+(\d+)\s+من\s+٥$/, 'Rating $1 of 5'],
   [/^متوسط التقييم\s+([\d.]+)\s+من\s+٥$/, 'Average rating $1 of 5'],
@@ -284,6 +289,13 @@ export class LanguageService {
       const labelEn = EN[label];
       if (labelEn) {
         return lead + labelEn + ':' + rest + trail;
+      }
+    }
+    // A date range can sit inside a longer node ("09/12/2026 إلى 08/01/2027 · owner@example.com").
+    if (core.includes('إلى')) {
+      const ranged = core.replace(/(\d{1,2}\/\d{1,2}\/\d{4})\s+إلى\s+(\d{1,2}\/\d{1,2}\/\d{4})/g, '$1 to $2');
+      if (ranged !== core) {
+        return lead + ranged + trail;
       }
     }
     for (const [pattern, replacement] of PATTERNS) {

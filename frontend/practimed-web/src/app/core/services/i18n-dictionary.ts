@@ -762,4 +762,5 @@ export const EN: Record<string, string> = {
   "نقرات واتساب": "WhatsApp clicks",
   "الظهور في نتائج البحث": "Search result impressions",
   "تُنشأ المنشأة بحالة \"قيد المراجعة\" ولا تظهر في نتائج البحث حتى تُعتمد.": "The facility is created as \"Under review\" and does not appear in search results until it is approved.",
+  "الحالة الآن": "Status now",
 };
