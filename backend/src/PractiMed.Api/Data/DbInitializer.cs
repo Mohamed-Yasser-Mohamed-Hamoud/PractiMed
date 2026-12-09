@@ -33,7 +33,8 @@ public static class DbInitializer
             context.Roles.AddRange(
                 new Role { Name = "Student", Description = "طالب أو باحث في التخصصات الطبية والصحية" },
                 new Role { Name = "Provider", Description = "مقدم خدمة (معمل تحاليل طبية خاص أو مستشفى خاص)" },
-                new Role { Name = "Admin", Description = "مدير منصة PractiMed" }
+                new Role { Name = "Admin", Description = "مدير منصة PractiMed" },
+                new Role { Name = "SuperAdmin", Description = "المدير الأعلى للمنصة (مالك الموقع)" }
             );
             await context.SaveChangesAsync();
         }

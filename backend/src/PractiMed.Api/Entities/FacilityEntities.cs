@@ -19,6 +19,16 @@ public class Facility
     public int? OwnerUserId { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+    // Plan state. Server-owned: only the admin plan endpoint writes these, and no provider request
+    // model carries them. Expiry is read at query time through PlanPolicy, so nothing runs on a timer.
+    public string Plan { get; set; } = "Free";
+    public DateTime? PlanStartedAt { get; set; }
+    public DateTime? PlanExpiresAt { get; set; }
+    public string? PlanNote { get; set; }
+
+    /// <summary>Extra premium section shown on a Gold profile ("what we offer").</summary>
+    public string? HighlightsAr { get; set; }
+
     public FacilityType FacilityType { get; set; } = null!;
     public Governorate Governorate { get; set; } = null!;
     public User? OwnerUser { get; set; }
@@ -27,6 +37,7 @@ public class Facility
     public ICollection<FacilitySpecialty> Specialties { get; set; } = new List<FacilitySpecialty>();
     public ICollection<Equipment> Equipment { get; set; } = new List<Equipment>();
     public ICollection<TrainingOpportunity> TrainingOpportunities { get; set; } = new List<TrainingOpportunity>();
+    public ICollection<Article> Articles { get; set; } = new List<Article>();
 }
 
 public class FacilityContact

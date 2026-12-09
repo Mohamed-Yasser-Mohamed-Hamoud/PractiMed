@@ -1,0 +1,76 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
+using PractiMed.Api.Data;
+using PractiMed.Api.DTOs;
+using PractiMed.Api.Plans;
+using PractiMed.Api.Services;
+
+namespace PractiMed.Api.Controllers;
+
+/// <summary>
+/// The provider's own plan, read-only. There is deliberately no write: a provider can never upgrade
+/// themselves, extend a date or change a plan through any request they can build.
+/// </summary>
+[ApiController]
+[Route("api/provider")]
+[EnableRateLimiting("public-api")]
+[Authorize(Policy = "ProviderOnly")]
+public class ProviderPlanController : ProviderControllerBase
+{
+    private readonly PractiMedDbContext _db;
+    private readonly IAnalyticsService _analytics;
+
+    public ProviderPlanController(PractiMedDbContext db, IAnalyticsService analytics)
+    {
+        _db = db;
+        _analytics = analytics;
+    }
+
+    [HttpGet("plan")]
+    public async Task<ActionResult<ProviderPlanDto>> Plan(CancellationToken ct)
+    {
+        var facility = await _db.Facilities.AsNoTracking()
+            .Where(f => f.OwnerUserId == CurrentUserId)
+            .Select(f => new { f.Id, f.Plan, f.PlanStartedAt, f.PlanExpiresAt, f.PlanNote })
+            .FirstOrDefaultAsync(ct);
+
+        if (facility is null)
+        {
+            return NotFoundArabic("لا توجد منشأة مرتبطة بهذا الحساب.");
+        }
+
+        var history = await _db.PlanChangeLogs.AsNoTracking()
+            .Where(p => p.FacilityId == facility.Id)
+            .OrderByDescending(p => p.Id)
+            .Select(p => new PlanHistoryItemDto(p.Id, p.FromPlan, p.ToPlan, p.StartsAt, p.ExpiresAt, p.Note, null, p.CreatedAt))
+            .ToListAsync(ct);
+
+        return Ok(new ProviderPlanDto(
+            facility.Plan,
+            PlanPolicy.IsGoldActive(facility.Plan, facility.PlanExpiresAt),
+            facility.PlanStartedAt,
+            facility.PlanExpiresAt,
+            facility.PlanNote,
+            history));
+    }
+
+    [HttpGet("analytics")]
+    public async Task<ActionResult<ProviderAnalyticsDto>> Analytics([FromQuery] string? range, CancellationToken ct)
+    {
+        var facility = await _db.Facilities.AsNoTracking()
+            .Where(f => f.OwnerUserId == CurrentUserId)
+            .Select(f => new { f.Id, f.Plan, f.PlanExpiresAt })
+            .FirstOrDefaultAsync(ct);
+
+        if (facility is null)
+        {
+            return NotFoundArabic("لا توجد منشأة مرتبطة بهذا الحساب.");
+        }
+
+        var isGold = PlanPolicy.IsGoldActive(facility.Plan, facility.PlanExpiresAt);
+        var result = await _analytics.ReadAsync(facility.Id, isGold, range, ct);
+        return Ok(result);
+    }
+}

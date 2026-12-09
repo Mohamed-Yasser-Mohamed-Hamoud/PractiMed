@@ -25,6 +25,12 @@ public class PractiMedDbContext : DbContext
     public DbSet<TrainingOpportunity> TrainingOpportunities => Set<TrainingOpportunity>();
     public DbSet<TrainingImage> TrainingImages => Set<TrainingImage>();
     public DbSet<Report> Reports => Set<Report>();
+    public DbSet<Article> Articles => Set<Article>();
+    public DbSet<AdminAuditLog> AdminAuditLogs => Set<AdminAuditLog>();
+    public DbSet<AdminPermission> AdminPermissions => Set<AdminPermission>();
+    public DbSet<PlanChangeLog> PlanChangeLogs => Set<PlanChangeLog>();
+    public DbSet<FacilityDailyMetric> FacilityDailyMetrics => Set<FacilityDailyMetric>();
+    public DbSet<FacilityMetricTotal> FacilityMetricTotals => Set<FacilityMetricTotal>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -111,7 +117,11 @@ public class PractiMedDbContext : DbContext
             e.Property(x => x.WorkingHours).HasMaxLength(200);
             e.Property(x => x.SupervisionPolicyAr).HasMaxLength(1000);
             e.Property(x => x.ApprovalStatus).HasMaxLength(30).IsRequired();
+            e.Property(x => x.Plan).HasMaxLength(16).IsRequired().HasDefaultValue("Free");
+            e.Property(x => x.PlanNote).HasMaxLength(300);
+            e.Property(x => x.HighlightsAr).HasMaxLength(1000);
             e.HasIndex(x => new { x.IsActive, x.ApprovalStatus });
+            e.HasIndex(x => new { x.Plan, x.PlanExpiresAt });
             e.HasIndex(x => x.GovernorateId);
             e.HasIndex(x => x.FacilityTypeId);
 
@@ -240,6 +250,7 @@ public class PractiMedDbContext : DbContext
             e.Property(x => x.ScheduleAr).HasMaxLength(300);
             e.Property(x => x.AttendanceModeAr).HasMaxLength(100);
             e.Property(x => x.CertificateInfoAr).HasMaxLength(500);
+            e.Property(x => x.IsPromoted).HasDefaultValue(false);
             e.HasIndex(x => x.FacilityId);
             e.HasIndex(x => x.SpecialtyId);
             e.HasIndex(x => new { x.IsAvailable, x.IsSupervised });
@@ -276,6 +287,86 @@ public class PractiMedDbContext : DbContext
             e.Property(x => x.Details).HasMaxLength(2000);
             e.Property(x => x.ReporterEmail).HasMaxLength(200);
             e.Property(x => x.Status).HasMaxLength(30).IsRequired();
+        });
+
+        modelBuilder.Entity<Article>(e =>
+        {
+            e.ToTable("Articles");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.TitleAr).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Slug).HasMaxLength(220).IsRequired();
+            e.Property(x => x.SummaryAr).HasMaxLength(400).IsRequired();
+            e.Property(x => x.BodyAr).HasMaxLength(20000).IsRequired();
+            e.Property(x => x.Status).HasMaxLength(20).IsRequired();
+            e.Property(x => x.RejectionReason).HasMaxLength(400);
+            e.HasIndex(x => x.Slug).IsUnique();
+            e.HasIndex(x => new { x.FacilityId, x.Status });
+            e.HasIndex(x => new { x.Status, x.PublishedAt });
+            e.HasOne(x => x.Facility)
+                .WithMany(f => f.Articles)
+                .HasForeignKey(x => x.FacilityId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<PlanChangeLog>(e =>
+        {
+            e.ToTable("PlanChangeLogs");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.FromPlan).HasMaxLength(16).IsRequired();
+            e.Property(x => x.ToPlan).HasMaxLength(16).IsRequired();
+            e.Property(x => x.Note).HasMaxLength(300);
+            e.Property(x => x.ChangedByEmail).HasMaxLength(200);
+            e.HasIndex(x => new { x.FacilityId, x.CreatedAt });
+            e.HasOne(x => x.Facility)
+                .WithMany()
+                .HasForeignKey(x => x.FacilityId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<FacilityDailyMetric>(e =>
+        {
+            e.ToTable("FacilityDailyMetrics");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.VisitorHash).HasMaxLength(16).IsRequired();
+            // One visitor counts once a day per metric: a refresh, or a flood, cannot add a second row.
+            e.HasIndex(x => new { x.FacilityId, x.Metric, x.EventDate, x.VisitorHash }).IsUnique();
+            e.HasIndex(x => new { x.FacilityId, x.EventDate });
+            e.HasOne(x => x.Facility)
+                .WithMany()
+                .HasForeignKey(x => x.FacilityId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<FacilityMetricTotal>(e =>
+        {
+            e.ToTable("FacilityMetricTotals");
+            e.HasKey(x => new { x.FacilityId, x.Metric });
+        });
+
+        modelBuilder.Entity<AdminPermission>(e =>
+        {
+            e.ToTable("AdminPermissions");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Permission).HasMaxLength(60).IsRequired();
+            e.HasIndex(x => new { x.UserId, x.Permission }).IsUnique();
+            e.HasOne(x => x.User)
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AdminAuditLog>(e =>
+        {
+            e.ToTable("AdminAuditLogs");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.ActorEmail).HasMaxLength(200).IsRequired();
+            e.Property(x => x.ActorRole).HasMaxLength(50).IsRequired();
+            e.Property(x => x.Action).HasMaxLength(60).IsRequired();
+            e.Property(x => x.TargetType).HasMaxLength(40);
+            e.Property(x => x.Details).HasMaxLength(500);
+            e.Property(x => x.IpAddress).HasMaxLength(45);
+            e.HasIndex(x => x.CreatedAt);
+            e.HasIndex(x => x.Action);
         });
     }
 }

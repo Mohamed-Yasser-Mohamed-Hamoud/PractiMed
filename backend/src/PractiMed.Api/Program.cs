@@ -158,10 +158,21 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("ProviderOnly", policy => policy
         .RequireAuthenticatedUser()
         .RequireRole("Provider"));
+
+    // The admin panel sits behind the same cookie scheme but a different role set. A provider session
+    // never satisfies these, so a hand-built HTTP request to /api/admin gets 403/404, not data.
+    options.AddPolicy("AdminOnly", policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole("Admin", "SuperAdmin"));
+
+    options.AddPolicy("SuperAdminOnly", policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole("SuperAdmin"));
 });
 
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
+builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 
 // Image storage: filesystem by default (a folder outside the deployed content root), database as the
 // fallback the host switches to with Uploads:Store=Database, no rebuild needed.
@@ -453,10 +464,13 @@ static bool IsClientRoute(PathString path)
     var value = path.Value!.TrimEnd('/');
 
     return value is "/search" or "/facilities" or "/equipment" or "/training" or "/provider"
+        or "/admin" or "/articles"
         || value.StartsWith("/facilities/", StringComparison.Ordinal)
         || value.StartsWith("/equipment/", StringComparison.Ordinal)
         || value.StartsWith("/training/", StringComparison.Ordinal)
-        || value.StartsWith("/provider/", StringComparison.Ordinal);
+        || value.StartsWith("/provider/", StringComparison.Ordinal)
+        || value.StartsWith("/admin/", StringComparison.Ordinal)
+        || value.StartsWith("/articles/", StringComparison.Ordinal);
 }
 
 /// <summary>Exposed so integration tests can host the real application with WebApplicationFactory.</summary>

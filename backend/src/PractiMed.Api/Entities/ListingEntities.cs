@@ -56,6 +56,9 @@ public class TrainingOpportunity
     public bool IsAvailable { get; set; } = true;
     public bool IsSupervised { get; set; } = true;
     public bool IsDemoData { get; set; } = true;
+
+    /// <summary>Gold-only promotion flag. Ignored while the facility's plan is not active.</summary>
+    public bool IsPromoted { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public Facility Facility { get; set; } = null!;

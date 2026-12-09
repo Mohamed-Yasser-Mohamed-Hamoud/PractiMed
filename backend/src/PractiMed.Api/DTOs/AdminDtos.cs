@@ -1,0 +1,234 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace PractiMed.Api.DTOs;
+
+public record AdminMeDto(
+    int UserId,
+    string FullName,
+    string Email,
+    string Role,
+    bool IsSuperAdmin,
+    IReadOnlyList<string> Permissions
+);
+
+public class AdminLoginRequest
+{
+    [Required(ErrorMessage = "البريد الإلكتروني مطلوب.")]
+    [EmailAddress(ErrorMessage = "صيغة البريد الإلكتروني غير صحيحة.")]
+    public string Email { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "كلمة المرور مطلوبة.")]
+    public string Password { get; set; } = string.Empty;
+}
+
+public record AdminSetupStatusDto(bool SetupRequired, bool BootstrapConfigured);
+
+public class AdminSetupRequest
+{
+    [Required(ErrorMessage = "الاسم مطلوب.")]
+    [StringLength(150, MinimumLength = 3, ErrorMessage = "الاسم يجب أن يكون بين ٣ و ١٥٠ حرفاً.")]
+    public string FullName { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "البريد الإلكتروني مطلوب.")]
+    [EmailAddress(ErrorMessage = "صيغة البريد الإلكتروني غير صحيحة.")]
+    [StringLength(200)]
+    public string Email { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "كلمة المرور مطلوبة.")]
+    [StringLength(100, MinimumLength = 12, ErrorMessage = "كلمة مرور المدير يجب أن تكون ١٢ حرفاً على الأقل.")]
+    public string Password { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "رمز التهيئة مطلوب.")]
+    [StringLength(200)]
+    public string BootstrapToken { get; set; } = string.Empty;
+}
+
+public class AdminTeamCreateRequest
+{
+    [Required(ErrorMessage = "الاسم مطلوب.")]
+    [StringLength(150, MinimumLength = 3, ErrorMessage = "الاسم يجب أن يكون بين ٣ و ١٥٠ حرفاً.")]
+    public string FullName { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "البريد الإلكتروني مطلوب.")]
+    [EmailAddress(ErrorMessage = "صيغة البريد الإلكتروني غير صحيحة.")]
+    [StringLength(200)]
+    public string Email { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "كلمة المرور مطلوبة.")]
+    [StringLength(100, MinimumLength = 12, ErrorMessage = "كلمة المرور يجب أن تكون ١٢ حرفاً على الأقل.")]
+    public string Password { get; set; } = string.Empty;
+
+    public string[] Permissions { get; set; } = Array.Empty<string>();
+}
+
+public class AdminPermissionsUpdateRequest
+{
+    public string[] Permissions { get; set; } = Array.Empty<string>();
+}
+
+public class AdminAccountStatusRequest
+{
+    public bool IsActive { get; set; }
+}
+
+public record AdminTeamMemberDto(
+    int UserId,
+    string FullName,
+    string Email,
+    string Role,
+    bool IsActive,
+    IReadOnlyList<string> Permissions,
+    DateTime CreatedAt
+);
+
+public record AdminProviderListItemDto(
+    int FacilityId,
+    string NameAr,
+    string FacilityTypeNameAr,
+    string GovernorateNameAr,
+    string CityArea,
+    string ApprovalStatus,
+    bool IsActive,
+    string Plan,
+    bool IsGoldActive,
+    DateTime? PlanStartedAt,
+    DateTime? PlanExpiresAt,
+    string OwnerName,
+    string OwnerEmail,
+    int OwnerUserId,
+    bool OwnerIsActive,
+    int EquipmentCount,
+    int TrainingCount,
+    int ArticleCount,
+    DateTime CreatedAt
+);
+
+public record AdminProviderDetailDto(
+    AdminProviderListItemDto Summary,
+    string DescriptionAr,
+    string? ContactPhone,
+    string? ContactWhatsApp,
+    string? ContactEmail,
+    string? WorkingHours,
+    string? PlanNote,
+    string? HighlightsAr,
+    IReadOnlyList<string> Specialties,
+    IReadOnlyList<PlanHistoryItemDto> SubscriptionHistory,
+    IReadOnlyList<AdminArticleRowDto> Articles,
+    IReadOnlyList<AdminMetricRowDto> Metrics
+);
+
+public record PlanHistoryItemDto(
+    long Id,
+    string FromPlan,
+    string ToPlan,
+    DateTime? StartsAt,
+    DateTime? ExpiresAt,
+    string? Note,
+    string? ChangedByEmail,
+    DateTime CreatedAt
+);
+
+public class PlanUpdateRequest
+{
+    [Required(ErrorMessage = "الباقة مطلوبة.")]
+    public string Plan { get; set; } = string.Empty;
+
+    public DateTime? StartsAt { get; set; }
+    public DateTime? ExpiresAt { get; set; }
+
+    [StringLength(300, ErrorMessage = "الملاحظة أطول من الحد المسموح.")]
+    public string? Note { get; set; }
+}
+
+public class ProviderApprovalRequest
+{
+    /// <summary>"Approved" or "Rejected".</summary>
+    [Required(ErrorMessage = "القرار مطلوب.")]
+    public string Decision { get; set; } = string.Empty;
+
+    [StringLength(300)]
+    public string? Note { get; set; }
+}
+
+public class ProviderSuspensionRequest
+{
+    public bool Suspend { get; set; }
+
+    [StringLength(300)]
+    public string? Note { get; set; }
+}
+
+public record AdminArticleRowDto(
+    int Id,
+    int FacilityId,
+    string FacilityNameAr,
+    string TitleAr,
+    string Slug,
+    string Status,
+    string SummaryAr,
+    DateTime CreatedAt,
+    DateTime UpdatedAt,
+    DateTime? PublishedAt,
+    string? RejectionReason
+);
+
+public class ArticleReviewRequest
+{
+    /// <summary>"Publish" or "Reject".</summary>
+    [Required(ErrorMessage = "القرار مطلوب.")]
+    public string Decision { get; set; } = string.Empty;
+
+    [StringLength(400)]
+    public string? Reason { get; set; }
+}
+
+public record AdminDashboardDto(
+    int TotalFacilities,
+    int ApprovedFacilities,
+    int PendingApprovals,
+    int SuspendedFacilities,
+    int GoldFacilities,
+    int ExpiringSoon,
+    int TotalProviders,
+    int TotalStudents,
+    int TotalEquipment,
+    int TotalTraining,
+    int TotalArticles,
+    int PendingArticles,
+    int AdminCount,
+    IReadOnlyList<AdminRecentActivityDto> RecentActivity
+);
+
+public record AdminRecentActivityDto(
+    long Id,
+    string ActorEmail,
+    string Action,
+    string? TargetType,
+    int? TargetId,
+    string? Details,
+    DateTime CreatedAt
+);
+
+public record AdminAuditEntryDto(
+    long Id,
+    string ActorEmail,
+    string ActorRole,
+    string Action,
+    string? TargetType,
+    int? TargetId,
+    string? Details,
+    string? IpAddress,
+    DateTime CreatedAt
+);
+
+public record AdminMetricRowDto(byte Metric, string MetricNameAr, long Total, long Last30Days);
+
+public record AdminStudentRowDto(
+    int UserId,
+    string FullName,
+    string Email,
+    string? PhoneNumber,
+    bool IsActive,
+    DateTime CreatedAt
+);

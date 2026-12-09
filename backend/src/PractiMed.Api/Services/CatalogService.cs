@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using PractiMed.Api.Data;
 using PractiMed.Api.DTOs;
 using PractiMed.Api.Entities;
+using PractiMed.Api.Plans;
 using PractiMed.Api.Search;
 
 namespace PractiMed.Api.Services;
@@ -26,7 +27,9 @@ public interface ICatalogService
     Task<PagedResultDto<TrainingSummaryDto>> GetTrainingsAsync(TrainingQueryParams query, CancellationToken ct = default);
     Task<TrainingDetailDto?> GetTrainingByIdAsync(int id, CancellationToken ct = default);
 
-    Task<PagedResultDto<SearchResultItemDto>> SearchAsync(UnifiedSearchQueryParams query, CancellationToken ct = default);
+    Task<SearchPageDto> SearchAsync(UnifiedSearchQueryParams query, CancellationToken ct = default);
+
+    Task<IReadOnlyList<PromotedFacilityDto>> GetPromotedFacilitiesAsync(UnifiedSearchQueryParams query, CancellationToken ct = default);
 }
 
 public class CatalogService : ICatalogService
@@ -78,7 +81,8 @@ public class CatalogService : ICatalogService
             e.AvailabilityLabelAr,
             e.IsSupervised,
             e.Images.OrderByDescending(i => i.IsPrimary).ThenBy(i => i.SortOrder).Select(i => i.ImageUrl).FirstOrDefault(),
-            e.IsDemoData
+            e.IsDemoData,
+            e.Facility.Plan == PlanPolicy.Gold && (e.Facility.PlanExpiresAt == null || e.Facility.PlanExpiresAt > DateTime.UtcNow)
         );
 
     private static readonly Expression<Func<TrainingOpportunity, TrainingSummaryDto>> TrainingSummaryProjection = t =>
@@ -101,7 +105,9 @@ public class CatalogService : ICatalogService
             t.IsAvailable,
             t.IsSupervised,
             t.Images.OrderByDescending(i => i.IsPrimary).ThenBy(i => i.SortOrder).Select(i => i.ImageUrl).FirstOrDefault(),
-            t.IsDemoData
+            t.IsDemoData,
+            t.Facility.Plan == PlanPolicy.Gold && (t.Facility.PlanExpiresAt == null || t.Facility.PlanExpiresAt > DateTime.UtcNow),
+            t.IsPromoted && t.Facility.Plan == PlanPolicy.Gold && (t.Facility.PlanExpiresAt == null || t.Facility.PlanExpiresAt > DateTime.UtcNow)
         );
 
     public Task<IReadOnlyList<GovernorateDto>> GetGovernoratesAsync(CancellationToken ct = default) =>
@@ -230,7 +236,8 @@ public class CatalogService : ICatalogService
                 f.Images.OrderByDescending(i => i.IsCover).ThenBy(i => i.SortOrder).Select(i => i.ImageUrl).FirstOrDefault(),
                 f.IsDemoData,
                 f.Equipment.Count,
-                f.TrainingOpportunities.Count
+                f.TrainingOpportunities.Count,
+                f.Plan == PlanPolicy.Gold && (f.PlanExpiresAt == null || f.PlanExpiresAt > DateTime.UtcNow)
             ))
             .ToListAsync(ct);
 
@@ -333,7 +340,9 @@ public class CatalogService : ICatalogService
                 .ToList(),
             specialties,
             equipmentDtos,
-            trainingDtos
+            trainingDtos,
+            PlanPolicy.IsGoldActive(facility.Plan, facility.PlanExpiresAt),
+            facility.HighlightsAr
         );
     }
 
@@ -555,7 +564,7 @@ public class CatalogService : ICatalogService
         );
     }
 
-    public async Task<PagedResultDto<SearchResultItemDto>> SearchAsync(UnifiedSearchQueryParams query, CancellationToken ct = default)
+    public async Task<SearchPageDto> SearchAsync(UnifiedSearchQueryParams query, CancellationToken ct = default)
     {
         var page = Math.Max(1, query.Page);
         var pageSize = query.PageSize;
@@ -635,7 +644,12 @@ public class CatalogService : ICatalogService
 
         if (totalCount == 0)
         {
-            return CreatePagedResult(Array.Empty<SearchResultItemDto>(), 0, page, pageSize);
+            // An empty organic page still shows the promoted block on page one: a Gold facility that
+            // matches the query is a real answer even when no training or equipment matched.
+            var promotedOnly = page == 1
+                ? await GetPromotedFacilitiesAsync(query, ct)
+                : Array.Empty<PromotedFacilityDto>();
+            return new SearchPageDto(Array.Empty<SearchResultItemDto>(), 0, page, pageSize, 0, promotedOnly);
         }
 
         page = ClampPage(page, totalCount, pageSize);
@@ -662,7 +676,7 @@ public class CatalogService : ICatalogService
             var pageKeys = orderedKeys.Skip((page - 1) * pageSize).Take(pageSize).ToList();
             var orderedRows = await LoadSearchRowsAsync(tq, eq, pageKeys, ct);
 
-            return CreatePagedResult(orderedRows, totalCount, page, pageSize);
+            return await BuildSearchPageAsync(orderedRows, totalCount, page, pageSize, query, ct);
         }
 
         var skip = (page - 1) * pageSize;
@@ -713,7 +727,89 @@ public class CatalogService : ICatalogService
             }
         }
 
-        return CreatePagedResult(results, totalCount, page, pageSize);
+        return await BuildSearchPageAsync(results, totalCount, page, pageSize, query, ct);
+    }
+
+    private async Task<SearchPageDto> BuildSearchPageAsync(
+        IReadOnlyList<SearchResultItemDto> items,
+        int totalCount,
+        int page,
+        int pageSize,
+        UnifiedSearchQueryParams query,
+        CancellationToken ct)
+    {
+        var featured = page == 1
+            ? await GetPromotedFacilitiesAsync(query, ct)
+            : Array.Empty<PromotedFacilityDto>();
+
+        var totalPages = totalCount == 0 ? 0 : (int)Math.Ceiling(totalCount / (double)pageSize);
+        return new SearchPageDto(items, totalCount, page, pageSize, totalPages, featured);
+    }
+
+    /// <summary>
+    /// The promoted block: at most two Gold facilities that match the same filters as the organic
+    /// results, ordered by a seed that changes daily so no facility sits first every day. It is a
+    /// separate query, so the organic order, count and pagination are untouched.
+    /// </summary>
+    public async Task<IReadOnlyList<PromotedFacilityDto>> GetPromotedFacilitiesAsync(
+        UnifiedSearchQueryParams query,
+        CancellationToken ct = default)
+    {
+        var now = DateTime.UtcNow;
+        var promoted = _db.Facilities.AsNoTracking()
+            .Where(f => f.IsActive
+                && f.ApprovalStatus == "Approved"
+                && f.Plan == PlanPolicy.Gold
+                && (f.PlanExpiresAt == null || f.PlanExpiresAt > now));
+
+        var facilitySearch = SearchPredicates.Build<Facility>(
+            query.Q,
+            f => f.NameAr,
+            f => f.NameEn,
+            f => f.DescriptionAr,
+            f => f.CityArea,
+            f => f.Address,
+            f => f.Governorate.NameAr,
+            f => f.FacilityType.NameAr);
+
+        if (facilitySearch is not null)
+        {
+            promoted = promoted.Where(facilitySearch);
+        }
+
+        if (query.GovernorateId.HasValue)
+        {
+            promoted = promoted.Where(f => f.GovernorateId == query.GovernorateId.Value);
+        }
+
+        if (query.FacilityTypeId.HasValue)
+        {
+            promoted = promoted.Where(f => f.FacilityTypeId == query.FacilityTypeId.Value);
+        }
+
+        if (query.SpecialtyId.HasValue)
+        {
+            var specialtyId = query.SpecialtyId.Value;
+            promoted = promoted.Where(f =>
+                f.Equipment.Any(e => e.SpecialtyId == specialtyId) ||
+                f.TrainingOpportunities.Any(t => t.SpecialtyId == specialtyId));
+        }
+
+        var seed = DateOnly.FromDateTime(now).DayNumber % 997;
+
+        return await promoted
+            .OrderBy(f => (f.Id + seed) % 997)
+            .ThenBy(f => f.Id)
+            .Take(2)
+            .Select(f => new PromotedFacilityDto(
+                f.Id,
+                f.NameAr,
+                f.FacilityType.NameAr,
+                f.Governorate.NameAr,
+                f.CityArea,
+                f.Images.OrderByDescending(i => i.IsCover).ThenBy(i => i.SortOrder).Select(i => i.ImageUrl).FirstOrDefault(),
+                "إعلان"))
+            .ToListAsync(ct);
     }
 
     private static IQueryable<SearchResultItemDto> ProjectTrainingSearch(IQueryable<TrainingOpportunity> query) =>
@@ -736,7 +832,9 @@ public class CatalogService : ICatalogService
             t.IsAvailable,
             t.IsSupervised,
             t.Images.OrderByDescending(i => i.IsPrimary).ThenBy(i => i.SortOrder).Select(i => i.ImageUrl).FirstOrDefault(),
-            t.IsDemoData
+            t.IsDemoData,
+            t.Facility.Plan == PlanPolicy.Gold && (t.Facility.PlanExpiresAt == null || t.Facility.PlanExpiresAt > DateTime.UtcNow),
+            t.IsPromoted && t.Facility.Plan == PlanPolicy.Gold && (t.Facility.PlanExpiresAt == null || t.Facility.PlanExpiresAt > DateTime.UtcNow)
         ));
 
     private static IQueryable<SearchResultItemDto> ProjectEquipmentSearch(IQueryable<Equipment> query) =>
@@ -759,7 +857,9 @@ public class CatalogService : ICatalogService
             e.IsAvailable,
             e.IsSupervised,
             e.Images.OrderByDescending(i => i.IsPrimary).ThenBy(i => i.SortOrder).Select(i => i.ImageUrl).FirstOrDefault(),
-            e.IsDemoData
+            e.IsDemoData,
+            e.Facility.Plan == PlanPolicy.Gold && (e.Facility.PlanExpiresAt == null || e.Facility.PlanExpiresAt > DateTime.UtcNow),
+            false
         ));
 
     private static FacilityContactDto? MapContact(FacilityContact? c)

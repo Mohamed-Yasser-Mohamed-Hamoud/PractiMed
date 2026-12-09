@@ -45,7 +45,8 @@ public record FacilitySummaryDto(
     string? CoverImageUrl,
     bool IsDemoData,
     int EquipmentCount,
-    int TrainingCount
+    int TrainingCount,
+    bool IsGold = false
 );
 
 public record FacilityDetailDto(
@@ -67,7 +68,9 @@ public record FacilityDetailDto(
     IReadOnlyList<MediaImageDto> Images,
     IReadOnlyList<string> AvailableSpecialties,
     IReadOnlyList<EquipmentSummaryDto> Equipment,
-    IReadOnlyList<TrainingSummaryDto> TrainingOpportunities
+    IReadOnlyList<TrainingSummaryDto> TrainingOpportunities,
+    bool IsGold = false,
+    string? HighlightsAr = null
 );
 
 public record EquipmentSummaryDto(
@@ -89,7 +92,8 @@ public record EquipmentSummaryDto(
     string AvailabilityLabelAr,
     bool IsSupervised,
     string? PrimaryImageUrl,
-    bool IsDemoData
+    bool IsDemoData,
+    bool IsGold = false
 );
 
 public record EquipmentDetailDto(
@@ -139,7 +143,9 @@ public record TrainingSummaryDto(
     bool IsAvailable,
     bool IsSupervised,
     string? PrimaryImageUrl,
-    bool IsDemoData
+    bool IsDemoData,
+    bool IsGold = false,
+    bool IsPromoted = false
 );
 
 public record TrainingDetailDto(
@@ -190,7 +196,22 @@ public record SearchResultItemDto(
     bool IsAvailable,
     bool IsSupervised,
     string? ImageUrl,
-    bool IsDemoData
+    bool IsDemoData,
+    bool IsGold = false,
+    bool IsPromoted = false
+);
+
+/// <summary>
+/// One search page plus the promoted block. The promoted facilities are outside Items on purpose:
+/// they never change the organic total or the pagination, and they only appear on page one.
+/// </summary>
+public record SearchPageDto(
+    IReadOnlyList<SearchResultItemDto> Items,
+    int TotalCount,
+    int Page,
+    int PageSize,
+    int TotalPages,
+    IReadOnlyList<PromotedFacilityDto> Featured
 );
 
 public class PaginationQuery

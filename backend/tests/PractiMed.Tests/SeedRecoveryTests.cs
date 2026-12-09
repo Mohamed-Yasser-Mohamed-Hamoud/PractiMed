@@ -45,7 +45,7 @@ public class SeedRecoveryTests
         Assert.True(counts.EquipmentImages > 0);
         Assert.True(counts.TrainingImages > 0);
         Assert.Equal(27, await db.Governorates.CountAsync());
-        Assert.Equal(3, await db.Roles.CountAsync());
+        Assert.Equal(4, await db.Roles.CountAsync());
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public class SeedRecoveryTests
 
         await DbInitializer.SeedAsync(db);
 
-        Assert.Equal(3, await db.Roles.CountAsync());
+        Assert.Equal(4, await db.Roles.CountAsync());
         Assert.Equal(complete, await ReadAsync(db));
     }
 }

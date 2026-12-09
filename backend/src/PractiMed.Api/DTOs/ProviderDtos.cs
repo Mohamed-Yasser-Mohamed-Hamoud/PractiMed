@@ -130,6 +130,10 @@ public class ProviderFacilityUpdateRequest
 
     [MinLength(1, ErrorMessage = "اختر تخصصاً واحداً على الأقل.")]
     public int[] SpecialtyIds { get; set; } = Array.Empty<int>();
+
+    /// <summary>Premium section, editable only while the facility is on an active Gold plan.</summary>
+    [StringLength(1000, ErrorMessage = "القسم الإضافي أطول من الحد المسموح.")]
+    public string? HighlightsAr { get; set; }
 }
 
 public class EquipmentUpsertRequest
@@ -226,7 +230,9 @@ public record ProviderFacilityDetailDto(
     IReadOnlyList<ProviderSpecialtyDto> Specialties,
     IReadOnlyList<ProviderImageDto> Images,
     int EquipmentCount,
-    int TrainingCount
+    int TrainingCount,
+    bool IsGold = false,
+    string? HighlightsAr = null
 );
 
 /// <summary>An uploaded image as the portal sees it: enough to show a thumbnail and delete it.</summary>

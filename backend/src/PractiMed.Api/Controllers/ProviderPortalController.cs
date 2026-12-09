@@ -74,9 +74,22 @@ public class ProviderFacilityController : ProviderControllerBase
             ModelState.AddModelError(nameof(request.SpecialtyIds), "أحد التخصصات المختارة غير صحيح.");
         }
 
+        var goldActive = Plans.PlanPolicy.IsGoldActive(facility.Plan, facility.PlanExpiresAt);
+        var requestedHighlights = string.IsNullOrWhiteSpace(request.HighlightsAr) ? null : request.HighlightsAr.Trim();
+        if (!goldActive && requestedHighlights is not null && requestedHighlights != facility.HighlightsAr)
+        {
+            ModelState.AddModelError(nameof(request.HighlightsAr),
+                "القسم الإضافي في الملف التعريفي متاح في باقة Gold فقط.");
+        }
+
         if (!ModelState.IsValid)
         {
             return ValidationProblem(ModelState);
+        }
+
+        if (goldActive)
+        {
+            facility.HighlightsAr = requestedHighlights;
         }
 
         facility.NameAr = request.NameAr.Trim();
@@ -149,7 +162,9 @@ public class ProviderFacilityController : ProviderControllerBase
             .Select(i => new ProviderImageDto(i.Id, i.ImageUrl, i.AltText, i.IsCover, i.SortOrder))
             .ToList(),
         f.Equipment.Count,
-        f.TrainingOpportunities.Count);
+        f.TrainingOpportunities.Count,
+        Plans.PlanPolicy.IsGoldActive(f.Plan, f.PlanExpiresAt),
+        f.HighlightsAr);
 }
 
 [ApiController]
