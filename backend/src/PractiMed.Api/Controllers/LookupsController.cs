@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using PractiMed.Api.DTOs;
 using PractiMed.Api.Services;
 
@@ -6,6 +7,7 @@ namespace PractiMed.Api.Controllers;
 
 [ApiController]
 [Route("api")]
+[EnableRateLimiting("public-api")]
 [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Any)]
 public class LookupsController : ControllerBase
 {

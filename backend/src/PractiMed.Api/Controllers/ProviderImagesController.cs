@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using PractiMed.Api.Data;
 using PractiMed.Api.DTOs;
@@ -12,6 +13,7 @@ namespace PractiMed.Api.Controllers;
 /// <summary>Upload and removal of facility, equipment and training images for the signed-in provider.</summary>
 [ApiController]
 [Route("api/provider")]
+[EnableRateLimiting("public-api")]
 [Authorize(Policy = "ProviderOnly")]
 public class ProviderImagesController : ProviderControllerBase
 {
@@ -250,6 +252,7 @@ public class ProviderImagesController : ProviderControllerBase
 /// </summary>
 [ApiController]
 [Route("api/images")]
+[EnableRateLimiting("public-api")]
 public class ImagesController : ControllerBase
 {
     private readonly IProviderImageStore _store;

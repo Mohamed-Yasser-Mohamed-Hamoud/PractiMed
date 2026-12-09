@@ -18,7 +18,6 @@ namespace PractiMed.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/provider/auth")]
-[EnableRateLimiting("provider-auth")]
 public class ProviderAuthController : ControllerBase
 {
     private readonly PractiMedDbContext _db;
@@ -34,6 +33,7 @@ public class ProviderAuthController : ControllerBase
 
     /// <summary>Issues the antiforgery token the portal sends back as a header on every write.</summary>
     [HttpGet("csrf")]
+    [EnableRateLimiting("public-api")]
     [AllowAnonymous]
     public IActionResult Csrf([FromServices] Microsoft.AspNetCore.Antiforgery.IAntiforgery antiforgery)
     {
@@ -42,6 +42,7 @@ public class ProviderAuthController : ControllerBase
     }
 
     [HttpPost("register")]
+    [EnableRateLimiting("provider-auth")]
     [AllowAnonymous]
     [RequireAntiforgery]
     public async Task<ActionResult<ProviderMeDto>> Register(RegisterProviderRequest request, CancellationToken ct)
@@ -176,6 +177,7 @@ public class ProviderAuthController : ControllerBase
     }
 
     [HttpPost("login")]
+    [EnableRateLimiting("provider-auth")]
     [AllowAnonymous]
     [RequireAntiforgery]
     public async Task<ActionResult<ProviderMeDto>> Login(LoginRequest request, CancellationToken ct)
@@ -214,6 +216,7 @@ public class ProviderAuthController : ControllerBase
     }
 
     [HttpPost("logout")]
+    [EnableRateLimiting("public-api")]
     [Authorize(Policy = "ProviderOnly")]
     [RequireAntiforgery]
     public async Task<IActionResult> Logout()
@@ -223,6 +226,7 @@ public class ProviderAuthController : ControllerBase
     }
 
     [HttpGet("me")]
+    [EnableRateLimiting("public-api")]
     [Authorize(Policy = "ProviderOnly")]
     public async Task<ActionResult<ProviderMeDto>> Me(CancellationToken ct)
     {

@@ -18,13 +18,17 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseEnvironment("Testing");
         builder.UseSetting("UseInMemoryDatabase", "true");
         builder.UseSetting("Seed:OnStartup", "false");
+        // The suite makes many requests from one address; the limiter has its own tests below.
+        // UseSetting, not only AddInMemoryCollection: Program reads these values while it builds the
+        // host, before the factory's configuration callbacks are applied.
+        builder.UseSetting("RateLimiting:PermitLimit", "100000");
+        builder.UseSetting("RateLimiting:AuthPermitLimit", "100000");
         builder.ConfigureAppConfiguration((_, config) =>
         {
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["UseInMemoryDatabase"] = "true",
                 ["Seed:OnStartup"] = "false",
-                // The suite makes many requests from one address; the limiter has its own test below.
                 ["RateLimiting:PermitLimit"] = "100000",
                 ["RateLimiting:AuthPermitLimit"] = "100000",
             });

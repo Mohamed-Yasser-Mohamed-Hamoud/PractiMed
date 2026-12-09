@@ -363,7 +363,11 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
-app.MapControllers().RequireRateLimiting("public-api");
+// Rate limiting is declared on the controllers themselves (see [EnableRateLimiting] on each
+// controller). A global RequireRateLimiting here would add its metadata after the controllers'
+// own attributes, and the limiter uses the last policy metadata it finds, so it silently
+// replaced the strict sign-in policy with the public one.
+app.MapControllers();
 
 // Unknown /api routes must answer with the API error shape, never with index.html.
 // Any other unmatched path is a client-side route and gets the Angular shell.
