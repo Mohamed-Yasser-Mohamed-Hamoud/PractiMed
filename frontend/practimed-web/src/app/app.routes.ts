@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { providerAuthGuard, providerGuestGuard } from './core/provider/provider-auth.guard';
 import { adminAuthGuard, adminGuestGuard, adminPermissionGuard, adminSuperAdminGuard } from './core/admin/admin-auth.guard';
 import { studentAuthGuard, studentGuestGuard } from './core/student/student-auth.guard';
+import { visitorGateGuard } from './core/guards/visitor-gate.guard';
 
 export const routes: Routes = [
   {
@@ -11,29 +12,34 @@ export const routes: Routes = [
   },
   {
     path: 'search',
+    canActivate: [visitorGateGuard],
     loadComponent: () => import('./features/search/search.component').then((m) => m.SearchComponent),
     title: 'البحث والاستكشاف — PractiMed'
   },
   {
     path: 'equipment/:id',
+    canActivate: [visitorGateGuard],
     loadComponent: () =>
       import('./features/equipment/equipment-detail.component').then((m) => m.EquipmentDetailComponent),
     title: 'تفاصيل الجهاز الطبي — PractiMed'
   },
   {
     path: 'training/:id',
+    canActivate: [visitorGateGuard],
     loadComponent: () =>
       import('./features/training/training-detail.component').then((m) => m.TrainingDetailComponent),
     title: 'تفاصيل التدريب العملي — PractiMed'
   },
   {
     path: 'facilities',
+    canActivate: [visitorGateGuard],
     loadComponent: () =>
       import('./features/facilities/facilities-list.component').then((m) => m.FacilitiesListComponent),
     title: 'ملفات المنشآت — PractiMed'
   },
   {
     path: 'facilities/:id',
+    canActivate: [visitorGateGuard],
     loadComponent: () =>
       import('./features/facilities/facility-profile.component').then((m) => m.FacilityProfileComponent),
     title: 'ملف المنشأة — PractiMed'
@@ -117,6 +123,7 @@ export const routes: Routes = [
       },
       {
         path: 'articles',
+    canActivate: [visitorGateGuard],
         loadComponent: () => import('./features/provider/articles.component').then((m) => m.ProviderArticlesComponent),
         title: 'المقالات — PractiMed'
       },
@@ -146,6 +153,7 @@ export const routes: Routes = [
   },
   {
     path: 'articles/:slug',
+    canActivate: [visitorGateGuard],
     loadComponent: () =>
       import('./features/articles/article-detail.component').then((m) => m.ArticleDetailComponent),
     title: 'مقال — PractiMed'

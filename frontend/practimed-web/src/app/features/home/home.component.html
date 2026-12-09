@@ -4,7 +4,7 @@
     <div class="pm-hero__content">
       <div class="pm-badge pm-badge--teal pm-badge--pill pm-hero__pill">
         <span class="material-symbols-outlined" aria-hidden="true">school</span>
-        <span>منصة تواصل مباشر لطلاب التخصصات الطبية في مصر — تصفح مجاني بدون حساب</span>
+        <span>منصة تواصل مباشر لطلاب التخصصات الطبية في مصر</span>
       </div>
 
       <h1 class="text-display-lg pm-hero__title">
@@ -15,19 +15,6 @@
         وصل للمعامل والمستشفيات الخاصة اللي بتوفر فرص تدريب عملي وإمكانية استخدام الأجهزة الطبية تحت إشراف متخصص.
       </p>
 
-      <form [formGroup]="searchForm" (ngSubmit)="onSearchSubmit()" role="search" class="pm-searchbar">
-        <span class="material-symbols-outlined pm-searchbar__icon" aria-hidden="true">search</span>
-        <input
-          type="search"
-          formControlName="q"
-          aria-label="ابحث عن جهاز، تخصص، أو فرصة تدريب"
-          placeholder="ابحث عن جهاز، تخصص، أو فرصة تدريب..."
-          class="pm-searchbar__input"
-        />
-        <button type="submit" class="pm-btn pm-btn--primary pm-btn--lg pm-searchbar__btn">
-          ابحث الآن
-        </button>
-      </form>
 
       <p class="pm-hero__oneline">
         معمل أو مستشفى بيدوّر على طلاب، وطالب بيدوّر على تدريب وأجهزة؟ الاتنين في مكان واحد.
@@ -38,14 +25,6 @@
         <a routerLink="/student/login" class="pm-btn pm-btn--outline pm-btn--lg">تسجيل الدخول</a>
       </div>
 
-      <div class="pm-hero__shortcuts">
-        <span class="pm-hero__shortcuts-label">عمليات بحث شائعة:</span>
-        <a routerLink="/search" [queryParams]="{ q: 'PCR' }" class="pm-chip">جهاز PCR</a>
-        <a routerLink="/search" [queryParams]="{ q: 'CBC' }" class="pm-chip">تحاليل أمراض الدم CBC</a>
-        <a routerLink="/search" [queryParams]="{ q: 'الميكروبيولوجي' }" class="pm-chip">ميكروبيولوجي</a>
-        <a routerLink="/search" [queryParams]="{ q: 'الكيمياء الإكلينيكية' }" class="pm-chip">الكيمياء الإكلينيكية</a>
-        <a routerLink="/search" class="pm-chip">كل المحافظات</a>
-      </div>
     </div>
 
     <div class="pm-hero__media">
@@ -70,6 +49,56 @@
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- Sample facility cards: a teaser of what members see -->
+<section class="pm-section pm-container">
+  <div class="pm-section__header">
+    <div>
+      <h2 class="text-headline-md">لمحة من المنشآت على المنصة</h2>
+      <p class="text-body-md pm-text-muted">
+        نماذج توضيحية لشكل ملف المنشأة داخل المنصة. افتح حسابك لمشاهدة المنشآت الحقيقية وتفاصيلها.
+      </p>
+    </div>
+  </div>
+
+  <div class="pm-cards-grid pm-sample-grid">
+    <a routerLink="/student/login" [queryParams]="{ returnUrl: '/facilities' }" class="pm-card pm-sample-card">
+      <div class="pm-sample-card__media">
+        <img src="/images/training_microbiology-960.jpg" alt="معمل تحاليل — صورة توضيحية" loading="lazy" width="960" height="640" />
+        <span class="pm-sample-card__flag">بيانات تجريبية</span>
+      </div>
+      <div class="pm-sample-card__body">
+        <h3 class="text-title-md">معمل النيل للتحاليل</h3>
+        <p class="text-body-sm pm-text-muted">المحلة الكبرى، الغربية · تحاليل طبية</p>
+        <span class="pm-sample-card__cta">سجّل الدخول لعرض الملف <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></span>
+      </div>
+    </a>
+
+    <a routerLink="/student/login" [queryParams]="{ returnUrl: '/facilities' }" class="pm-card pm-sample-card">
+      <div class="pm-sample-card__media">
+        <img src="/images/training_molecular-960.jpg" alt="معمل أبحاث — صورة توضيحية" loading="lazy" width="960" height="640" />
+        <span class="pm-sample-card__flag">بيانات تجريبية</span>
+      </div>
+      <div class="pm-sample-card__body">
+        <h3 class="text-title-md">مركز الدلتا للتحاليل المتخصصة</h3>
+        <p class="text-body-sm pm-text-muted">طنطا، الغربية · تحاليل متخصصة</p>
+        <span class="pm-sample-card__cta">سجّل الدخول لعرض الملف <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></span>
+      </div>
+    </a>
+
+    <a routerLink="/student/login" [queryParams]="{ returnUrl: '/facilities' }" class="pm-card pm-sample-card">
+      <div class="pm-sample-card__media">
+        <img src="/images/equip_chemistry_analyzer-960.jpg" alt="جهاز تحاليل كيميائية — صورة توضيحية" loading="lazy" width="960" height="640" />
+        <span class="pm-sample-card__flag">بيانات تجريبية</span>
+      </div>
+      <div class="pm-sample-card__body">
+        <h3 class="text-title-md">معمل الشفاء التحليلي</h3>
+        <p class="text-body-sm pm-text-muted">المنصورة، الدقهلية · أجهزة تحاليل</p>
+        <span class="pm-sample-card__cta">سجّل الدخول لعرض الملف <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></span>
+      </div>
+    </a>
   </div>
 </section>
 
@@ -295,7 +324,7 @@
             <span class="pm-how-step__num tabular-nums">١</span>
             <div>
               <h4 class="text-title-sm">ابحث عن الجهاز أو التدريب</h4>
-              <p class="text-body-sm pm-text-muted">استكشف الفرص المتاحة حسب تخصصك الطبي والمحافظة بدون الحاجة لإنشاء حساب.</p>
+              <p class="text-body-sm pm-text-muted">ابحث حسب تخصصك الطبي والمحافظة بعد تسجيل الدخول، وكل التفاصيل في مكان واحد.</p>
             </div>
           </div>
           <div class="pm-how-step">

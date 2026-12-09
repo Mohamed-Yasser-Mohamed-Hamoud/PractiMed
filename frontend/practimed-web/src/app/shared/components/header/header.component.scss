@@ -104,6 +104,22 @@
     }
   }
 
+  &__signin {
+    white-space: nowrap;
+
+    // Both entries stay in the bar on a phone, so nobody has to open the drawer to sign in.
+    @media (max-width: 1023px) {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: var(--pm-radius);
+      border: 1px solid var(--pm-outline-variant);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--pm-primary);
+    }
+  }
+
   &__desktop-only {
     @media (max-width: 1023px) {
       display: none;
