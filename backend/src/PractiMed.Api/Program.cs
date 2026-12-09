@@ -413,6 +413,15 @@ using (var scope = app.Services.CreateScope())
     {
         await db.Database.EnsureCreatedAsync();
         await DbInitializer.SeedAsync(db);
+        // Demo data is a convenience for local screenshots; it must never stop the app from starting.
+        try
+        {
+            await PractiMed.Api.Services.DemoSeed.ApplyAsync(db, app.Configuration, app.Logger);
+        }
+        catch (Exception ex)
+        {
+            app.Logger.LogWarning(ex, "DemoSeed failed; continuing without demo data.");
+        }
     }
     else if (app.Environment.IsDevelopment())
     {
