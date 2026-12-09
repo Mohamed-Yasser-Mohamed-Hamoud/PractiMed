@@ -17,6 +17,8 @@ public class PractiMedDbContext : DbContext
     public DbSet<FacilityType> FacilityTypes => Set<FacilityType>();
     public DbSet<Facility> Facilities => Set<Facility>();
     public DbSet<FacilityContact> FacilityContacts => Set<FacilityContact>();
+    public DbSet<FacilitySpecialty> FacilitySpecialties => Set<FacilitySpecialty>();
+    public DbSet<StoredImage> StoredImages => Set<StoredImage>();
     public DbSet<FacilityImage> FacilityImages => Set<FacilityImage>();
     public DbSet<Equipment> Equipment => Set<Equipment>();
     public DbSet<EquipmentImage> EquipmentImages => Set<EquipmentImage>();
@@ -44,6 +46,7 @@ public class PractiMedDbContext : DbContext
             e.Property(x => x.FullName).HasMaxLength(150).IsRequired();
             e.Property(x => x.Email).HasMaxLength(200).IsRequired();
             e.Property(x => x.PasswordHash).HasMaxLength(500);
+            e.Property(x => x.SecurityStamp).HasMaxLength(64);
             e.Property(x => x.PhoneNumber).HasMaxLength(30);
             e.HasIndex(x => x.Email).IsUnique();
             e.HasOne(x => x.Role)
@@ -153,6 +156,28 @@ public class PractiMedDbContext : DbContext
                 .WithMany(f => f.Images)
                 .HasForeignKey(x => x.FacilityId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<StoredImage>(e =>
+        {
+            e.ToTable("StoredImages");
+            e.Property(x => x.Key).HasMaxLength(64).IsRequired();
+            e.Property(x => x.ContentType).HasMaxLength(64).IsRequired();
+            e.HasIndex(x => x.Key).IsUnique();
+        });
+
+        modelBuilder.Entity<FacilitySpecialty>(e =>
+        {
+            e.ToTable("FacilitySpecialties");
+            e.HasKey(x => new { x.FacilityId, x.SpecialtyId });
+            e.HasOne(x => x.Facility)
+                .WithMany(f => f.Specialties)
+                .HasForeignKey(x => x.FacilityId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Specialty)
+                .WithMany()
+                .HasForeignKey(x => x.SpecialtyId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<Equipment>(e =>

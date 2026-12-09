@@ -316,6 +316,21 @@ namespace PractiMed.Api.Migrations
                     b.ToTable("FacilityImages", (string)null);
                 });
 
+            modelBuilder.Entity("PractiMed.Api.Entities.FacilitySpecialty", b =>
+                {
+                    b.Property<int>("FacilityId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SpecialtyId")
+                        .HasColumnType("int");
+
+                    b.HasKey("FacilityId", "SpecialtyId");
+
+                    b.HasIndex("SpecialtyId");
+
+                    b.ToTable("FacilitySpecialties", (string)null);
+                });
+
             modelBuilder.Entity("PractiMed.Api.Entities.FacilityType", b =>
                 {
                     b.Property<int>("Id")
@@ -487,6 +502,42 @@ namespace PractiMed.Api.Migrations
                     b.ToTable("Specialties", (string)null);
                 });
 
+            modelBuilder.Entity("PractiMed.Api.Entities.StoredImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ByteSize")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("Bytes")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("StoredImages", (string)null);
+                });
+
             modelBuilder.Entity("PractiMed.Api.Entities.TrainingImage", b =>
                 {
                     b.Property<int>("Id")
@@ -640,6 +691,10 @@ namespace PractiMed.Api.Migrations
                     b.Property<int>("RoleId")
                         .HasColumnType("int");
 
+                    b.Property<string>("SecurityStamp")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
@@ -736,6 +791,25 @@ namespace PractiMed.Api.Migrations
                     b.Navigation("Facility");
                 });
 
+            modelBuilder.Entity("PractiMed.Api.Entities.FacilitySpecialty", b =>
+                {
+                    b.HasOne("PractiMed.Api.Entities.Facility", "Facility")
+                        .WithMany("Specialties")
+                        .HasForeignKey("FacilityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PractiMed.Api.Entities.Specialty", "Specialty")
+                        .WithMany()
+                        .HasForeignKey("SpecialtyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Facility");
+
+                    b.Navigation("Specialty");
+                });
+
             modelBuilder.Entity("PractiMed.Api.Entities.TrainingImage", b =>
                 {
                     b.HasOne("PractiMed.Api.Entities.TrainingOpportunity", "TrainingOpportunity")
@@ -794,6 +868,8 @@ namespace PractiMed.Api.Migrations
                     b.Navigation("Equipment");
 
                     b.Navigation("Images");
+
+                    b.Navigation("Specialties");
 
                     b.Navigation("TrainingOpportunities");
                 });

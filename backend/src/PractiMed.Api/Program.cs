@@ -1,4 +1,9 @@
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
+using PractiMed.Api.Entities;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -20,7 +25,12 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 });
 
 // Do not advertise the server software.
-builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.AddServerHeader = false;
+    // One image plus multipart framing. The per-image cap is enforced again in the upload endpoint.
+    options.Limits.MaxRequestBodySize = PractiMed.Api.Services.Images.ImageRules.MaxBytesPerImage + 1024 * 1024;
+});
 
 // Development/testing aid: run the full stack without a SQL Server instance.
 // It is refused in Production so a hosted deployment can never fall back to an in-memory store.
@@ -56,17 +66,141 @@ builder.Services.AddDbContext<PractiMedDbContext>(options =>
     }
 });
 
+// Provider sessions must outlive an app-pool recycle. The data protection key ring lives outside the
+// deployed content root, beside the uploads folder and resolved the same way, so a restart or a deploy
+// no longer signs every provider out. If that folder cannot be written the app still starts, on
+// ephemeral keys, and says so in the log rather than dying: the same treatment as the upload probe.
+var keysPathSetting = builder.Configuration["DataProtection:KeysPath"];
+if (string.IsNullOrWhiteSpace(keysPathSetting))
+{
+    keysPathSetting = Path.Combine("..", "private", "keys");
+}
+
+var keysPath = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, keysPathSetting));
+string? keysError = null;
+try
+{
+    Directory.CreateDirectory(keysPath);
+    var probePath = Path.Combine(keysPath, $"probe-{Guid.NewGuid():N}.tmp");
+    File.WriteAllText(probePath, "probe");
+    File.Delete(probePath);
+}
+catch (Exception ex)
+{
+    keysError = $"{ex.GetType().Name}: {ex.Message}";
+}
+
+var dataProtection = builder.Services.AddDataProtection().SetApplicationName("PractiMed");
+if (keysError is null)
+{
+    dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+}
+
+// Cookie authentication for the provider portal. The public site stays anonymous: no cookie is
+// issued until someone signs in, and no public endpoint ever asks for one.
+var secureCookies = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing")
+    ? CookieSecurePolicy.SameAsRequest   // local http, and the test host, have no TLS
+    : CookieSecurePolicy.Always;
+
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-CSRF-TOKEN";
+    options.Cookie.Name = "practimed.csrf";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = secureCookies;
+});
+
+builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.Cookie.Name = "practimed.provider";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = secureCookies;
+        options.Cookie.Path = "/";
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+
+        // The portal is a set of API calls: answer with JSON instead of redirecting to a login page.
+        options.Events.OnRedirectToLogin = context => WriteAuthFailure(context, StatusCodes.Status401Unauthorized);
+        options.Events.OnRedirectToAccessDenied = context => WriteAuthFailure(context, StatusCodes.Status403Forbidden);
+
+        // A cookie stops working when the password changes or the account is deactivated.
+        options.Events.OnValidatePrincipal = async context =>
+        {
+            var stamp = context.Principal?.FindFirst("sstamp")?.Value;
+            var idText = context.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (!int.TryParse(idText, out var userId))
+            {
+                context.RejectPrincipal();
+                return;
+            }
+
+            var db = context.HttpContext.RequestServices.GetRequiredService<PractiMedDbContext>();
+            var current = await db.Users.AsNoTracking()
+                .Where(u => u.Id == userId)
+                .Select(u => new { u.SecurityStamp, u.IsActive })
+                .FirstOrDefaultAsync();
+
+            if (current is null || !current.IsActive || !string.Equals(current.SecurityStamp, stamp, StringComparison.Ordinal))
+            {
+                context.RejectPrincipal();
+                await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
+        };
+    });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("ProviderOnly", policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole("Provider"));
+});
+
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
+
+// Image storage: filesystem by default (a folder outside the deployed content root), database as the
+// fallback the host switches to with Uploads:Store=Database, no rebuild needed.
+builder.Services.AddSingleton<PractiMed.Api.Services.Images.ImageStoreStatus>();
+builder.Services.AddScoped<PractiMed.Api.Services.Images.FileSystemImageStore>();
+builder.Services.AddScoped<PractiMed.Api.Services.Images.DatabaseImageStore>();
+builder.Services.AddScoped<PractiMed.Api.Services.Images.IProviderImageStore>(sp =>
+    string.Equals(sp.GetRequiredService<IConfiguration>()["Uploads:Store"], "Database", StringComparison.OrdinalIgnoreCase)
+        ? sp.GetRequiredService<PractiMed.Api.Services.Images.DatabaseImageStore>()
+        : sp.GetRequiredService<PractiMed.Api.Services.Images.FileSystemImageStore>());
+builder.Services.AddHostedService<PractiMed.Api.Services.Images.ImageStoreProbeHostedService>();
+builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options =>
+{
+    options.MultipartBodyLengthLimit = PractiMed.Api.Services.Images.ImageRules.MaxBytesPerImage + 1024 * 1024;
+});
 
 // A public, read-only API on a small hosting plan: cap each client so one visitor (or one script)
 // cannot use up the pool. Limits are configuration-driven so tests can exercise the rejection path.
 var permitLimit = builder.Configuration.GetValue("RateLimiting:PermitLimit", 120);
 var windowSeconds = builder.Configuration.GetValue("RateLimiting:WindowSeconds", 60);
+var authPermitLimit = builder.Configuration.GetValue("RateLimiting:AuthPermitLimit", 5);
 
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("provider-auth", context =>
+    {
+        // Registration and sign-in: a handful of attempts a minute is plenty, and a password
+        // guessing run gets nowhere.
+        var client = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        return RateLimitPartition.GetFixedWindowLimiter("auth:" + client, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = authPermitLimit,
+            Window = TimeSpan.FromSeconds(60),
+            QueueLimit = 0,
+            QueueProcessingOrder = QueueProcessingOrder.OldestFirst
+        });
+    });
+
     options.AddPolicy("public-api", context =>
     {
         var client = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
@@ -145,6 +279,19 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
+// One line, always, so the hosting panel shows where the key ring is and whether it survived.
+if (keysError is null)
+{
+    app.Logger.LogInformation("Data protection keys: {KeysPath}", keysPath);
+}
+else
+{
+    app.Logger.LogError(
+        "Data protection keys could not be stored at {KeysPath} ({KeysError}); running on ephemeral keys, so every provider session ends when the app restarts.",
+        keysPath,
+        keysError);
+}
+
 if (connectionStringMissing)
 {
     app.Logger.LogError(
@@ -213,7 +360,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("AngularDev");
 app.UseRateLimiter();
+app.UseAuthentication();
 app.UseAuthorization();
+app.UseAntiforgery();
 app.MapControllers().RequireRateLimiting("public-api");
 
 // Unknown /api routes must answer with the API error shape, never with index.html.
@@ -277,6 +426,18 @@ using (var scope = app.Services.CreateScope())
 
 app.Run();
 
+/// <summary>Answers an authentication failure the way the rest of the API answers: Arabic JSON.</summary>
+static Task WriteAuthFailure(RedirectContext<CookieAuthenticationOptions> context, int statusCode)
+{
+    context.Response.StatusCode = statusCode;
+    return context.Response.WriteAsJsonAsync(new ApiErrorResponse(
+        statusCode,
+        statusCode == StatusCodes.Status401Unauthorized ? "Unauthorized" : "Forbidden",
+        statusCode == StatusCodes.Status401Unauthorized
+            ? "يجب تسجيل الدخول للوصول إلى هذه الصفحة."
+            : "ليس لديك صلاحية للوصول إلى هذه الصفحة."));
+}
+
 /// <summary>The routes the Angular router owns; everything else is a genuine 404.</summary>
 static bool IsClientRoute(PathString path)
 {
@@ -287,10 +448,11 @@ static bool IsClientRoute(PathString path)
 
     var value = path.Value!.TrimEnd('/');
 
-    return value is "/search" or "/facilities" or "/equipment" or "/training"
+    return value is "/search" or "/facilities" or "/equipment" or "/training" or "/provider"
         || value.StartsWith("/facilities/", StringComparison.Ordinal)
         || value.StartsWith("/equipment/", StringComparison.Ordinal)
-        || value.StartsWith("/training/", StringComparison.Ordinal);
+        || value.StartsWith("/training/", StringComparison.Ordinal)
+        || value.StartsWith("/provider/", StringComparison.Ordinal);
 }
 
 /// <summary>Exposed so integration tests can host the real application with WebApplicationFactory.</summary>

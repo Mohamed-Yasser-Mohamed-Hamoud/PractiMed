@@ -19,6 +19,9 @@ public class CachingAndRoutingTests : IClassFixture<ApiFactory>
     [InlineData("/facilities")]
     [InlineData("/equipment/1")]
     [InlineData("/training/1")]
+    [InlineData("/provider")]
+    [InlineData("/provider/login")]
+    [InlineData("/provider/facility")]
     public async Task ClientRoutes_Answer200WithTheShell(string url)
     {
         var response = await _client.GetAsync(url);
@@ -31,7 +34,7 @@ public class CachingAndRoutingTests : IClassFixture<ApiFactory>
     [Theory]
     [InlineData("/not-a-route")]
     [InlineData("/search/extra/segments")]
-    [InlineData("/provider/login")]
+    [InlineData("/admin/login")]
     public async Task UnknownRoutes_Answer404WithTheArabicShell(string url)
     {
         var response = await _client.GetAsync(url);
