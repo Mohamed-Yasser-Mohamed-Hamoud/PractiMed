@@ -21,6 +21,18 @@ public class SessionController : ControllerBase
 
     public SessionController(PractiMedDbContext db) => _db = db;
 
+    /// <summary>
+    /// The antiforgery token for any signed-in account type. One endpoint for every caller, so the
+    /// portal, the student pages and the comment forms all send the same header.
+    /// </summary>
+    [HttpGet("csrf")]
+    [AllowAnonymous]
+    public IActionResult Csrf([FromServices] Microsoft.AspNetCore.Antiforgery.IAntiforgery antiforgery)
+    {
+        var tokens = antiforgery.GetAndStoreTokens(HttpContext);
+        return Ok(new { token = tokens.RequestToken });
+    }
+
     [HttpGet("me")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(SessionMeDto), StatusCodes.Status200OK)]

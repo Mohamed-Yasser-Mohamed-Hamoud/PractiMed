@@ -117,6 +117,16 @@
       >
         معلومات التواصل
       </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeTab() === 'reviews'"
+        (click)="setTab('reviews')"
+        class="pm-tab"
+        [class.is-active]="activeTab() === 'reviews'"
+      >
+        التعليقات والتقييمات
+      </button>
     </div>
 
     <!-- Tab Panels -->
@@ -256,7 +266,7 @@
           </div>
         }
       </section>
-    } @else {
+    } @else if (activeTab() === 'contact') {
       <section id="contact" class="pm-card pm-detail-card pm-contact-tab">
         <h2 class="text-headline-sm">قنوات التواصل المباشر</h2>
         <p class="text-body-md pm-text-muted">
@@ -279,6 +289,12 @@
           buttonLabel="إظهار / إخفاء قنوات التواصل"
         />
       </section>
+    } @else if (activeTab() === 'reviews') {
+      <app-reviews-section
+        title="تعليقات وتقييمات الزوار على المنشأة"
+        targetType="Facility"
+        [targetId]="fac.id"
+      />
     }
 
     <!-- Mobile Sticky CTA -->

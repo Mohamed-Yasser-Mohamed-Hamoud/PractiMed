@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { providerAuthGuard, providerGuestGuard } from './core/provider/provider-auth.guard';
+import { studentAuthGuard, studentGuestGuard } from './core/student/student-auth.guard';
 
 export const routes: Routes = [
   {
@@ -49,6 +50,41 @@ export const routes: Routes = [
     title: 'تسجيل منشأة — PractiMed'
   },
   {
+    path: 'student/login',
+    canActivate: [studentGuestGuard],
+    loadComponent: () => import('./features/student/login.component').then((m) => m.StudentLoginComponent),
+    title: 'دخول الطلاب — PractiMed'
+  },
+  {
+    path: 'student/register',
+    canActivate: [studentGuestGuard],
+    loadComponent: () => import('./features/student/register.component').then((m) => m.StudentRegisterComponent),
+    title: 'إنشاء حساب طالب — PractiMed'
+  },
+  {
+    path: 'student',
+    canActivate: [studentAuthGuard],
+    loadComponent: () => import('./features/student/shell.component').then((m) => m.StudentShellComponent),
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./features/student/profile.component').then((m) => m.StudentProfileComponent),
+        title: 'ملفي — PractiMed'
+      },
+      {
+        path: 'comments',
+        loadComponent: () => import('./features/student/comments.component').then((m) => m.StudentCommentsComponent),
+        title: 'تعليقاتي — PractiMed'
+      }
+    ]
+  },
+  {
+    path: 'students/:id',
+    loadComponent: () =>
+      import('./features/students/student-profile.component').then((m) => m.PublicStudentProfileComponent),
+    title: 'ملف طالب — PractiMed'
+  },
+  {
     path: 'provider',
     canActivate: [providerAuthGuard],
     loadComponent: () => import('./features/provider/shell.component').then((m) => m.ProviderShellComponent),
@@ -72,6 +108,12 @@ export const routes: Routes = [
         path: 'training',
         loadComponent: () => import('./features/provider/training.component').then((m) => m.ProviderTrainingComponent),
         title: 'فرص التدريب — PractiMed'
+      },
+      {
+        path: 'student-reviews',
+        loadComponent: () =>
+          import('./features/provider/student-reviews.component').then((m) => m.ProviderStudentReviewsComponent),
+        title: 'تقييم الطلاب — PractiMed'
       },
       {
         path: 'account',
