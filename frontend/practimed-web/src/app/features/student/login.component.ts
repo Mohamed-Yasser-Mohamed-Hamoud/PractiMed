@@ -10,7 +10,15 @@ import { StudentAuthService } from '../../core/student/student-auth.service';
   template: `
     <div class="pm-auth">
       <form class="pm-card pm-auth__card" [formGroup]="form" (ngSubmit)="submit()">
-        <h1 class="pm-auth__title">دخول الطلاب</h1>
+                <img
+          src="/images/logo-mark.png"
+          width="512"
+          height="512"
+          alt=""
+          aria-hidden="true"
+          class="pm-auth__logo"
+        />
+<h1 class="pm-auth__title">دخول الطلاب</h1>
         <p class="pm-auth__hint">
           سجّل الدخول بحسابك لمتابعة تعليقات المنشآت على ملفك.
         </p>

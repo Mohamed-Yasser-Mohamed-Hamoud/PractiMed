@@ -873,6 +873,13 @@ textarea:focus-visible,
   overflow-y: auto;
 }
 
+.pm-admin__logo {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  flex: none;
+}
+
 .pm-admin__brand {
   display: flex;
   align-items: center;
@@ -979,6 +986,14 @@ textarea:focus-visible,
   display: flex;
   flex-direction: column;
   gap: var(--pm-gutter-md);
+}
+
+.pm-auth__logo {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  display: block;
+  margin-bottom: 4px;
 }
 
 .pm-admin-auth__head {

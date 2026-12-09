@@ -10,7 +10,15 @@ import { ProviderAuthService } from '../../core/provider/provider-auth.service';
   template: `
     <div class="pm-auth">
       <form class="pm-card pm-auth__card" [formGroup]="form" (ngSubmit)="submit()">
-        <h1 class="pm-auth__title">دخول مقدمي الخدمة</h1>
+                <img
+          src="/images/logo-mark.png"
+          width="512"
+          height="512"
+          alt=""
+          aria-hidden="true"
+          class="pm-auth__logo"
+        />
+<h1 class="pm-auth__title">دخول مقدمي الخدمة</h1>
         <p class="pm-auth__hint">سجّل الدخول لإدارة ملف منشأتك وأجهزتها وفرص التدريب.</p>
 
         <label class="pm-field">

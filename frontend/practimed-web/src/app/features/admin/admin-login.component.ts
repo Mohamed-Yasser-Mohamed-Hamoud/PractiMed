@@ -13,7 +13,14 @@ import { describeHttpError } from '../../core/http-error';
     <section class="pm-admin-auth">
       <form class="pm-card pm-admin-auth__card" [formGroup]="form" (ngSubmit)="submit()">
         <div class="pm-admin-auth__head">
-          <span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span>
+          <img
+            src="/images/logo-mark.png"
+            width="512"
+            height="512"
+            alt=""
+            aria-hidden="true"
+            class="pm-auth__logo"
+          />
           <h1 class="pm-page-title">لوحة إدارة PractiMed</h1>
           <p class="pm-text-muted">الدخول مخصص لمديري المنصة فقط.</p>
         </div>

@@ -12,7 +12,15 @@ import { FacilityType, Governorate, Specialty } from '../../core/models/practime
   template: `
     <div class="pm-auth">
       <form class="pm-card pm-auth__card pm-auth__card--wide" [formGroup]="form" (ngSubmit)="submit()">
-        <h1 class="pm-auth__title">تسجيل منشأة جديدة</h1>
+                <img
+          src="/images/logo-mark.png"
+          width="512"
+          height="512"
+          alt=""
+          aria-hidden="true"
+          class="pm-auth__logo"
+        />
+<h1 class="pm-auth__title">تسجيل منشأة جديدة</h1>
         <p class="pm-auth__hint">
           تُنشأ المنشأة بحالة "قيد المراجعة" ولا تظهر في نتائج البحث حتى تُعتمد.
         </p>

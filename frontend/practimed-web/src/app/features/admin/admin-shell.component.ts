@@ -12,8 +12,15 @@ import { adminRoleLabel } from '../../core/admin/admin-capabilities';
     <div class="pm-admin">
       <aside class="pm-admin__side" [class.is-open]="menuOpen">
         <a routerLink="/admin" class="pm-admin__brand">
-          <span class="material-symbols-outlined" aria-hidden="true">medical_services</span>
-          <span>PractiMed إدارة</span>
+          <img
+            src="/images/logo-mark-white.png"
+            width="512"
+            height="512"
+            alt=""
+            aria-hidden="true"
+            class="pm-admin__logo"
+          />
+          <span>PractiMed</span>
         </a>
 
         <nav class="pm-admin__nav" aria-label="أقسام لوحة الإدارة">
