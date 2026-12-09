@@ -7,6 +7,7 @@ namespace PractiMed.Api.Search;
 /// The query text is normalised (diacritics, tatweel, letter forms, Arabic-Indic digits) and every
 /// token is then expanded into the spellings the same word can take inside stored data, so that
 /// "مستشفي" finds "مستشفى", "اشعه" finds "أشعة", and "تحاليل" finds "تَحَالِيل".
+/// The definite article is stripped as well, so "الأجهزة" finds "أجهزة" and "المعامل" finds "معمل".
 /// Expansion is bounded (at most 8 spellings per token) so the generated SQL stays small.
 /// </summary>
 public static class ArabicSearch
@@ -88,24 +89,128 @@ public static class ArabicSearch
             return Array.Empty<string>();
         }
 
-        var variants = new List<string> { normalizedToken };
+        // Every base form is expanded, and the expansions are interleaved so a short variant budget
+        // cannot drop one form entirely (the article-stripped stem is as important as the raw token).
+        var groups = BaseForms(normalizedToken)
+            .Select(ExpandOne)
+            .Where(group => group.Count > 0)
+            .ToList();
+
+        var variants = new List<string>();
+        for (var round = 0; variants.Count < MaxVariantsPerToken; round++)
+        {
+            var addedThisRound = false;
+            foreach (var group in groups)
+            {
+                if (round >= group.Count)
+                {
+                    continue;
+                }
+
+                addedThisRound = true;
+                if (!variants.Contains(group[round], StringComparer.Ordinal))
+                {
+                    variants.Add(group[round]);
+                }
+
+                if (variants.Count >= MaxVariantsPerToken)
+                {
+                    break;
+                }
+            }
+
+            if (!addedThisRound)
+            {
+                break;
+            }
+        }
+
+        return variants;
+    }
+
+    /// <summary>
+    /// The forms worth searching for one token: the token, the same word without its definite
+    /// article (ال / وال / بال / كال / فال / لل), and the singular/plural counterparts of both.
+    /// Matching is by substring, so a form without the article also matches stored text that has it,
+    /// which covers both directions: "الأجهزة" finds "أجهزة", and "اجهزة" still finds "الأجهزة".
+    /// </summary>
+    private static List<string> BaseForms(string token)
+    {
+        var forms = new List<string> { token };
+
+        var stem = StripArticle(token);
+        if (!string.Equals(stem, token, StringComparison.Ordinal) && stem.Length >= 3)
+        {
+            forms.Add(stem);
+        }
+
+        foreach (var form in forms.ToArray())
+        {
+            foreach (var counterpart in PluralCounterparts(form))
+            {
+                if (!forms.Contains(counterpart, StringComparer.Ordinal))
+                {
+                    forms.Add(counterpart);
+                }
+            }
+        }
+
+        return forms;
+    }
+
+    /// <summary>Longest prefix first, so "وال" is not mistaken for "و" plus "ال".</summary>
+    private static readonly string[] ArticlePrefixes = { "وال", "بال", "كال", "فال", "لل", "ال" };
+
+    private static string StripArticle(string token)
+    {
+        foreach (var prefix in ArticlePrefixes)
+        {
+            if (token.Length > prefix.Length + 1 && token.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                return token[prefix.Length..];
+            }
+        }
+
+        return token;
+    }
+
+    /// <summary>مفاعل and مفعل are the plural and singular of the same word (معامل / معمل).</summary>
+    private static IEnumerable<string> PluralCounterparts(string form)
+    {
+        // Singular to broken plural: insert an alef after the second letter (معمل -> معامل).
+        if (form.Length is 4 or 5 && form[0] == 'م' && !form.Contains('ا'))
+        {
+            yield return string.Concat(form.AsSpan(0, 2), "ا", form.AsSpan(2));
+        }
+
+        // Broken plural to singular: drop the alef after the first letter (معامل -> معمل).
+        if (form.Length is 5 or 6 && form[0] == 'م' && form[2] == 'ا')
+        {
+            yield return string.Concat(form.AsSpan(0, 2), form.AsSpan(3));
+        }
+    }
+
+    /// <summary>The spelling axes that apply to a single word form.</summary>
+    private static List<string> ExpandOne(string form)
+    {
+        var variants = new List<string> { form };
 
         // Axis 1: the letter alef has four written forms in Arabic.
-        var alefIndex = normalizedToken.IndexOf('ا');
+        var alefIndex = form.IndexOf('ا');
         if (alefIndex >= 0)
         {
             variants = ExpandAt(variants, alefIndex, AlefForms);
         }
 
         // Axis 2: a word may end in ه or ة, and in ي or ى.
-        var last = normalizedToken[^1];
+        var last = form[^1];
         if (last == 'ه')
         {
-            variants = ExpandAt(variants, normalizedToken.Length - 1, new[] { 'ه', 'ة' });
+            variants = ExpandAt(variants, form.Length - 1, new[] { 'ه', 'ة' });
         }
         else if (last == 'ي')
         {
-            variants = ExpandAt(variants, normalizedToken.Length - 1, new[] { 'ي', 'ى' });
+            variants = ExpandAt(variants, form.Length - 1, new[] { 'ي', 'ى' });
         }
 
         // Axis 3: hamza carriers, only while there is room left. The yeh carrier is never taken from
@@ -113,10 +218,7 @@ public static class ArabicSearch
         variants = ExpandHamzaCarrier(variants, 'و', 'ؤ', allowFinal: true);
         variants = ExpandHamzaCarrier(variants, 'ي', 'ئ', allowFinal: false);
 
-        return variants
-            .Distinct(StringComparer.Ordinal)
-            .Take(MaxVariantsPerToken)
-            .ToArray();
+        return variants.Distinct(StringComparer.Ordinal).ToList();
     }
 
     private static List<string> ExpandHamzaCarrier(List<string> variants, char plain, char withHamza, bool allowFinal)
