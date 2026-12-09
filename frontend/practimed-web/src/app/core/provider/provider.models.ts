@@ -161,3 +161,59 @@ export interface ImageStatus {
   detail: string | null;
   maxBytesPerImage: number;
 }
+
+/** Gold plan, articles and analytics, mirroring DTOs/GoldDtos.cs. */
+export interface PlanHistoryItem {
+  id: number;
+  fromPlan: string;
+  toPlan: string;
+  startsAt: string | null;
+  expiresAt: string | null;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface ProviderPlan {
+  plan: string;
+  isGold: boolean;
+  startedAt: string | null;
+  expiresAt: string | null;
+  note: string | null;
+  history: PlanHistoryItem[];
+}
+
+export interface ProviderArticle {
+  id: number;
+  titleAr: string;
+  slug: string;
+  summaryAr: string;
+  bodyAr: string;
+  status: string;
+  rejectionReason: string | null;
+  createdAt: string;
+  updatedAt: string;
+  submittedAt: string | null;
+  publishedAt: string | null;
+}
+
+export interface ProviderArticleUpsert {
+  titleAr: string;
+  summaryAr: string;
+  bodyAr: string;
+}
+
+export interface ProviderMetric {
+  metric: number;
+  metricNameAr: string;
+  last7Days: number;
+  last30Days: number;
+  lifetime: number;
+}
+
+export interface ProviderAnalytics {
+  range: string;
+  isGold: boolean;
+  fromDate: string;
+  toDate: string;
+  metrics: ProviderMetric[];
+}

@@ -172,6 +172,25 @@
           (action)="resetAllFilters()"
         />
       } @else {
+        @if (res.featured && res.featured.length > 0) {
+          <section class="pm-promoted" aria-label="منشآت مميزة">
+            <div class="pm-promoted__head">
+              <h2 class="text-title-md">منشآت مميزة</h2>
+              <span class="pm-badge pm-badge--gold">إعلان</span>
+              <span class="pm-text-muted text-body-sm">موضعان مدفوعان في أول صفحة فقط، بترتيب متغيّر، ولا يؤثران على ترتيب النتائج العضوية.</span>
+            </div>
+            <div class="pm-promoted__grid">
+              @for (promoted of res.featured; track promoted.id) {
+                <a class="pm-card pm-promoted__card" [routerLink]="['/facilities', promoted.id]">
+                  <span class="pm-badge pm-badge--gold">إعلان</span>
+                  <strong>{{ promoted.nameAr }}</strong>
+                  <span class="pm-text-muted">{{ promoted.facilityTypeNameAr }} · {{ promoted.governorateNameAr }} — {{ promoted.cityArea }}</span>
+                </a>
+              }
+            </div>
+          </section>
+        }
+
         <div class="pm-results-grid">
           @for (item of res.items; track item.itemType + '-' + item.id) {
             <article class="pm-card pm-result-card">

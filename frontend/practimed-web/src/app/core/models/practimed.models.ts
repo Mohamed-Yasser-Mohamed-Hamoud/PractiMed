@@ -1,9 +1,50 @@
+export interface PromotedFacility {
+  id: number;
+  nameAr: string;
+  facilityTypeNameAr: string;
+  governorateNameAr: string;
+  cityArea: string;
+  coverImageUrl: string | null;
+  labelAr: string;
+}
+
+export interface PublicArticle {
+  id: number;
+  titleAr: string;
+  slug: string;
+  summaryAr: string;
+  publishedAt: string | null;
+  facilityNameAr: string;
+  facilityId: number;
+  governorateNameAr: string;
+  facilityIsGold: boolean;
+}
+
+export interface PublicArticleDetail {
+  id: number;
+  titleAr: string;
+  slug: string;
+  summaryAr: string;
+  bodyAr: string;
+  publishedAt: string | null;
+  facilityNameAr: string;
+  facilityId: number;
+  facilityTypeNameAr: string;
+  governorateNameAr: string;
+  cityArea: string;
+  facilityIsGold: boolean;
+  facilityPhone: string | null;
+  facilityWhatsApp: string | null;
+}
+
 export interface PagedResult<T> {
   items: T[];
   totalCount: number;
   page: number;
   pageSize: number;
   totalPages: number;
+  /** Promoted facilities on the first results page only, outside the organic count. */
+  featured?: PromotedFacility[];
 }
 
 export interface Governorate {
@@ -168,6 +209,8 @@ export interface TrainingDetail {
 }
 
 export interface FacilityDetail {
+  isGold?: boolean;
+  highlightsAr?: string | null;
   id: number;
   nameAr: string;
   nameEn: string | null;
@@ -191,6 +234,8 @@ export interface FacilityDetail {
 
 export interface SearchResultItem {
   itemType: 'training' | 'equipment';
+  isGold?: boolean;
+  isPromoted?: boolean;
   id: number;
   titleAr: string;
   specialtyNameAr: string;

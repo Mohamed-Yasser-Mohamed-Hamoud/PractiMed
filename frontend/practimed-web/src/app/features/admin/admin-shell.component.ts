@@ -1,0 +1,92 @@
+import { Component, computed, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AdminAuthService } from '../../core/admin/admin-auth.service';
+
+/** Chrome around the admin panel: the sections, who is signed in, and their role. */
+@Component({
+  selector: 'app-admin-shell',
+  standalone: true,
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  template: `
+    <div class="pm-admin">
+      <aside class="pm-admin__side" [class.is-open]="menuOpen">
+        <a routerLink="/admin" class="pm-admin__brand">
+          <span class="material-symbols-outlined" aria-hidden="true">medical_services</span>
+          <span>PractiMed إدارة</span>
+        </a>
+
+        <nav class="pm-admin__nav" aria-label="أقسام لوحة الإدارة">
+          @if (auth.can('statistics.view')) {
+            <a routerLink="/admin" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">
+              <span class="material-symbols-outlined" aria-hidden="true">dashboard</span> لوحة المعلومات
+            </a>
+          }
+          <a routerLink="/admin/providers" routerLinkActive="is-active">
+            <span class="material-symbols-outlined" aria-hidden="true">storefront</span> المنشآت
+          </a>
+          <a routerLink="/admin/approvals" routerLinkActive="is-active">
+            <span class="material-symbols-outlined" aria-hidden="true">verified</span> طلبات الاعتماد
+          </a>
+          <a routerLink="/admin/students" routerLinkActive="is-active">
+            <span class="material-symbols-outlined" aria-hidden="true">school</span> الطلاب
+          </a>
+          <a routerLink="/admin/subscriptions" routerLinkActive="is-active">
+            <span class="material-symbols-outlined" aria-hidden="true">workspace_premium</span> الاشتراكات
+          </a>
+          <a routerLink="/admin/articles" routerLinkActive="is-active">
+            <span class="material-symbols-outlined" aria-hidden="true">article</span> المقالات والمراجعة
+          </a>
+          @if (auth.isSuperAdmin()) {
+            <a routerLink="/admin/team" routerLinkActive="is-active">
+              <span class="material-symbols-outlined" aria-hidden="true">group</span> فريق الإدارة
+            </a>
+          }
+          <a routerLink="/admin/audit" routerLinkActive="is-active">
+            <span class="material-symbols-outlined" aria-hidden="true">history</span> سجل العمليات
+          </a>
+        </nav>
+
+        <div class="pm-admin__side-foot">
+          <a routerLink="/" class="pm-link-btn">الموقع العام</a>
+        </div>
+      </aside>
+
+      <div class="pm-admin__body">
+        <header class="pm-admin__bar">
+          <button type="button" class="pm-admin__burger" (click)="menuOpen = !menuOpen" aria-label="القائمة">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+          <div class="pm-admin__who">
+            @if (auth.me(); as me) {
+              <span class="pm-admin__name">{{ me.fullName }}</span>
+              <span class="pm-badge" [class.pm-badge--gold]="me.isSuperAdmin">
+                {{ me.isSuperAdmin ? 'مدير أعلى' : 'مدير' }}
+              </span>
+            }
+            <button type="button" class="pm-btn pm-btn--ghost" (click)="signOut()">خروج</button>
+          </div>
+        </header>
+
+        <main class="pm-admin__main">
+          <router-outlet />
+        </main>
+      </div>
+    </div>
+  `
+})
+export class AdminShellComponent {
+  readonly auth = inject(AdminAuthService);
+  private readonly router = inject(Router);
+  menuOpen = false;
+  readonly roleLabel = computed(() => (this.auth.isSuperAdmin() ? 'مدير أعلى' : 'مدير'));
+
+  signOut(): void {
+    this.auth.logout().subscribe({
+      next: () => this.router.navigateByUrl('/admin/login'),
+      error: () => {
+        this.auth.clear();
+        this.router.navigateByUrl('/admin/login');
+      }
+    });
+  }
+}

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { providerAuthGuard, providerGuestGuard } from './core/provider/provider-auth.guard';
+import { adminAuthGuard, adminGuestGuard } from './core/admin/admin-auth.guard';
 
 export const routes: Routes = [
   {
@@ -77,6 +78,78 @@ export const routes: Routes = [
         path: 'account',
         loadComponent: () => import('./features/provider/account.component').then((m) => m.ProviderAccountComponent),
         title: 'الحساب — PractiMed'
+      }
+    ]
+  },
+  {
+    path: 'articles',
+    loadComponent: () =>
+      import('./features/articles/articles-list.component').then((m) => m.ArticlesListComponent),
+    title: 'مقالات المنشآت — PractiMed'
+  },
+  {
+    path: 'articles/:slug',
+    loadComponent: () =>
+      import('./features/articles/article-detail.component').then((m) => m.ArticleDetailComponent),
+    title: 'مقال — PractiMed'
+  },
+  {
+    path: 'admin/login',
+    canActivate: [adminGuestGuard],
+    loadComponent: () => import('./features/admin/admin-login.component').then((m) => m.AdminLoginComponent),
+    title: 'دخول الإدارة — PractiMed'
+  },
+  {
+    path: 'admin',
+    canActivate: [adminAuthGuard],
+    loadComponent: () => import('./features/admin/admin-shell.component').then((m) => m.AdminShellComponent),
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./features/admin/dashboard.component').then((m) => m.AdminDashboardComponent),
+        title: 'لوحة المعلومات — PractiMed'
+      },
+      {
+        path: 'providers',
+        loadComponent: () => import('./features/admin/providers.component').then((m) => m.AdminProvidersComponent),
+        title: 'المنشآت — PractiMed'
+      },
+      {
+        path: 'providers/:id',
+        loadComponent: () =>
+          import('./features/admin/provider-detail.component').then((m) => m.AdminProviderDetailComponent),
+        title: 'إدارة منشأة — PractiMed'
+      },
+      {
+        path: 'approvals',
+        loadComponent: () => import('./features/admin/approvals.component').then((m) => m.AdminApprovalsComponent),
+        title: 'طلبات الاعتماد — PractiMed'
+      },
+      {
+        path: 'students',
+        loadComponent: () => import('./features/admin/students.component').then((m) => m.AdminStudentsComponent),
+        title: 'الطلاب — PractiMed'
+      },
+      {
+        path: 'subscriptions',
+        loadComponent: () =>
+          import('./features/admin/subscriptions.component').then((m) => m.AdminSubscriptionsComponent),
+        title: 'الاشتراكات — PractiMed'
+      },
+      {
+        path: 'articles',
+        loadComponent: () => import('./features/admin/articles.component').then((m) => m.AdminArticlesComponent),
+        title: 'المقالات — PractiMed'
+      },
+      {
+        path: 'team',
+        loadComponent: () => import('./features/admin/team.component').then((m) => m.AdminTeamComponent),
+        title: 'فريق الإدارة — PractiMed'
+      },
+      {
+        path: 'audit',
+        loadComponent: () => import('./features/admin/audit.component').then((m) => m.AdminAuditComponent),
+        title: 'سجل العمليات — PractiMed'
       }
     ]
   },

@@ -35,6 +35,9 @@ import { ProviderAuthService } from '../../core/provider/provider-auth.service';
             <a routerLink="/provider/facility" routerLinkActive="is-active">الملف التعريفي</a>
             <a routerLink="/provider/equipment" routerLinkActive="is-active">الأجهزة</a>
             <a routerLink="/provider/training" routerLinkActive="is-active">فرص التدريب</a>
+            <a routerLink="/provider/plan" routerLinkActive="is-active">الباقة</a>
+            <a routerLink="/provider/articles" routerLinkActive="is-active">المقالات</a>
+            <a routerLink="/provider/analytics" routerLinkActive="is-active">الإحصائيات</a>
             <a routerLink="/provider/account" routerLinkActive="is-active">الحساب</a>
           </div>
         </nav>

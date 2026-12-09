@@ -44,6 +44,9 @@
           </div>
           <div>
             <div class="pm-badges-row">
+              @if (fac.isGold) {
+                <span class="pm-badge pm-badge--gold">Gold</span>
+              }
               <h1 class="text-headline-md">{{ fac.nameAr }}</h1>
               <span class="pm-badge pm-badge--blue">{{ fac.facilityTypeNameAr }}</span>
               @if (fac.isDemoData) {

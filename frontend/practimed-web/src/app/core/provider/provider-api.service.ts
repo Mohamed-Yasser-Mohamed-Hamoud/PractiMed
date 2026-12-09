@@ -11,7 +11,11 @@ import {
   ProviderFacilityUpdate,
   TrainingDetail,
   TrainingListItem,
-  TrainingUpsert
+  TrainingUpsert,
+  ProviderAnalytics,
+  ProviderArticle,
+  ProviderArticleUpsert,
+  ProviderPlan
 } from './provider.models';
 
 /** Everything under /api/provider except authentication, which lives in ProviderAuthService. */
@@ -101,5 +105,44 @@ export class ProviderApiService {
     form.append('file', file);
     form.append('altText', altText);
     return this.http.post<{ id: number; imageUrl: string }>(url, form, { withCredentials: true });
+  }
+
+  getPlan(): Observable<ProviderPlan> {
+    return this.http.get<ProviderPlan>(`${this.base}/plan`, { withCredentials: true });
+  }
+
+  getAnalytics(range: '7' | '30' | 'all'): Observable<ProviderAnalytics> {
+    return this.http.get<ProviderAnalytics>(`${this.base}/analytics`, {
+      params: { range },
+      withCredentials: true
+    });
+  }
+
+  listArticles(): Observable<ProviderArticle[]> {
+    return this.http.get<ProviderArticle[]>(`${this.base}/articles`, { withCredentials: true });
+  }
+
+  createArticle(body: ProviderArticleUpsert): Observable<ProviderArticle> {
+    return this.http.post<ProviderArticle>(`${this.base}/articles`, body, { withCredentials: true });
+  }
+
+  updateArticle(id: number, body: ProviderArticleUpsert): Observable<ProviderArticle> {
+    return this.http.put<ProviderArticle>(`${this.base}/articles/${id}`, body, { withCredentials: true });
+  }
+
+  submitArticle(id: number): Observable<ProviderArticle> {
+    return this.http.post<ProviderArticle>(`${this.base}/articles/${id}/submit`, {}, { withCredentials: true });
+  }
+
+  deleteArticle(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/articles/${id}`, { withCredentials: true });
+  }
+
+  setPromotion(trainingId: number, isPromoted: boolean): Observable<{ id: number; isPromoted: boolean; maxPromoted: number }> {
+    return this.http.put<{ id: number; isPromoted: boolean; maxPromoted: number }>(
+      `${this.base}/training/${trainingId}/promotion`,
+      { isPromoted },
+      { withCredentials: true }
+    );
   }
 }

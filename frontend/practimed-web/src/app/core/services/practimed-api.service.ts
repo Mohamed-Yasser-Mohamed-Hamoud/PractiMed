@@ -12,6 +12,8 @@ import {
   Governorate,
   HomeOverview,
   PagedResult,
+  PublicArticle,
+  PublicArticleDetail,
   SearchFilters,
   SearchResultItem,
   Specialty,
@@ -87,5 +89,15 @@ export class PractiMedApiService {
 
   getTrainingById(id: number): Observable<TrainingDetail> {
     return this.http.get<TrainingDetail>(`${this.baseUrl}/training/${id}`);
+  }
+
+  /** Published articles from Gold providers. They stay readable after a plan lapses. */
+  getArticles(q = ''): Observable<PagedResult<PublicArticle>> {
+    const params = q ? { q } : undefined;
+    return this.http.get<PagedResult<PublicArticle>>(`${this.baseUrl}/articles`, { params });
+  }
+
+  getArticle(slug: string): Observable<PublicArticleDetail> {
+    return this.http.get<PublicArticleDetail>(`${this.baseUrl}/articles/${encodeURIComponent(slug)}`);
   }
 }
