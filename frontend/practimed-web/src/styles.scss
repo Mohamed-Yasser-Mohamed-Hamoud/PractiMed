@@ -1007,11 +1007,41 @@ textarea:focus-visible,
 }
 
 .pm-admin-auth {
+  position: relative;
   min-height: 100vh;
   display: grid;
   place-items: center;
   padding: var(--pm-gutter-lg);
   background: var(--pm-surface-container-low);
+}
+
+.pm-admin-auth__top {
+  position: absolute;
+  inset-block-start: var(--pm-gutter-lg);
+  inset-inline-end: var(--pm-gutter-lg);
+}
+
+.pm-admin-auth__forgot {
+  align-self: flex-start;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pm-primary);
+  text-decoration: none;
+}
+
+.pm-admin-auth__forgot:hover {
+  text-decoration: underline;
+}
+
+.pm-admin-auth__routes {
+  margin: 0;
+  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--pm-on-surface-variant);
 }
 
 .pm-admin-auth__card {

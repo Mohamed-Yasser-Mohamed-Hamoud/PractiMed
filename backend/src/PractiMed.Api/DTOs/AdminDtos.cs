@@ -232,3 +232,21 @@ public record AdminStudentRowDto(
     bool IsActive,
     DateTime CreatedAt
 );
+
+public record AdminRecoveryStatusDto(bool RecoveryConfigured, int ActiveAdminCount);
+
+public class AdminRecoveryRequest
+{
+    [Required(ErrorMessage = "البريد الإلكتروني مطلوب.")]
+    [EmailAddress(ErrorMessage = "صيغة البريد الإلكتروني غير صحيحة.")]
+    public string Email { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "مفتاح الاستعادة مطلوب.")]
+    public string RecoveryKey { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "كلمة المرور الجديدة مطلوبة.")]
+    public string NewPassword { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "تأكيد كلمة المرور مطلوب.")]
+    public string ConfirmPassword { get; set; } = string.Empty;
+}

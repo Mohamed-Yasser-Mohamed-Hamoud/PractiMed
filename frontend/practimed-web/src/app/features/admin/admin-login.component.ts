@@ -3,14 +3,16 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AdminAuthService } from '../../core/admin/admin-auth.service';
 import { describeHttpError } from '../../core/http-error';
+import { LangSwitchComponent } from '../../shared/components/lang-switch/lang-switch.component';
 
 /** Sign-in for the admin panel. There is no registration link on purpose: accounts are created by a Super Admin. */
 @Component({
   selector: 'app-admin-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, LangSwitchComponent],
   template: `
     <section class="pm-admin-auth">
+      <div class="pm-admin-auth__top"><app-lang-switch /></div>
       <form class="pm-card pm-admin-auth__card" [formGroup]="form" (ngSubmit)="submit()">
         <div class="pm-admin-auth__head">
           <img
@@ -40,6 +42,8 @@ import { describeHttpError } from '../../core/http-error';
             </button>
           </div>
         </label>
+
+        <a routerLink="/admin/forgot-password" class="pm-admin-auth__forgot">نسيت كلمة المرور؟</a>
 
         @if (error()) {
           <p class="pm-alert pm-alert--error">{{ error() }}</p>

@@ -165,6 +165,12 @@ export const routes: Routes = [
     title: 'دخول الإدارة — PractiMed'
   },
   {
+    path: 'admin/forgot-password',
+    loadComponent: () =>
+      import('./features/admin/admin-forgot-password.component').then((m) => m.AdminForgotPasswordComponent),
+    title: 'استعادة كلمة المرور — PractiMed'
+  },
+  {
     path: 'admin',
     canActivate: [adminAuthGuard],
     loadComponent: () => import('./features/admin/admin-shell.component').then((m) => m.AdminShellComponent),

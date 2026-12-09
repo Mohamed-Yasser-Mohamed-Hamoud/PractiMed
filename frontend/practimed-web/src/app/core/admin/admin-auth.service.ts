@@ -50,6 +50,30 @@ export class AdminAuthService {
       }));
   }
 
+  /** Whether the operator recovery key is configured on the server, plus how many admin accounts exist. */
+  recoveryStatus(): Observable<{ recoveryConfigured: boolean; activeAdminCount: number }> {
+    return this.http.get<{ recoveryConfigured: boolean; activeAdminCount: number }>(
+      `${this.base}/recovery`,
+      { withCredentials: true }
+    );
+  }
+
+  /** Sets a new password with the operator recovery key. The antiforgery header comes from the interceptor. */
+  recover(
+    email: string,
+    recoveryKey: string,
+    newPassword: string,
+    confirmPassword: string
+  ): Observable<{ recovered: boolean }> {
+    return this.http
+      .post<{ recovered: boolean }>(
+        `${this.base}/recover`,
+        { email, recoveryKey, newPassword, confirmPassword },
+        { withCredentials: true }
+      )
+      .pipe(tap(() => this.invalidateCsrf()));
+  }
+
   logout(): Observable<void> {
     return this.http
       .post<void>(`${this.base}/logout`, {}, { withCredentials: true })
