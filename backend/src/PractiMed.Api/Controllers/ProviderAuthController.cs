@@ -392,19 +392,45 @@ public class ProviderAuthController : ControllerBase
         return NoContent();
     }
 
-    private Task SignInAsync(User user, string roleName)
+    /// <summary>
+    /// Every role this account holds: the one on its row plus any active grant. A student who adds a
+    /// facility signs in once and reaches both areas; no second account, no second cookie.
+    /// </summary>
+    private async Task<List<string>> RolesForAsync(User user, string baseRole)
     {
+        var roles = new List<string> { baseRole };
+        var granted = await _db.UserRoleGrants
+            .AsNoTracking()
+            .Where(g => g.UserId == user.Id && g.RevokedAt == null)
+            .Select(g => g.Role.Name)
+            .ToListAsync();
+        foreach (var role in granted)
+        {
+            if (!roles.Contains(role))
+            {
+                roles.Add(role);
+            }
+        }
+        return roles;
+    }
+
+    private async Task SignInAsync(User user, string roleName)
+    {
+        var roles = await RolesForAsync(user, roleName);
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(ClaimTypes.Name, user.FullName),
             new(ClaimTypes.Email, user.Email),
-            new(ClaimTypes.Role, roleName),
             new("sstamp", user.SecurityStamp ?? string.Empty)
         };
+        foreach (var role in roles)
+        {
+            claims.Add(new Claim(ClaimTypes.Role, role));
+        }
 
         var identity = new ClaimsIdentity(claims, Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme);
-        return HttpContext.SignInAsync(
+        await HttpContext.SignInAsync(
             Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(identity));
     }

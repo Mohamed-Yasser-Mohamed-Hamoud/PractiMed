@@ -35,6 +35,7 @@ public class PractiMedDbContext : DbContext
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<PlatformSetting> PlatformSettings => Set<PlatformSetting>();
     public DbSet<PaymentRequest> PaymentRequests => Set<PaymentRequest>();
+    public DbSet<UserRoleGrant> UserRoleGrants => Set<UserRoleGrant>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -47,6 +48,19 @@ public class PractiMedDbContext : DbContext
             e.Property(x => x.Name).HasMaxLength(50).IsRequired();
             e.Property(x => x.Description).HasMaxLength(200);
             e.HasIndex(x => x.Name).IsUnique();
+        });
+
+        modelBuilder.Entity<UserRoleGrant>(e =>
+        {
+            e.ToTable("UserRoleGrants");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.GrantedAt).IsRequired();
+            e.HasOne(x => x.User).WithMany(u => u.RoleGrants).HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Role).WithMany().HasForeignKey(x => x.RoleId)
+                .OnDelete(DeleteBehavior.Restrict);
+            // One active grant per role per account; a revoked row stays as history.
+            e.HasIndex(x => new { x.UserId, x.RoleId }).IsUnique().HasFilter("[RevokedAt] IS NULL");
         });
 
         modelBuilder.Entity<User>(e =>

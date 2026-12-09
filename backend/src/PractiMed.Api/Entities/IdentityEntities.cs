@@ -25,4 +25,22 @@ public class User
 
     public Role Role { get; set; } = null!;
     public ICollection<Facility> OwnedFacilities { get; set; } = new List<Facility>();
+    public ICollection<UserRoleGrant> RoleGrants { get; set; } = new List<UserRoleGrant>();
+}
+
+/// <summary>
+/// A second role held by an existing account. A student who adds a facility keeps the student role
+/// and gains the provider one, so his profile, comments and ratings stay his own record.
+/// </summary>
+public class UserRoleGrant
+{
+    public int Id { get; set; }
+    public int UserId { get; set; }
+    public int RoleId { get; set; }
+    public DateTime GrantedAt { get; set; } = DateTime.UtcNow;
+    public int? GrantedByUserId { get; set; }
+    public DateTime? RevokedAt { get; set; }
+
+    public User User { get; set; } = null!;
+    public Role Role { get; set; } = null!;
 }
