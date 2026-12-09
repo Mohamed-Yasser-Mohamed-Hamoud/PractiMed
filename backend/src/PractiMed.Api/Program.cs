@@ -1,6 +1,7 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using PractiMed.Api.Entities;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -64,6 +65,36 @@ builder.Services.AddDbContext<PractiMedDbContext>(options =>
         options.UseSqlServer(connectionString!);
     }
 });
+
+// Provider sessions must outlive an app-pool recycle. The data protection key ring lives outside the
+// deployed content root, beside the uploads folder and resolved the same way, so a restart or a deploy
+// no longer signs every provider out. If that folder cannot be written the app still starts, on
+// ephemeral keys, and says so in the log rather than dying: the same treatment as the upload probe.
+var keysPathSetting = builder.Configuration["DataProtection:KeysPath"];
+if (string.IsNullOrWhiteSpace(keysPathSetting))
+{
+    keysPathSetting = Path.Combine("..", "private", "keys");
+}
+
+var keysPath = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, keysPathSetting));
+string? keysError = null;
+try
+{
+    Directory.CreateDirectory(keysPath);
+    var probePath = Path.Combine(keysPath, $"probe-{Guid.NewGuid():N}.tmp");
+    File.WriteAllText(probePath, "probe");
+    File.Delete(probePath);
+}
+catch (Exception ex)
+{
+    keysError = $"{ex.GetType().Name}: {ex.Message}";
+}
+
+var dataProtection = builder.Services.AddDataProtection().SetApplicationName("PractiMed");
+if (keysError is null)
+{
+    dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+}
 
 // Cookie authentication for the provider portal. The public site stays anonymous: no cookie is
 // issued until someone signs in, and no public endpoint ever asks for one.
@@ -247,6 +278,19 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 var app = builder.Build();
+
+// One line, always, so the hosting panel shows where the key ring is and whether it survived.
+if (keysError is null)
+{
+    app.Logger.LogInformation("Data protection keys: {KeysPath}", keysPath);
+}
+else
+{
+    app.Logger.LogError(
+        "Data protection keys could not be stored at {KeysPath} ({KeysError}); running on ephemeral keys, so every provider session ends when the app restarts.",
+        keysPath,
+        keysError);
+}
 
 if (connectionStringMissing)
 {
