@@ -1745,3 +1745,11 @@ textarea:focus-visible,
 .pm-admin__brand .pm-admin__side-title {
   padding: 0;
 }
+
+/* The language switch belongs with the card on the admin sign-in screen: with the site header gone
+   there is no bar to sit in, and it must not float in an empty corner. */
+.pm-admin-auth__cardtop {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}

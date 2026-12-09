@@ -13,8 +13,8 @@ import { LangSwitchComponent } from '../../shared/components/lang-switch/lang-sw
   imports: [ReactiveFormsModule, RouterLink, LangSwitchComponent, AuthTabsComponent],
   template: `
     <section class="pm-admin-auth">
-      <div class="pm-admin-auth__top"><app-lang-switch /></div>
       <form class="pm-card pm-admin-auth__card" [formGroup]="form" (ngSubmit)="submit()">
+        <div class="pm-admin-auth__cardtop"><app-lang-switch /></div>
         <app-auth-tabs mode="login" active="admin" />
         <div class="pm-admin-auth__head">
           <img
