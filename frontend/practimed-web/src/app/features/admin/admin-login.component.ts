@@ -90,7 +90,7 @@ export class AdminLoginComponent {
     this.auth.login(email!, password!).subscribe({
       next: () => {
         this.busy.set(false);
-        this.router.navigateByUrl('/admin');
+        this.router.navigateByUrl('/admin', { replaceUrl: true });
       },
       error: (err: unknown) => {
         this.busy.set(false);

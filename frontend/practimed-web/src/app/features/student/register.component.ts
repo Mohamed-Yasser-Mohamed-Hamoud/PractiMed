@@ -5,7 +5,8 @@ import { StudentAuthService } from '../../core/student/student-auth.service';
 import { ACADEMIC_YEARS } from '../../core/student/student.models';
 import { AuthTabsComponent } from '../../shared/components/auth-tabs/auth-tabs.component';
 import { GoogleButtonComponent } from '../../shared/components/google-button/google-button.component';
-import { accountConflict, conflictAccountType } from '../../shared/account-conflict';
+import { AccountConflict, accountConflict, conflictAccountType } from '../../shared/account-conflict';
+import { fieldErrors, formFailureMessage } from '../../shared/form-errors';
 import { environment } from '../../../environments/environment';
 
 @Component({
@@ -28,35 +29,53 @@ import { environment } from '../../../environments/environment';
         <p class="pm-auth__hint">
           حساب واحد يكفي: المنشآت التي تتعامل معها تسجّل تقييمها على ملفك، وتظهر لك هنا.
           لا يوجد كود تحقق، فقط بريد إلكتروني وكلمة مرور.
+          الحقول المعلَّمة بـ <span class="pm-field__req">*</span> مطلوبة، والقواعد مكتوبة تحت كل حقل.
         </p>
 
         <div class="pm-grid pm-grid--2">
           <label class="pm-field">
-            <span>الاسم الكامل</span>
+            <span>الاسم الكامل <span class="pm-field__req" aria-hidden="true">*</span></span>
             <input type="text" formControlName="fullName" autocomplete="name" />
+            <small class="pm-field__hint">{{ hint('fullName') }}</small>
+            @if (fieldError('fullName'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field">
-            <span>البريد الإلكتروني</span>
+            <span>البريد الإلكتروني <span class="pm-field__req" aria-hidden="true">*</span></span>
             <input type="email" formControlName="email" autocomplete="email" dir="ltr" />
+            <small class="pm-field__hint">{{ hint('email') }}</small>
+            @if (fieldError('email'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field">
-            <span>رقم الموبايل</span>
+            <span>رقم الموبايل <span class="pm-field__req" aria-hidden="true">*</span></span>
             <input type="tel" formControlName="phoneNumber" autocomplete="tel" dir="ltr" />
+            <small class="pm-field__hint">{{ hint('phoneNumber') }}</small>
+            @if (fieldError('phoneNumber'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field">
-            <span>الجامعة</span>
+            <span>الجامعة <span class="pm-field__req" aria-hidden="true">*</span></span>
             <input type="text" formControlName="university" />
+            <small class="pm-field__hint">{{ hint('university') }}</small>
+            @if (fieldError('university'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field">
-            <span>السنة الدراسية</span>
+            <span>السنة الدراسية <span class="pm-field__req" aria-hidden="true">*</span></span>
             <select formControlName="academicYear">
               @for (year of years; track year.value) {
                 <option [ngValue]="year.value">{{ year.label }}</option>
               }
             </select>
+            <small class="pm-field__hint">{{ hint('academicYear') }}</small>
           </label>
           <label class="pm-field">
-            <span>كلمة المرور</span>
+            <span>كلمة المرور <span class="pm-field__req" aria-hidden="true">*</span></span>
             <div class="pm-password">
             <input [type]="showPw() ? 'text' : 'password'" formControlName="password" autocomplete="new-password" dir="ltr" />
             <button type="button" class="pm-password__eye" (click)="showPw.set(!showPw())"
@@ -64,9 +83,13 @@ import { environment } from '../../../environments/environment';
               <span class="material-symbols-outlined" aria-hidden="true">{{ showPw() ? 'visibility_off' : 'visibility' }}</span>
             </button>
           </div>
+            <small class="pm-field__hint">{{ hint('password') }}</small>
+            @if (fieldError('password'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
           <label class="pm-field">
-            <span>تأكيد كلمة المرور</span>
+            <span>تأكيد كلمة المرور <span class="pm-field__req" aria-hidden="true">*</span></span>
             <div class="pm-password">
             <input [type]="showConfirm() ? 'text' : 'password'" formControlName="confirmPassword" autocomplete="new-password" dir="ltr" />
             <button type="button" class="pm-password__eye" (click)="showConfirm.set(!showConfirm())"
@@ -74,6 +97,10 @@ import { environment } from '../../../environments/environment';
               <span class="material-symbols-outlined" aria-hidden="true">{{ showConfirm() ? 'visibility_off' : 'visibility' }}</span>
             </button>
           </div>
+            <small class="pm-field__hint">{{ hint('confirmPassword') }}</small>
+            @if (fieldError('confirmPassword'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
           </label>
         </div>
 
@@ -84,7 +111,9 @@ import { environment } from '../../../environments/environment';
         @if (accountHint(); as hint) {
           <p class="pm-alert pm-alert--info">
             {{ hint.text }}
-            <a [routerLink]="hint.href">{{ hint.label }}</a>
+            @if (hint.href) {
+              <a [routerLink]="hint.href">{{ hint.label }}</a>
+            }
           </p>
         }
 
@@ -114,13 +143,43 @@ export class StudentRegisterComponent {
   readonly years = ACADEMIC_YEARS;
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
-  readonly accountHint = signal<{ text: string; href: string; label: string } | null>(null);
+  readonly accountHint = signal<AccountConflict | null>(null);
+  /** What the API said about each field, so the person sees the rule he broke, not a bare 400. */
+  readonly serverErrors = signal<Record<string, string>>({});
+
+  /** The rules, written on the form instead of hidden on the server. */
+  private readonly rules: Record<string, { hint: string; error: string }> = {
+    fullName: { hint: 'مطلوب · ٣ أحرف على الأقل', error: 'اكتب الاسم الكامل، ٣ أحرف على الأقل.' },
+    email: { hint: 'مطلوب · مثل name@example.com', error: 'اكتب بريداً إلكترونياً صحيحاً.' },
+    phoneNumber: { hint: 'مطلوب · رقم الموبايل بصيغة ٠١xxxxxxxxx', error: 'اكتب رقم موبايل صحيح.' },
+    university: { hint: 'مطلوب · اسم الجامعة', error: 'اكتب اسم الجامعة.' },
+    academicYear: { hint: 'مطلوب · اختر السنة الدراسية', error: 'اختر السنة الدراسية.' },
+    password: { hint: 'مطلوب · ٨ أحرف على الأقل', error: 'كلمة المرور ٨ أحرف على الأقل.' },
+    confirmPassword: { hint: 'مطلوب · نفس كلمة المرور', error: 'أعد كتابة كلمة المرور كما هي.' }
+  };
+
+  hint(name: string): string {
+    return this.rules[name]?.hint ?? '';
+  }
+
+  /** The message under one field: what the server said first, then the rule the local form caught. */
+  fieldError(name: string): string | null {
+    const fromServer = this.serverErrors()[name];
+    if (fromServer) {
+      return fromServer;
+    }
+    const control = this.form.get(name);
+    if (!control || !control.invalid || !control.touched) {
+      return null;
+    }
+    return this.rules[name]?.error ?? 'راجع هذا الحقل.';
+  }
 
   constructor() {
     // Google sends the browser back here when it could not sign the person in.
     const google = this.route.snapshot.queryParamMap.get('google');
     if (google === 'account') {
-      this.accountHint.set(accountConflict(this.route.snapshot.queryParamMap.get('as')));
+      this.accountHint.set(accountConflict(this.route.snapshot.queryParamMap.get('as'), 'student'));
     } else if (google === 'failed') {
       this.error.set('تعذّر إكمال الدخول بجوجل. حاول مرة أخرى.');
     }
@@ -145,17 +204,20 @@ export class StudentRegisterComponent {
     const value = this.form.getRawValue();
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.error.set('أكمل الحقول المطلوبة. كلمة المرور ٨ أحرف على الأقل.');
       return;
     }
 
     if (value.password !== value.confirmPassword) {
-      this.error.set('كلمتا المرور غير متطابقتين.');
+      this.serverErrors.update((current) => ({
+        ...current,
+        confirmPassword: 'كلمتا المرور غير متطابقتين.'
+      }));
       return;
     }
 
     this.busy.set(true);
     this.error.set(null);
+    this.serverErrors.set({});
     this.auth
       .register({
         fullName: value.fullName,
@@ -173,10 +235,26 @@ export class StudentRegisterComponent {
         },
         error: (response) => {
           this.busy.set(false);
+          if (response?.status === 409) {
+            this.error.set('هذا البريد الإلكتروني مسجّل بالفعل. جرّب تسجيل الدخول.');
+            return;
+          }
+
+          const fromServer = fieldErrors(response);
+          const owned = Object.keys(fromServer).filter((key) => this.form.contains(key));
+          const orphan = Object.entries(fromServer).filter(([key]) => !this.form.contains(key));
+
+          this.serverErrors.set(fromServer);
+          this.form.markAllAsTouched();
+
+          if (owned.length > 0) {
+            this.error.set(null);
+            return;
+          }
+
           this.error.set(
-            response?.status === 409
-              ? 'هذا البريد الإلكتروني مسجّل بالفعل. جرّب تسجيل الدخول.'
-              : 'تعذّر إنشاء الحساب. راجع البيانات وحاول مرة أخرى.'
+            orphan[0]?.[1] ??
+              formFailureMessage(response, 'تعذّر إنشاء الحساب الآن. راجع البيانات وحاول مرة أخرى.')
           );
         }
       });
@@ -197,7 +275,7 @@ export class StudentRegisterComponent {
         this.busy.set(false);
         const conflict = conflictAccountType(response);
         if (conflict) {
-          this.accountHint.set(accountConflict(conflict));
+          this.accountHint.set(accountConflict(conflict, 'student'));
           return;
         }
         this.error.set(response?.error?.detail ?? 'تعذّر الدخول بجوجل. حاول مرة أخرى.');

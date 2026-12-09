@@ -1,8 +1,6 @@
 <div class="pm-shell" [class.pm-shell--portal]="isPortal()">
   <a class="pm-skip-link" href="#main-content">تخطي إلى المحتوى الرئيسي</a>
-  @if (!isPortal()) {
-    <app-header />
-  }
+  <app-header />
   <main id="main-content" class="pm-shell__main" tabindex="-1">
     <router-outlet />
   </main>

@@ -22,7 +22,14 @@ export const adminAuthGuard: CanActivateFn = (_route, state) => {
 export const adminGuestGuard: CanActivateFn = () => {
   const auth = inject(AdminAuthService);
   const router = inject(Router);
-  return auth.signedIn() ? router.createUrlTree(['/admin']) : true;
+  if (auth.signedIn()) {
+    return router.createUrlTree(['/admin']);
+  }
+
+  return auth.loadMe().pipe(
+    map(() => router.createUrlTree(['/admin'])),
+    catchError(() => of(true))
+  );
 };
 
 /**

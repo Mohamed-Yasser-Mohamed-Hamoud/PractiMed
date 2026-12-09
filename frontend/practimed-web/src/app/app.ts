@@ -30,16 +30,11 @@ export class App {
    * site header, which also puts a public sign-in and search in front of a staff-only area.
    */
   readonly isPortal = computed(() => {
+    // One design across the whole site: the public header stays on every page, including the
+    // student and provider areas. Only the admin panel is a bare layout (sidebar under the same
+    // header), so it drops the footer to keep the sidebar full height.
     const url = this.url().split('?')[0].split('#')[0];
-    if (url.startsWith('/provider') || url.startsWith('/admin')) {
-      return true;
-    }
-
-    // The signed-in student area brings its own bar, exactly like the provider portal. The student
-    // sign-in and register pages are public pages and keep the public header.
-    const isStudentArea = url === '/student' || url.startsWith('/student/');
-    const isStudentPublic = url.startsWith('/student/login') || url.startsWith('/student/register');
-    return isStudentArea && !isStudentPublic;
+    return url.startsWith('/admin');
   });
 
   constructor() {

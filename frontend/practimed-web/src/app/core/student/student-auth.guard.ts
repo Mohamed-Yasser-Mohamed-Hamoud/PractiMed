@@ -22,5 +22,14 @@ export const studentAuthGuard: CanActivateFn = (_route, state) => {
 export const studentGuestGuard: CanActivateFn = () => {
   const auth = inject(StudentAuthService);
   const router = inject(Router);
-  return auth.signedIn() ? router.createUrlTree(['/student']) : true;
+  if (auth.signedIn()) {
+    return router.createUrlTree(['/student']);
+  }
+
+  // A page load can reach here with a live session cookie but a cold signal, for example straight
+  // after the Google redirect. Ask the API once and leave the sign-in page instead of showing it.
+  return auth.loadMe().pipe(
+    map(() => router.createUrlTree(['/student'])),
+    catchError(() => of(true))
+  );
 };

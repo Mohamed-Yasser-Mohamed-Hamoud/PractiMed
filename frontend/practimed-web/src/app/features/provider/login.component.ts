@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProviderAuthService } from '../../core/provider/provider-auth.service';
 import { AuthTabsComponent } from '../../shared/components/auth-tabs/auth-tabs.component';
 import { GoogleButtonComponent } from '../../shared/components/google-button/google-button.component';
-import { accountConflict, conflictAccountType } from '../../shared/account-conflict';
+import { AccountConflict, accountConflict, conflictAccountType } from '../../shared/account-conflict';
 import { environment } from '../../../environments/environment';
 
 @Component({
@@ -49,7 +49,9 @@ import { environment } from '../../../environments/environment';
         @if (accountHint(); as hint) {
           <p class="pm-alert pm-alert--info">
             {{ hint.text }}
-            <a [routerLink]="hint.href">{{ hint.label }}</a>
+            @if (hint.href) {
+              <a [routerLink]="hint.href">{{ hint.label }}</a>
+            }
           </p>
         }
 
@@ -77,13 +79,13 @@ export class ProviderLoginComponent {
 
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
-  readonly accountHint = signal<{ text: string; href: string; label: string } | null>(null);
+  readonly accountHint = signal<AccountConflict | null>(null);
 
   constructor() {
     // Google sends the browser back here when it could not sign the person in.
     const google = this.route.snapshot.queryParamMap.get('google');
     if (google === 'account') {
-      this.accountHint.set(accountConflict(this.route.snapshot.queryParamMap.get('as')));
+      this.accountHint.set(accountConflict(this.route.snapshot.queryParamMap.get('as'), 'provider'));
     } else if (google === 'failed') {
       this.error.set('تعذّر إكمال الدخول بجوجل. حاول مرة أخرى.');
     }
@@ -106,7 +108,7 @@ export class ProviderLoginComponent {
     this.auth.login(email, password).subscribe({
       next: () => {
         this.busy.set(false);
-        this.router.navigateByUrl('/provider');
+        this.router.navigateByUrl('/provider', { replaceUrl: true });
       },
       error: (response) => {
         this.busy.set(false);
@@ -126,13 +128,13 @@ export class ProviderLoginComponent {
     this.auth.googleSignIn(idToken).subscribe({
       next: () => {
         this.busy.set(false);
-        this.router.navigateByUrl('/provider');
+        this.router.navigateByUrl('/provider', { replaceUrl: true });
       },
       error: (response) => {
         this.busy.set(false);
         const conflict = conflictAccountType(response);
         if (conflict) {
-          this.accountHint.set(accountConflict(conflict));
+          this.accountHint.set(accountConflict(conflict, 'provider'));
           return;
         }
         this.error.set(response?.error?.detail ?? 'تعذّر الدخول بجوجل. حاول مرة أخرى.');

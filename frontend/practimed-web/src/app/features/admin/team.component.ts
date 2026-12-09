@@ -5,6 +5,7 @@ import { AdminApiService } from '../../core/admin/admin-api.service';
 import { AdminAuthService } from '../../core/admin/admin-auth.service';
 import { ADMIN_PERMISSIONS, AdminTeamMember } from '../../core/admin/admin.models';
 import { describeHttpError } from '../../core/http-error';
+import { fieldErrors, formFailureMessage } from '../../shared/form-errors';
 
 /** Admin accounts and their permissions. Only a Super Admin reaches this screen at all. */
 @Component({
@@ -24,11 +25,23 @@ import { describeHttpError } from '../../core/http-error';
       <section class="pm-card pm-card--pad">
         <h2 class="pm-card__title">إضافة مدير</h2>
         <form class="pm-admin-form" [formGroup]="form" (ngSubmit)="create()">
-          <label class="pm-field"><span>الاسم</span><input type="text" formControlName="fullName" /></label>
-          <label class="pm-field"><span>البريد الإلكتروني</span><input type="email" formControlName="email" dir="ltr" /></label>
+          <label class="pm-field">
+            <span>الاسم <span class="pm-field__req" aria-hidden="true">*</span></span>
+            <input type="text" formControlName="fullName" />
+            <small class="pm-field__hint">مطلوب · ٣ أحرف على الأقل</small>
+            @if (fieldError('fullName'); as msg) { <small class="pm-field__error">{{ msg }}</small> }
+          </label>
+          <label class="pm-field">
+            <span>البريد الإلكتروني <span class="pm-field__req" aria-hidden="true">*</span></span>
+            <input type="email" formControlName="email" dir="ltr" />
+            <small class="pm-field__hint">مطلوب · مثل name@example.com، ويجب ألا يكون مستخدماً في حساب آخر</small>
+            @if (fieldError('email'); as msg) { <small class="pm-field__error">{{ msg }}</small> }
+          </label>
           <label class="pm-field pm-field--full">
-            <span>كلمة مرور مؤقتة (١٢ حرفاً على الأقل، بحرف كبير وصغير ورقم ورمز)</span>
+            <span>كلمة مرور مؤقتة <span class="pm-field__req" aria-hidden="true">*</span></span>
             <input type="password" formControlName="password" dir="ltr" autocomplete="new-password" />
+            <small class="pm-field__hint">مطلوب · ١٢ حرفاً على الأقل، بحرف كبير وصغير ورقم ورمز</small>
+            @if (fieldError('password'); as msg) { <small class="pm-field__error">{{ msg }}</small> }
           </label>
           <fieldset class="pm-field pm-field--full">
             <span>الصلاحيات</span>
@@ -101,6 +114,8 @@ export class AdminTeamComponent implements OnInit {
   readonly draft = signal<string[]>([]);
   readonly editingId = signal<number | null>(null);
   readonly error = signal<string | null>(null);
+  /** What the API said about each field, shown under that field instead of a generic banner. */
+  readonly serverErrors = signal<Record<string, string>>({});
   readonly notice = signal<string | null>(null);
   readonly busy = signal(false);
 
@@ -109,6 +124,25 @@ export class AdminTeamComponent implements OnInit {
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(12)]]
   });
+
+  /** The message under one field: what the server said first, then the rule the local form caught. */
+  fieldError(name: string): string | null {
+    const fromServer = this.serverErrors()[name];
+    if (fromServer) {
+      return fromServer;
+    }
+    const control = this.form.get(name);
+    if (!control || !control.invalid || !control.touched) {
+      return null;
+    }
+    if (name === 'email') {
+      return 'اكتب بريداً إلكترونياً صحيحاً.';
+    }
+    if (name === 'password') {
+      return 'كلمة المرور ١٢ حرفاً على الأقل.';
+    }
+    return 'اكتب الاسم، ٣ أحرف على الأقل.';
+  }
 
   ngOnInit(): void {
     // The API refuses this screen for anyone who is not a Super Admin; without this the page
@@ -138,10 +172,12 @@ export class AdminTeamComponent implements OnInit {
 
   create(): void {
     if (this.form.invalid) {
+      this.form.markAllAsTouched();
       return;
     }
 
     this.busy.set(true);
+    this.serverErrors.set({});
     const { fullName, email, password } = this.form.getRawValue();
     this.api.createTeamMember({
       fullName: fullName!,
@@ -158,7 +194,15 @@ export class AdminTeamComponent implements OnInit {
       },
       error: (err: unknown) => {
         this.busy.set(false);
-        this.error.set(describeHttpError(err).message);
+        const fromServer = fieldErrors(err);
+        const owned = Object.keys(fromServer).filter((key) => this.form.contains(key));
+        this.serverErrors.set(fromServer);
+        this.form.markAllAsTouched();
+        if (owned.length > 0) {
+          this.error.set(null);
+          return;
+        }
+        this.error.set(formFailureMessage(err, describeHttpError(err).message));
       }
     });
   }

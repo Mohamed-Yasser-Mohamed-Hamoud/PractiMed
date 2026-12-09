@@ -2,14 +2,26 @@
  * Where to send someone whose Google email already belongs to another account type. The server marks
  * the conflict with the account type it found, so the page can name the right door instead of saying
  * "sign-in failed" to a person who simply used the wrong tab.
+ *
+ * A conflict that names the door the person is already standing on is never shown as a link: it
+ * would send them to the page they are reading. In that case the honest message is that the Google
+ * sign-in did not complete, and no link is offered.
  */
 export interface AccountConflict {
   text: string;
-  href: string;
-  label: string;
+  href?: string;
+  label?: string;
 }
 
-export function accountConflict(accountType: string | null): AccountConflict {
+export type AccountDoor = 'student' | 'provider' | 'admin';
+
+export function accountConflict(accountType: string | null, currentDoor?: AccountDoor): AccountConflict | null {
+  if (currentDoor && accountType === currentDoor) {
+    return {
+      text: 'هذا البريد مسجّل بالفعل على هذه الصفحة، لكن الدخول بجوجل لم يكتمل. جرّب مرة أخرى، أو سجّل بكلمة المرور.'
+    };
+  }
+
   switch (accountType) {
     case 'admin':
       return {

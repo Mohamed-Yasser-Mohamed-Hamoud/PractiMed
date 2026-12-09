@@ -22,5 +22,12 @@ export const providerAuthGuard: CanActivateFn = (_route, state) => {
 export const providerGuestGuard: CanActivateFn = () => {
   const auth = inject(ProviderAuthService);
   const router = inject(Router);
-  return auth.signedIn() ? router.createUrlTree(['/provider']) : true;
+  if (auth.signedIn()) {
+    return router.createUrlTree(['/provider']);
+  }
+
+  return auth.loadMe().pipe(
+    map(() => router.createUrlTree(['/provider'])),
+    catchError(() => of(true))
+  );
 };

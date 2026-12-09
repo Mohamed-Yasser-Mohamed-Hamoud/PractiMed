@@ -2,18 +2,32 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { SessionService } from '../session/session.service';
 import { AdminMe } from './admin.models';
 
 /** Session state for the admin panel: the cookie is httpOnly, so only the identity is kept here. */
 @Injectable({ providedIn: 'root' })
 export class AdminAuthService {
   private readonly http = inject(HttpClient);
+  private readonly session = inject(SessionService);
   private readonly base = `${environment.apiBaseUrl}/admin/auth`;
 
   readonly me = signal<AdminMe | null>(null);
   readonly signedIn = computed(() => this.me() !== null);
   readonly isSuperAdmin = computed(() => this.me()?.isSuperAdmin === true);
   private csrfToken: string | null = null;
+
+  /** One session cookie is shared by the three doors, so the last door to confirm owns the header. */
+  private accept(me: AdminMe): void {
+    this.me.set(me);
+    this.session.set({
+      userId: me.userId,
+      fullName: me.fullName,
+      role: 'Admin',
+      facilityName: null
+    });
+    this.invalidateCsrf();
+  }
 
   can(permission: string): boolean {
     const me = this.me();
@@ -44,10 +58,7 @@ export class AdminAuthService {
   login(email: string, password: string): Observable<AdminMe> {
     return this.http
       .post<AdminMe>(`${this.base}/login`, { email, password }, { withCredentials: true })
-      .pipe(tap((me) => {
-        this.me.set(me);
-        this.invalidateCsrf();
-      }));
+      .pipe(tap((me) => this.accept(me)));
   }
 
   /** Whether the operator recovery key is configured on the server, plus how many admin accounts exist. */
@@ -79,6 +90,7 @@ export class AdminAuthService {
       .post<void>(`${this.base}/logout`, {}, { withCredentials: true })
       .pipe(tap(() => {
         this.me.set(null);
+        this.session.clear();
         this.invalidateCsrf();
       }));
   }
@@ -86,7 +98,7 @@ export class AdminAuthService {
   loadMe(): Observable<AdminMe> {
     return this.http
       .get<AdminMe>(`${this.base}/me`, { withCredentials: true })
-      .pipe(tap((me) => this.me.set(me)));
+      .pipe(tap((me) => this.accept(me)));
   }
 
   clear(): void {

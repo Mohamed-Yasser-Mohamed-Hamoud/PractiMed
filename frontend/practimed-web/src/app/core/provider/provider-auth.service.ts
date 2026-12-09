@@ -3,6 +3,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { CsrfService } from '../csrf/csrf.service';
+import { SessionService } from '../session/session.service';
 import { ProviderMe, RegisterProvider } from './provider.models';
 
 /**
@@ -14,36 +15,40 @@ import { ProviderMe, RegisterProvider } from './provider.models';
 export class ProviderAuthService {
   private readonly http = inject(HttpClient);
   private readonly csrf = inject(CsrfService);
+  private readonly session = inject(SessionService);
   private readonly base = `${environment.apiBaseUrl}/provider/auth`;
 
   readonly me = signal<ProviderMe | null>(null);
   readonly signedIn = computed(() => this.me() !== null);
 
+  /** One session cookie is shared by the three doors, so the last door to confirm owns the header. */
+  private accept(me: ProviderMe): void {
+    this.me.set(me);
+    this.session.set({
+      userId: me.id,
+      fullName: me.fullName,
+      role: 'Provider',
+      facilityName: me.facility?.nameAr ?? null
+    });
+    this.csrf.invalidate();
+  }
+
   register(body: RegisterProvider): Observable<ProviderMe> {
     return this.http
       .post<ProviderMe>(`${this.base}/register`, body, { withCredentials: true })
-      .pipe(tap((me) => {
-        this.me.set(me);
-        this.csrf.invalidate();
-      }));
+      .pipe(tap((me) => this.accept(me)));
   }
 
   googleSignIn(idToken: string): Observable<ProviderMe> {
     return this.http
       .post<ProviderMe>(`${this.base}/google`, { idToken }, { withCredentials: true })
-      .pipe(tap((me) => {
-        this.me.set(me);
-        this.csrf.invalidate();
-      }));
+      .pipe(tap((me) => this.accept(me)));
   }
 
   login(email: string, password: string): Observable<ProviderMe> {
     return this.http
       .post<ProviderMe>(`${this.base}/login`, { email, password }, { withCredentials: true })
-      .pipe(tap((me) => {
-        this.me.set(me);
-        this.csrf.invalidate();
-      }));
+      .pipe(tap((me) => this.accept(me)));
   }
 
   changePassword(currentPassword: string, newPassword: string): Observable<void> {
@@ -57,6 +62,7 @@ export class ProviderAuthService {
       .post<void>(`${this.base}/logout`, {}, { withCredentials: true })
       .pipe(tap(() => {
         this.me.set(null);
+        this.session.clear();
         this.csrf.invalidate();
       }));
   }
@@ -64,7 +70,7 @@ export class ProviderAuthService {
   loadMe(): Observable<ProviderMe> {
     return this.http
       .get<ProviderMe>(`${this.base}/me`, { withCredentials: true })
-      .pipe(tap((me) => this.me.set(me)));
+      .pipe(tap((me) => this.accept(me)));
   }
 
   clear(): void {
