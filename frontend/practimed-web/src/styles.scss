@@ -346,6 +346,40 @@ textarea:focus-visible,
 }
 
 @media (max-width: 720px) {
+  /* One row for the brand and the language switch, then the account line under it. */
+  .pm-portal__bar-inner {
+    row-gap: 10px;
+  }
+
+  .pm-portal__who {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  /* Keep the account line to one line on a phone: smaller name, badge and sign-out. */
+  .pm-portal__name {
+    font-size: 13px;
+    max-width: 34vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pm-portal__who .pm-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+
+  .pm-portal__who .pm-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+    margin-inline-start: auto;
+  }
+
   .pm-portal__tabs-inner {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

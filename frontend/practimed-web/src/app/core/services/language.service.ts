@@ -19,6 +19,8 @@ const PATTERNS: Array<[RegExp, string]> = [
   [/^عرض\s+(\d+)\s+من أصل\s+(\d+)\s+نتيجة$/, 'Showing $1 of $2 results'],
   [/^(\d+)\s+نتيجة$/, '$1 results'],
   [/^(\d+)\s*\/\s*٥$/, '$1 / 5'],
+  [/^(\d{1,2}\/\d{1,2}\/\d{4})\s+إلى\s+(\d{1,2}\/\d{1,2}\/\d{4})$/, '$1 to $2'],
+  [/^الإجمالي منذ البداية\s+(\d+)$/, 'Total since launch $1'],
   [/^عرض\s+(\d+)\s+من\s+(\d+)$/, 'Showing $1 of $2'],
   [/^تقييم\s+(\d+)\s+من\s+٥$/, 'Rating $1 of 5'],
   [/^متوسط التقييم\s+([\d.]+)\s+من\s+٥$/, 'Average rating $1 of 5'],
@@ -266,6 +268,23 @@ export class LanguageService {
     const hit = EN[core];
     if (hit) {
       return lead + hit + trail;
+    }
+    // A bold label is often rendered as one text node with its colon attached, so look past it.
+    if (/[:：]$/.test(core)) {
+      const inner = this.translate(core.slice(0, -1)).trim();
+      if (inner !== core.slice(0, -1).trim()) {
+        return lead + inner + ':' + trail;
+      }
+    }
+    // "label: value" in one node: translate the label, keep the value as written.
+    const colon = core.search(/[:：]/);
+    if (colon > 0) {
+      const label = core.slice(0, colon).trim();
+      const rest = core.slice(colon + 1);
+      const labelEn = EN[label];
+      if (labelEn) {
+        return lead + labelEn + ':' + rest + trail;
+      }
     }
     for (const [pattern, replacement] of PATTERNS) {
       if (pattern.test(core)) {

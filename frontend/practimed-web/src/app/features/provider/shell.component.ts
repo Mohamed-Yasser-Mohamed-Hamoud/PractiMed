@@ -17,6 +17,8 @@ import { LangSwitchComponent } from '../../shared/components/lang-switch/lang-sw
             <span>PractiMed</span>
           </a>
 
+          <app-lang-switch [onDark]="true" />
+
           <div class="pm-portal__who">
             @if (auth.me(); as me) {
               <span class="pm-portal__name">{{ me.fullName }}</span>
@@ -26,7 +28,6 @@ import { LangSwitchComponent } from '../../shared/components/lang-switch/lang-sw
                 </span>
               }
             }
-            <app-lang-switch [onDark]="true" />
             <button type="button" class="pm-btn pm-btn--ghost" (click)="signOut()">تسجيل الخروج</button>
           </div>
         </div>
