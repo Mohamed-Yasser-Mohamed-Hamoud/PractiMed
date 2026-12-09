@@ -1724,3 +1724,24 @@ textarea:focus-visible,
   color: var(--pm-danger, #b3261e);
   font-weight: 700;
 }
+
+/* The admin panel has one bar. The mark in the sidebar points at the panel's own dashboard, so a
+   staff member has a single home while they are working in it. */
+.pm-admin__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0 14px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.pm-admin__brand img {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+}
+
+.pm-admin__brand .pm-admin__side-title {
+  padding: 0;
+}

@@ -11,7 +11,10 @@ import { adminRoleLabel } from '../../core/admin/admin-capabilities';
   template: `
     <div class="pm-admin">
       <aside class="pm-admin__side" [class.is-open]="menuOpen">
-        <p class="pm-admin__side-title">لوحة الإدارة</p>
+        <a routerLink="/admin" class="pm-admin__brand" aria-label="لوحة إدارة PractiMed">
+          <img src="/images/logo-mark-white.png" width="28" height="28" alt="" aria-hidden="true" />
+          <span class="pm-admin__side-title">لوحة الإدارة</span>
+        </a>
 
         <nav class="pm-admin__nav" aria-label="أقسام لوحة الإدارة">
           @if (auth.can('statistics.view')) {
