@@ -12,13 +12,27 @@ import { describeHttpError } from '../../core/http-error';
   template: `
     <div class="pm-page-head">
       <h1 class="pm-page-title">المقالات</h1>
-      <button type="button" class="pm-btn pm-btn--primary" (click)="startCreate()">مقال جديد</button>
+      <button
+        type="button"
+        class="pm-btn pm-btn--primary"
+        [disabled]="!isGold()"
+        [attr.aria-describedby]="isGold() ? null : 'articles-gold-only'"
+        (click)="startCreate()"
+      >
+        مقال جديد
+      </button>
     </div>
+
+    @if (!isGold()) {
+      <p class="pm-alert" id="articles-gold-only">
+        المقالات متاحة في باقة Gold فقط. يمكنك ترقية باقة منشأتك من صفحة «الباقة»، والمقالات المنشورة تبقى ظاهرة للزوار.
+      </p>
+    }
 
     @if (error()) { <p class="pm-alert pm-alert--error">{{ error() }}</p> }
     @if (notice()) { <p class="pm-alert">{{ notice() }}</p> }
 
-    @if (editing()) {
+    @if (editing() && isGold()) {
       <form class="pm-card pm-card--pad" [formGroup]="form" (ngSubmit)="save()">
         <h2 class="pm-card__title">{{ currentId() ? 'تعديل مقال' : 'مقال جديد' }}</h2>
         <div class="pm-admin-form">
@@ -27,7 +41,7 @@ import { describeHttpError } from '../../core/http-error';
           <label class="pm-field pm-field--full"><span>النص (بدون HTML)</span><textarea rows="10" formControlName="bodyAr" maxlength="20000"></textarea></label>
         </div>
         <div class="pm-actions">
-          <button type="submit" class="pm-btn pm-btn--primary" [disabled]="busy() || form.invalid">حفظ كمسودة</button>
+          <button type="submit" class="pm-btn pm-btn--primary" [disabled]="busy() || form.invalid || !isGold()">حفظ كمسودة</button>
           <button type="button" class="pm-btn pm-btn--ghost" (click)="cancel()">إلغاء</button>
         </div>
       </form>
@@ -35,7 +49,13 @@ import { describeHttpError } from '../../core/http-error';
 
     @if (items().length === 0) {
       <div class="pm-card pm-card--pad pm-mt-sm">
-        <p class="pm-text-muted">لا توجد مقالات بعد. المقالات متاحة في باقة Gold، وتُنشر بعد مراجعة الإدارة.</p>
+        <p class="pm-text-muted">
+          @if (isGold()) {
+            لا توجد مقالات بعد. المقالات تُنشر بعد مراجعة الإدارة.
+          } @else {
+            لا توجد مقالات بعد. المقالات متاحة في باقة Gold.
+          }
+        </p>
       </div>
     } @else {
       <div class="pm-table-wrap">
@@ -53,7 +73,9 @@ import { describeHttpError } from '../../core/http-error';
                 </td>
                 <td data-label="آخر تحديث" class="tabular-nums">{{ fmt(item.updatedAt) }}</td>
                 <td class="pm-table__actions" data-label="">
-                  @if (item.status === 'Draft' || item.status === 'Rejected') {
+                  @if (!isGold()) {
+                    <span class="pm-text-muted">التعديل متاح في باقة Gold</span>
+                  } @else if (item.status === 'Draft' || item.status === 'Rejected') {
                     <button type="button" class="pm-btn pm-btn--ghost" (click)="startEdit(item)">تعديل</button>
                     <button type="button" class="pm-btn pm-btn--outline" (click)="submit(item)">إرسال للمراجعة</button>
                     <button type="button" class="pm-btn pm-btn--danger" (click)="remove(item)">حذف</button>
@@ -78,6 +100,8 @@ export class ProviderArticlesComponent implements OnInit {
 
   readonly items = signal<ProviderArticle[]>([]);
   readonly editing = signal(false);
+  /** The server decides Gold; this only mirrors it so a Free provider never sees a dead button. */
+  readonly isGold = signal(false);
   readonly currentId = signal<number | null>(null);
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
@@ -90,6 +114,11 @@ export class ProviderArticlesComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.api.getPlan().subscribe({
+      next: (plan) => this.isGold.set(plan.isGold),
+      // A plan that cannot be read must not unlock the editor: the server still refuses the save.
+      error: () => this.isGold.set(false)
+    });
     this.load();
   }
 
@@ -101,12 +130,18 @@ export class ProviderArticlesComponent implements OnInit {
   }
 
   startCreate(): void {
+    if (!this.isGold()) {
+      return;
+    }
     this.currentId.set(null);
     this.form.reset();
     this.editing.set(true);
   }
 
   startEdit(item: ProviderArticle): void {
+    if (!this.isGold()) {
+      return;
+    }
     this.currentId.set(item.id);
     this.form.setValue({ titleAr: item.titleAr, summaryAr: item.summaryAr, bodyAr: item.bodyAr });
     this.editing.set(true);
@@ -118,7 +153,7 @@ export class ProviderArticlesComponent implements OnInit {
   }
 
   save(): void {
-    if (this.form.invalid) {
+    if (this.form.invalid || !this.isGold()) {
       return;
     }
 
