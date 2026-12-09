@@ -49,6 +49,31 @@ public static class DemoSeed
             "خدمات إضافية لمشتركي Gold: أولوية في المواعيد، تقرير شهري مبسط، واستشارة تحليل مجانية.\n" +
             "فريق من ١٢ فنيًا وأخصائيًا، وأجهزة حديثة للتحاليل المناعية والجزيئية.";
 
+        // The seeded placeholder SVG reads as an empty grey block on a profile; a demo listing that
+        // goes into screenshots should look like a live one.
+        var cover = await db.FacilityImages
+            .Where(i => i.FacilityId == facility.Id)
+            .OrderByDescending(i => i.IsCover)
+            .ThenBy(i => i.SortOrder)
+            .FirstOrDefaultAsync(ct);
+
+        if (cover is null)
+        {
+            db.FacilityImages.Add(new FacilityImage
+            {
+                FacilityId = facility.Id,
+                ImageUrl = "/images/hero_lab_training.jpg",
+                AltText = "قاعة التدريب العملي بالمعمل",
+                IsCover = true,
+                SortOrder = 1
+            });
+        }
+        else if (cover.ImageUrl.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
+        {
+            cover.ImageUrl = "/images/hero_lab_training.jpg";
+            cover.IsCover = true;
+        }
+
         var training = await db.TrainingOpportunities
             .Where(t => t.FacilityId == facility.Id)
             .OrderBy(t => t.Id)

@@ -1243,6 +1243,7 @@ textarea:focus-visible,
 .pm-promoted__card {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 6px;
   padding: var(--pm-gutter-md);
   text-decoration: none;
