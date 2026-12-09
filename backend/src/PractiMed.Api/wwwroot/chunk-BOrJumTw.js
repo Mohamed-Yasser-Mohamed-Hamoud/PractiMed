@@ -1,0 +1,1 @@
+var t=[{value:1,label:`السنة الأولى`},{value:2,label:`السنة الثانية`},{value:3,label:`السنة الثالثة`},{value:4,label:`السنة الرابعة`},{value:5,label:`السنة الخامسة`},{value:6,label:`السنة السادسة`},{value:7,label:`السنة السابعة`}];function n(e){return t.find(r=>r.value===e)?.label??`\u0627\u0644\u0633\u0646\u0629 ${e}`}export{t as n,n as t};
