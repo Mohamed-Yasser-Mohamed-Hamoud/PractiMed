@@ -2,8 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HomeOverview } from '../../core/models/practimed.models';
-import { StudentAuthService } from '../../core/student/student-auth.service';
-import { ProviderAuthService } from '../../core/provider/provider-auth.service';
+import { SessionService } from '../../core/session/session.service';
 import { PractiMedApiService } from '../../core/services/practimed-api.service';
 import { ApiFailure, describeHttpError } from '../../core/http-error';
 import { SmartImageComponent } from '../../shared/components/smart-image/smart-image.component';
@@ -21,13 +20,13 @@ export class HomeComponent implements OnInit {
   private readonly api = inject(PractiMedApiService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
-  private readonly student = inject(StudentAuthService);
-  private readonly provider = inject(ProviderAuthService);
+  readonly session = inject(SessionService);
 
-  /** Where a signed-in visitor should go instead of being offered sign-in again. */
-  readonly accountLink = computed<string | null>(() =>
-    this.student.signedIn() ? '/student' : this.provider.signedIn() ? '/provider' : null
-  );
+  /**
+   * Whether this visitor already has an account. The landing page must not offer "اعمل حساب" to
+   * someone who is signed in, and must not tell him to sign in to see the facilities he can open.
+   */
+  readonly signedIn = computed(() => this.session.user() !== null);
 
   readonly loading = signal(true);
   readonly error = signal<ApiFailure | null>(null);
@@ -38,6 +37,7 @@ export class HomeComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.session.load().subscribe();
     this.loadOverview();
   }
 

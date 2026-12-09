@@ -18,11 +18,13 @@
 
 
       <div class="pm-hero__cta-row">
-        @if (accountLink(); as link) {
-          <a [routerLink]="link" class="pm-btn pm-btn--primary pm-btn--lg">افتح حسابي</a>
+        @if (signedIn()) {
+          <a routerLink="/facilities" class="pm-btn pm-btn--primary pm-btn--lg">تصفح المعامل</a>
+        } @else if (session.loaded()) {
+          <a routerLink="/student/login" class="pm-btn pm-btn--primary pm-btn--lg">دخول</a>
+          <a routerLink="/student/register" class="pm-btn pm-btn--outline pm-btn--lg">اعمل حساب</a>
         } @else {
-          <a routerLink="/student/register" class="pm-btn pm-btn--primary pm-btn--lg">اعمل حساب</a>
-          <a routerLink="/student/login" class="pm-btn pm-btn--outline pm-btn--lg">تسجيل الدخول</a>
+          <a routerLink="/facilities" class="pm-btn pm-btn--primary pm-btn--lg">تصفح المعامل</a>
         }
       </div>
 
@@ -64,7 +66,7 @@
         <h2 class="text-title-md">للطلاب</h2>
         <p class="text-body-sm pm-text-muted">اعرف المعامل والمستشفيات اللي بتوفر تدريبًا عمليًا وأجهزة طبية في تخصصك.</p>
       </div>
-      @if (!accountLink()) {
+      @if (!signedIn()) {
         <a routerLink="/student/register" class="pm-btn pm-btn--primary">اعمل حساب طالب</a>
       }
     </article>
@@ -75,7 +77,7 @@
         <h2 class="text-title-md">للمعامل والمستشفيات</h2>
         <p class="text-body-sm pm-text-muted">ملف مجاني لمنشأتك يظهر لطلاب التخصصات الطبية، مع أجهزتك وفرص التدريب.</p>
       </div>
-      @if (!accountLink()) {
+      @if (!signedIn()) {
         <a routerLink="/provider/register" class="pm-btn pm-btn--primary">سجّل منشأتك</a>
       }
     </article>
@@ -86,13 +88,17 @@
     <div>
       <h2 class="text-headline-md">لمحة من المنشآت على المنصة</h2>
       <p class="text-body-md pm-text-muted">
-        نماذج توضيحية لشكل ملف المنشأة داخل المنصة. افتح حسابك لمشاهدة المنشآت الحقيقية وتفاصيلها.
+        @if (signedIn()) {
+          نماذج توضيحية لشكل ملف المنشأة داخل المنصة. تصفح المنشآت الحقيقية وتفاصيلها من صفحة المنشآت.
+        } @else {
+          نماذج توضيحية لشكل ملف المنشأة داخل المنصة. سجّل الدخول لمشاهدة المنشآت الحقيقية وتفاصيلها.
+        }
       </p>
     </div>
   </div>
 
   <div class="pm-cards-grid pm-sample-grid">
-    <a routerLink="/student/login" [queryParams]="{ returnUrl: '/facilities' }" class="pm-card pm-sample-card">
+    <a [routerLink]="signedIn() ? '/facilities' : '/student/login'" [queryParams]="signedIn() ? {} : { returnUrl: '/facilities' }" class="pm-card pm-sample-card">
       <div class="pm-sample-card__media">
         <img src="/images/training_microbiology-960.jpg" alt="معمل تحاليل — صورة توضيحية" loading="lazy" width="960" height="640" />
         <span class="pm-sample-card__flag">بيانات تجريبية</span>
@@ -100,11 +106,11 @@
       <div class="pm-sample-card__body">
         <h3 class="text-title-md">معمل الأمل للتحاليل</h3>
         <p class="text-body-sm pm-text-muted">المحلة الكبرى، الغربية · تحاليل طبية</p>
-        <span class="pm-sample-card__cta">سجّل الدخول لعرض الملف <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></span>
+        <span class="pm-sample-card__cta">{{ signedIn() ? 'عرض ملفات المنشآت' : 'سجّل الدخول لعرض الملف' }} <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></span>
       </div>
     </a>
 
-    <a routerLink="/student/login" [queryParams]="{ returnUrl: '/facilities' }" class="pm-card pm-sample-card">
+    <a [routerLink]="signedIn() ? '/facilities' : '/student/login'" [queryParams]="signedIn() ? {} : { returnUrl: '/facilities' }" class="pm-card pm-sample-card">
       <div class="pm-sample-card__media">
         <img src="/images/training_molecular-960.jpg" alt="معمل أبحاث — صورة توضيحية" loading="lazy" width="960" height="640" />
         <span class="pm-sample-card__flag">بيانات تجريبية</span>
@@ -112,11 +118,11 @@
       <div class="pm-sample-card__body">
         <h3 class="text-title-md">مركز النخبة للتحاليل المتخصصة</h3>
         <p class="text-body-sm pm-text-muted">طنطا، الغربية · تحاليل متخصصة</p>
-        <span class="pm-sample-card__cta">سجّل الدخول لعرض الملف <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></span>
+        <span class="pm-sample-card__cta">{{ signedIn() ? 'عرض ملفات المنشآت' : 'سجّل الدخول لعرض الملف' }} <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></span>
       </div>
     </a>
 
-    <a routerLink="/student/login" [queryParams]="{ returnUrl: '/facilities' }" class="pm-card pm-sample-card">
+    <a [routerLink]="signedIn() ? '/facilities' : '/student/login'" [queryParams]="signedIn() ? {} : { returnUrl: '/facilities' }" class="pm-card pm-sample-card">
       <div class="pm-sample-card__media">
         <img src="/images/equip_chemistry_analyzer-960.jpg" alt="جهاز تحاليل كيميائية — صورة توضيحية" loading="lazy" width="960" height="640" />
         <span class="pm-sample-card__flag">بيانات تجريبية</span>
@@ -124,7 +130,7 @@
       <div class="pm-sample-card__body">
         <h3 class="text-title-md">معمل الشفاء التحليلي</h3>
         <p class="text-body-sm pm-text-muted">المنصورة، الدقهلية · أجهزة تحاليل</p>
-        <span class="pm-sample-card__cta">سجّل الدخول لعرض الملف <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></span>
+        <span class="pm-sample-card__cta">{{ signedIn() ? 'عرض ملفات المنشآت' : 'سجّل الدخول لعرض الملف' }} <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></span>
       </div>
     </a>
   </div>
