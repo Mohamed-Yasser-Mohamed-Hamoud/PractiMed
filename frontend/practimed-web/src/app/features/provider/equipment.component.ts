@@ -110,7 +110,11 @@ import { EquipmentListItem, ProviderImage } from '../../core/provider/provider.m
           <div class="pm-mt">
             <h3 class="pm-card__title">صور الجهاز</h3>
             <p class="pm-muted">حد أقصى ٥ صور، ٥ ميجابايت للصورة.</p>
-            <input type="file" accept="image/jpeg,image/png,image/webp" (change)="upload($event)" />
+            <label class="pm-file">
+              <input type="file" accept="image/jpeg,image/png,image/webp" (change)="upload($event)" />
+              <span class="pm-file__button">اختر صورة</span>
+              <span class="pm-file__name">{{ fileName() || 'لم يتم اختيار ملف' }}</span>
+            </label>
             @if (images().length > 0) {
               <ul class="pm-thumbs">
                 @for (image of images(); track image.id) {
@@ -145,6 +149,7 @@ export class ProviderEquipmentComponent {
   readonly message = signal<string | null>(null);
   readonly failed = signal(false);
   readonly images = signal<ProviderImage[]>([]);
+  readonly fileName = signal<string | null>(null);
   readonly uploadMessage = signal<string | null>(null);
   readonly uploadFailed = signal(false);
 
@@ -288,6 +293,7 @@ export class ProviderEquipmentComponent {
       return;
     }
 
+    this.fileName.set(file.name);
     this.uploadFailed.set(false);
     this.uploadMessage.set('جارٍ رفع الصورة…');
     this.api.uploadEquipmentImage(id, file, '').subscribe({

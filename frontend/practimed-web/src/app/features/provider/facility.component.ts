@@ -90,7 +90,11 @@ import { ProviderFacilityDetail } from '../../core/provider/provider.models';
       <section class="pm-card pm-mt">
         <h2 class="pm-card__title">صور المنشأة</h2>
         <p class="pm-muted">JPG أو PNG أو WebP، بحد أقصى ٥ ميجابايت للصورة، و١٠ صور للمنشأة.</p>
-        <input type="file" accept="image/jpeg,image/png,image/webp" (change)="upload($event)" />
+        <label class="pm-file">
+          <input type="file" accept="image/jpeg,image/png,image/webp" (change)="upload($event)" />
+          <span class="pm-file__button">اختر صورة</span>
+          <span class="pm-file__name">{{ fileName() || 'لم يتم اختيار ملف' }}</span>
+        </label>
         @if (f.images.length > 0) {
           <ul class="pm-thumbs">
             @for (image of f.images; track image.id) {
@@ -124,6 +128,7 @@ export class ProviderFacilityComponent {
   readonly busy = signal(false);
   readonly message = signal<string | null>(null);
   readonly failed = signal(false);
+  readonly fileName = signal<string | null>(null);
   readonly uploadMessage = signal<string | null>(null);
   readonly uploadFailed = signal(false);
 
@@ -240,6 +245,7 @@ export class ProviderFacilityComponent {
       return;
     }
 
+    this.fileName.set(file.name);
     this.uploadFailed.set(false);
     this.uploadMessage.set('جارٍ رفع الصورة…');
     this.api.uploadFacilityImage(file, this.facility()?.nameAr ?? '').subscribe({
