@@ -21,29 +21,35 @@ import { AdminAuthService } from '../../core/admin/admin-auth.service';
               <span class="material-symbols-outlined" aria-hidden="true">dashboard</span> لوحة المعلومات
             </a>
           }
+          @if (auth.can('providers.manage') || auth.can('providers.approve')) {
           <a routerLink="/admin/providers" routerLinkActive="is-active">
             <span class="material-symbols-outlined" aria-hidden="true">storefront</span> المنشآت
-          </a>
+          </a>          }
+          @if (auth.can('providers.approve')) {
           <a routerLink="/admin/approvals" routerLinkActive="is-active">
             <span class="material-symbols-outlined" aria-hidden="true">verified</span> طلبات الاعتماد
-          </a>
+          </a>          }
+          @if (auth.can('statistics.view')) {
           <a routerLink="/admin/students" routerLinkActive="is-active">
             <span class="material-symbols-outlined" aria-hidden="true">school</span> الطلاب
-          </a>
+          </a>          }
+          @if (auth.can('subscriptions.manage')) {
           <a routerLink="/admin/subscriptions" routerLinkActive="is-active">
             <span class="material-symbols-outlined" aria-hidden="true">workspace_premium</span> الاشتراكات
-          </a>
+          </a>          }
+          @if (auth.can('articles.review')) {
           <a routerLink="/admin/articles" routerLinkActive="is-active">
             <span class="material-symbols-outlined" aria-hidden="true">article</span> المقالات والمراجعة
-          </a>
+          </a>          }
           @if (auth.isSuperAdmin()) {
             <a routerLink="/admin/team" routerLinkActive="is-active">
               <span class="material-symbols-outlined" aria-hidden="true">group</span> فريق الإدارة
             </a>
           }
+          @if (auth.can('statistics.view')) {
           <a routerLink="/admin/audit" routerLinkActive="is-active">
             <span class="material-symbols-outlined" aria-hidden="true">history</span> سجل العمليات
-          </a>
+          </a>          }
         </nav>
 
         <div class="pm-admin__side-foot">

@@ -78,14 +78,18 @@ public class GoldFeatureTests : IClassFixture<AdminApiFactory>
         var list = await Api.JsonAsync(await _factory.CreateClient().GetAsync("/api/articles"));
         Assert.Contains(list.GetProperty("items").EnumerateArray(), a => a.GetProperty("slug").GetString() == slug);
 
-        // A published article cannot be edited or deleted by the provider.
-        var edit = await Api.SendAsync(provider, HttpMethod.Put, $"/api/provider/articles/{id}",
-            Article("محاولة تعديل مقال منشور"), csrfPath: "/api/provider/auth/csrf");
-        Assert.Equal(HttpStatusCode.Conflict, edit.StatusCode);
-
+        // Deleting a published article stays blocked: it is public content.
         var delete = await Api.SendAsync(provider, HttpMethod.Delete, $"/api/provider/articles/{id}", null,
             csrfPath: "/api/provider/auth/csrf");
         Assert.Equal(HttpStatusCode.Conflict, delete.StatusCode);
+
+        // An active Gold provider may revise a published article. The edit returns it to draft, so
+        // the new text leaves the public site until a reviewer publishes it again.
+        var edit = await Api.SendAsync(provider, HttpMethod.Put, $"/api/provider/articles/{id}",
+            Article("تعديل مقال منشور بعد النشر"), csrfPath: "/api/provider/auth/csrf");
+        Assert.Equal(HttpStatusCode.OK, edit.StatusCode);
+        Assert.Equal("Draft", (await Api.JsonAsync(edit)).GetProperty("status").GetString());
+        Assert.Equal(HttpStatusCode.NotFound, (await _factory.CreateClient().GetAsync($"/api/articles/{slug}")).StatusCode);
     }
 
     [Fact]

@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { providerAuthGuard, providerGuestGuard } from './core/provider/provider-auth.guard';
-import { adminAuthGuard, adminGuestGuard } from './core/admin/admin-auth.guard';
+import { adminAuthGuard, adminGuestGuard, adminPermissionGuard, adminSuperAdminGuard } from './core/admin/admin-auth.guard';
 
 export const routes: Routes = [
   {
@@ -122,11 +122,13 @@ export const routes: Routes = [
       {
         path: '',
         loadComponent: () => import('./features/admin/dashboard.component').then((m) => m.AdminDashboardComponent),
+        canActivate: [adminPermissionGuard('statistics.view')],
         title: 'لوحة المعلومات — PractiMed'
       },
       {
         path: 'providers',
         loadComponent: () => import('./features/admin/providers.component').then((m) => m.AdminProvidersComponent),
+        canActivate: [adminPermissionGuard('providers.manage', 'providers.approve')],
         title: 'المنشآت — PractiMed'
       },
       {
@@ -138,32 +140,38 @@ export const routes: Routes = [
       {
         path: 'approvals',
         loadComponent: () => import('./features/admin/approvals.component').then((m) => m.AdminApprovalsComponent),
+        canActivate: [adminPermissionGuard('providers.approve')],
         title: 'طلبات الاعتماد — PractiMed'
       },
       {
         path: 'students',
         loadComponent: () => import('./features/admin/students.component').then((m) => m.AdminStudentsComponent),
+        canActivate: [adminPermissionGuard('statistics.view')],
         title: 'الطلاب — PractiMed'
       },
       {
         path: 'subscriptions',
         loadComponent: () =>
           import('./features/admin/subscriptions.component').then((m) => m.AdminSubscriptionsComponent),
+        canActivate: [adminPermissionGuard('subscriptions.manage')],
         title: 'الاشتراكات — PractiMed'
       },
       {
         path: 'articles',
+        canActivate: [adminPermissionGuard('articles.review')],
         loadComponent: () => import('./features/admin/articles.component').then((m) => m.AdminArticlesComponent),
         title: 'المقالات — PractiMed'
       },
       {
         path: 'team',
         loadComponent: () => import('./features/admin/team.component').then((m) => m.AdminTeamComponent),
+        canActivate: [adminSuperAdminGuard],
         title: 'فريق الإدارة — PractiMed'
       },
       {
         path: 'audit',
         loadComponent: () => import('./features/admin/audit.component').then((m) => m.AdminAuditComponent),
+        canActivate: [adminPermissionGuard('statistics.view')],
         title: 'سجل العمليات — PractiMed'
       }
     ]

@@ -25,7 +25,7 @@ import { describeHttpError } from '../../core/http-error';
         <section class="pm-card pm-card--pad">
           <h2 class="pm-card__title">حالتك الحالية</h2>
           <dl class="pm-admin-dl">
-            <dt>الباقة</dt><dd>{{ p.plan === 'Gold' ? 'Gold' : 'Free' }}</dd>
+            <dt>الباقة</dt><dd>{{ p.isGold ? 'Gold' : 'Free' }}@if (!p.isGold && p.plan === 'Gold') { <span class="pm-text-muted"> (انتهت)</span> }</dd>
             <dt>تاريخ البداية</dt><dd class="tabular-nums">{{ p.startedAt ? fmt(p.startedAt) : '—' }}</dd>
             <dt>تاريخ الانتهاء</dt><dd class="tabular-nums">{{ p.expiresAt ? fmt(p.expiresAt) : '—' }}</dd>
             <dt>ملاحظة الإدارة</dt><dd>{{ p.note || '—' }}</dd>

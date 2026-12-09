@@ -109,22 +109,24 @@ public class ProviderArticlesController : ProviderControllerBase
             return NotFoundArabic("هذا المقال غير موجود أو لا يخص منشأتك.");
         }
 
-        if (article.Status is ArticleStatus.PendingReview or ArticleStatus.Published)
+        // A pending article is locked while the reviewer reads it. A published one is not: an
+        // active Gold provider may revise it, and the edit returns it to draft so the new text
+        // goes back through review before it is public again.
+        if (article.Status == ArticleStatus.PendingReview)
         {
             return Conflict(new ApiErrorResponse(
                 StatusCodes.Status409Conflict, "Conflict",
-                article.Status == ArticleStatus.Published
-                    ? "لا يمكن تعديل مقال منشور. اطلب من الإدارة إيقافه أولاً."
-                    : "المقال قيد المراجعة، لا يمكن تعديله حتى تُحسم المراجعة."));
+                "المقال قيد المراجعة، لا يمكن تعديله حتى تُحسم المراجعة."));
         }
 
         article.TitleAr = request.TitleAr.Trim();
         article.SummaryAr = request.SummaryAr.Trim();
         article.BodyAr = request.BodyAr.Trim();
         article.UpdatedAt = DateTime.UtcNow;
-        if (article.Status == ArticleStatus.Rejected)
+        if (article.Status is ArticleStatus.Rejected or ArticleStatus.Published)
         {
-            // Editing a rejected article returns it to draft so the provider can resubmit it.
+            // A rejected or published article goes back to draft so the provider can resubmit it
+            // and the reviewer sees the new text before it is public again.
             article.Status = ArticleStatus.Draft;
             article.RejectionReason = null;
         }

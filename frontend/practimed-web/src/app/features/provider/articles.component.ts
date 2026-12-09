@@ -58,7 +58,8 @@ import { describeHttpError } from '../../core/http-error';
                     <button type="button" class="pm-btn pm-btn--outline" (click)="submit(item)">إرسال للمراجعة</button>
                     <button type="button" class="pm-btn pm-btn--danger" (click)="remove(item)">حذف</button>
                   } @else if (item.status === 'Published') {
-                    <span class="pm-text-muted">منشور — لا يمكن تعديله</span>
+                    <button type="button" class="pm-btn pm-btn--ghost" (click)="startEdit(item)">تعديل</button>
+                    <span class="pm-text-muted">التعديل يعيد المقال إلى المراجعة</span>
                   } @else {
                     <span class="pm-text-muted">بانتظار المراجعة</span>
                   }

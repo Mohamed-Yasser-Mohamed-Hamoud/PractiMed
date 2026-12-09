@@ -1115,7 +1115,7 @@ textarea:focus-visible,
 
 .pm-admin-metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: var(--pm-gutter-md);
 }
 
