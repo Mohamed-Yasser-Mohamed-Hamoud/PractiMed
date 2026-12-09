@@ -75,6 +75,21 @@ export const routes: Routes = [
         title: 'فرص التدريب — PractiMed'
       },
       {
+        path: 'plan',
+        loadComponent: () => import('./features/provider/plan.component').then((m) => m.ProviderPlanComponent),
+        title: 'الباقة — PractiMed'
+      },
+      {
+        path: 'articles',
+        loadComponent: () => import('./features/provider/articles.component').then((m) => m.ProviderArticlesComponent),
+        title: 'المقالات — PractiMed'
+      },
+      {
+        path: 'analytics',
+        loadComponent: () => import('./features/provider/analytics.component').then((m) => m.ProviderAnalyticsComponent),
+        title: 'الإحصائيات — PractiMed'
+      },
+      {
         path: 'account',
         loadComponent: () => import('./features/provider/account.component').then((m) => m.ProviderAccountComponent),
         title: 'الحساب — PractiMed'
