@@ -24,6 +24,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             {
                 ["UseInMemoryDatabase"] = "true",
                 ["Seed:OnStartup"] = "false",
+                // The suite makes many requests from one address; the limiter has its own test below.
+                ["RateLimiting:PermitLimit"] = "100000",
             });
         });
     }

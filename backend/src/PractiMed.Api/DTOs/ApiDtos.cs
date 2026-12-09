@@ -239,6 +239,8 @@ public class TrainingQueryParams : PaginationQuery
 
 public class UnifiedSearchQueryParams : PaginationQuery
 {
+    /// <summary>Free-text query. Bounded so one request cannot hand the search a novel.</summary>
+    [StringLength(120, ErrorMessage = "كلمة البحث طويلة جداً. الحد الأقصى ١٢٠ حرفاً.")]
     public string? Q { get; set; }
 
     [RegularExpression("^(all|training|equipment)$", ErrorMessage = "Type must be 'all', 'training', or 'equipment'.")]
