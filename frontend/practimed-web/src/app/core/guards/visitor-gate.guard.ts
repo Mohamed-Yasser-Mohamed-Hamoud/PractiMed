@@ -3,6 +3,7 @@ import { CanActivateFn, Router } from '@angular/router';
 import { catchError, map, of, switchMap } from 'rxjs';
 import { StudentAuthService } from '../student/student-auth.service';
 import { ProviderAuthService } from '../provider/provider-auth.service';
+import { AdminAuthService } from '../admin/admin-auth.service';
 
 /**
  * The catalogue, facility profiles, articles and equipment pages are for members.
@@ -12,16 +13,22 @@ import { ProviderAuthService } from '../provider/provider-auth.service';
 export const visitorGateGuard: CanActivateFn = (_route, state) => {
   const student = inject(StudentAuthService);
   const provider = inject(ProviderAuthService);
+  const admin = inject(AdminAuthService);
   const router = inject(Router);
 
   const toLogin = () => router.createUrlTree(['/student/login'], { queryParams: { returnUrl: state.url } });
 
-  if (student.signedIn() || provider.signedIn()) {
+  if (student.signedIn() || provider.signedIn() || admin.signedIn()) {
     return true;
   }
 
   return student.loadMe().pipe(
     map(() => true),
-    catchError(() => provider.loadMe().pipe(map(() => true), catchError(() => of(toLogin()))))
+    catchError(() =>
+      provider.loadMe().pipe(
+        map(() => true),
+        catchError(() => admin.loadMe().pipe(map(() => true), catchError(() => of(toLogin()))))
+      )
+    )
   );
 };
