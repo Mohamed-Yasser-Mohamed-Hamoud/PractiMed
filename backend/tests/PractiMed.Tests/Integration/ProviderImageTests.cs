@@ -189,4 +189,41 @@ public class ProviderImageTests : IClassFixture<ApiFactory>
         var anon = await anonymous.PostAsync("/api/provider/facility/images", form);
         Assert.Equal(HttpStatusCode.Unauthorized, anon.StatusCode);
     }
+
+    // 8x6 JPEG and 8x6 lossy WebP, generated for this test.
+    private const string TinyJpeg = "/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYyLjI4LjEwMwD/2wBDAAgEBAQEBAUFBQUFBQYGBgYGBgYGBgYGBgYHBwcICAgHBwcGBgcHCAgICAkJCQgICAgJCQoKCgwMCwsODg4RERT/xABMAAEBAAAAAAAAAAAAAAAAAAAABgEBAQAAAAAAAAAAAAAAAAAABgcQAQAAAAAAAAAAAAAAAAAAAAARAQAAAAAAAAAAAAAAAAAAAAD/wAARCAAGAAgDASIAAhEAAxEA/9oADAMBAAIRAxEAPwCLAE1/f//Z";
+    private const string TinyWebp = "UklGRjgAAABXRUJQVlA4ICwAAACQAQCdASoIAAYAAgA0JaACdLoAA5gA/vmTb/+QH/+QH/+QH/8gP+IXeyAwAA==";
+    // A PNG whose IHDR claims 20000x20000: the header reader must refuse it before it is stored.
+    private const string OversizedPng = "iVBORw0KGgoAAAANSUhEUgAATiAAAE4gCAIAAAAAAAAA";
+
+    [Theory]
+    [InlineData("png")]
+    [InlineData("jpeg")]
+    [InlineData("webp")]
+    public async Task EachSupportedFormatIsAccepted(string format)
+    {
+        var (bytes, fileName, contentType) = format switch
+        {
+            "png" => (Convert.FromBase64String(OnePixelPng), "one.png", "image/png"),
+            "jpeg" => (Convert.FromBase64String(TinyJpeg), "tiny.jpg", "image/jpeg"),
+            _ => (Convert.FromBase64String(TinyWebp), "tiny.webp", "image/webp")
+        };
+
+        using var client = await SignedInAsync($"img-dim-{format}@example.com", $"معمل صيغة {format}");
+        var upload = await UploadAsync(client, "/api/provider/facility/images", bytes, fileName, contentType);
+        Assert.Equal(HttpStatusCode.Created, upload.StatusCode);
+        var url = JsonDocument.Parse(await upload.Content.ReadAsStringAsync()).RootElement.GetProperty("imageUrl").GetString()!;
+        Assert.EndsWith(format == "jpeg" ? ".jpg" : "." + format, url);
+    }
+
+    [Fact]
+    public async Task AnOversizedCanvasIsRejected()
+    {
+        using var client = await SignedInAsync("img-dim-huge@example.com", "معمل صورة ضخمة");
+        var upload = await UploadAsync(client, "/api/provider/facility/images",
+            Convert.FromBase64String(OversizedPng), "huge.png", "image/png");
+        Assert.Equal(HttpStatusCode.BadRequest, upload.StatusCode);
+        var body = await upload.Content.ReadAsStringAsync();
+        Assert.Contains("أبعاد الصورة كبيرة جداً", body);
+    }
 }

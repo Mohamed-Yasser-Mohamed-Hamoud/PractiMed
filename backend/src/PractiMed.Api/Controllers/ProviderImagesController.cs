@@ -209,12 +209,20 @@ public class ProviderImagesController : ProviderControllerBase
         }
 
         await using var stream = file.OpenReadStream();
-        var header = new byte[12];
-        var read = await stream.ReadAtLeastAsync(header, 12, throwOnEndOfStream: false, ct);
+        var header = new byte[ImageRules.HeaderBytesToInspect];
+        var read = await stream.ReadAtLeastAsync(header, header.Length, throwOnEndOfStream: false, ct);
         if (read < 12 || !ImageRules.TryIdentify(header.AsSpan(0, read), out var contentType, out _))
         {
             return BadRequest(new ApiErrorResponse(StatusCodes.Status400BadRequest, "Bad Request",
                 "الملف ليس صورة بصيغة مدعومة (JPG أو PNG أو WebP)."));
+        }
+
+        string? sizeReason = null;
+        if (!ImageRules.TryReadDimensions(header.AsSpan(0, read), contentType, out var width, out var height)
+            || !ImageRules.IsAcceptableSize(width, height, out sizeReason))
+        {
+            return BadRequest(new ApiErrorResponse(StatusCodes.Status400BadRequest, "Bad Request",
+                sizeReason ?? "تعذّر قراءة أبعاد الصورة. تأكد أن الملف صورة صحيحة."));
         }
 
         stream.Position = 0;

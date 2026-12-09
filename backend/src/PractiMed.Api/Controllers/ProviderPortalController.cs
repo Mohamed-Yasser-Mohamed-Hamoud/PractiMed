@@ -6,6 +6,7 @@ using PractiMed.Api.Data;
 using PractiMed.Api.DTOs;
 using PractiMed.Api.Entities;
 using PractiMed.Api.Filters;
+using PractiMed.Api.Services.Images;
 
 namespace PractiMed.Api.Controllers;
 
@@ -16,6 +17,16 @@ public abstract class ProviderControllerBase : ControllerBase
 
     protected NotFoundObjectResult NotFoundArabic(string message) =>
         new(new ApiErrorResponse(StatusCodes.Status404NotFound, "Not Found", message));
+
+    /// <summary>Removes the stored file behind an image URL; safe to call for URLs that are not ours.</summary>
+    protected static async Task DeleteStoredImageAsync(IProviderImageStore store, string imageUrl, CancellationToken ct)
+    {
+        const string prefix = "/api/images/";
+        if (imageUrl.StartsWith(prefix, StringComparison.Ordinal))
+        {
+            await store.DeleteAsync(imageUrl[prefix.Length..], ct);
+        }
+    }
 }
 
 [ApiController]
@@ -140,8 +151,13 @@ public class ProviderFacilityController : ProviderControllerBase
 public class ProviderEquipmentController : ProviderControllerBase
 {
     private readonly PractiMedDbContext _db;
+    private readonly IProviderImageStore _images;
 
-    public ProviderEquipmentController(PractiMedDbContext db) => _db = db;
+    public ProviderEquipmentController(PractiMedDbContext db, IProviderImageStore images)
+    {
+        _db = db;
+        _images = images;
+    }
 
     [HttpGet]
     public async Task<IActionResult> List(CancellationToken ct)
@@ -279,9 +295,17 @@ public class ProviderEquipmentController : ProviderControllerBase
             return NotFoundArabic("هذا الجهاز غير موجود أو لا يخص منشأتك.");
         }
 
+        var storedUrls = equipment.Images.Select(i => i.ImageUrl).ToList();
         _db.EquipmentImages.RemoveRange(equipment.Images);
         _db.Equipment.Remove(equipment);
         await _db.SaveChangesAsync(ct);
+
+        // Only after the row delete commits: a file whose row is still there must stay reachable.
+        foreach (var url in storedUrls)
+        {
+            await DeleteStoredImageAsync(_images, url, ct);
+        }
+
         return NoContent();
     }
 
@@ -310,8 +334,13 @@ public class ProviderEquipmentController : ProviderControllerBase
 public class ProviderTrainingController : ProviderControllerBase
 {
     private readonly PractiMedDbContext _db;
+    private readonly IProviderImageStore _images;
 
-    public ProviderTrainingController(PractiMedDbContext db) => _db = db;
+    public ProviderTrainingController(PractiMedDbContext db, IProviderImageStore images)
+    {
+        _db = db;
+        _images = images;
+    }
 
     [HttpGet]
     public async Task<IActionResult> List(CancellationToken ct)
@@ -457,9 +486,16 @@ public class ProviderTrainingController : ProviderControllerBase
             return NotFoundArabic("هذه الفرصة التدريبية غير موجودة أو لا تخص منشأتك.");
         }
 
+        var storedUrls = training.Images.Select(i => i.ImageUrl).ToList();
         _db.TrainingImages.RemoveRange(training.Images);
         _db.TrainingOpportunities.Remove(training);
         await _db.SaveChangesAsync(ct);
+
+        foreach (var url in storedUrls)
+        {
+            await DeleteStoredImageAsync(_images, url, ct);
+        }
+
         return NoContent();
     }
 }
