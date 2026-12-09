@@ -8,6 +8,9 @@
 SET XACT_ABORT ON;
 GO
 
+BEGIN TRANSACTION;
+GO
+
 /* 1. Users.SecurityStamp - lets a password change or a deactivation invalidate open cookies. */
 IF COL_LENGTH('dbo.Users', 'SecurityStamp') IS NULL
 BEGIN
@@ -64,9 +67,42 @@ BEGIN
 END
 GO
 
-/* 4. Verification: both statements must return one row. */
+/* 4. StoredImages: the database fallback for image storage. Additive and unused unless the host sets
+      Uploads:Store=Database, which needs no rebuild. Harmless if it stays empty. */
+IF OBJECT_ID('dbo.StoredImages') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[StoredImages] (
+        [Id] int NOT NULL IDENTITY,
+        [Key] nvarchar(64) NOT NULL,
+        [ContentType] nvarchar(64) NOT NULL,
+        [ByteSize] int NOT NULL,
+        [Bytes] varbinary(max) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_StoredImages] PRIMARY KEY ([Id])
+    );
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE [name] = N'IX_StoredImages_Key' AND [object_id] = OBJECT_ID('dbo.StoredImages'))
+BEGIN
+    CREATE UNIQUE INDEX [IX_StoredImages_Key] ON [dbo].[StoredImages] ([Key]);
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[__EFMigrationsHistory] WHERE [MigrationId] = N'20261209084536_AddStoredImages')
+BEGIN
+    INSERT INTO [dbo].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261209084536_AddStoredImages', N'10.0.16');
+END
+GO
+
+/* 5. Verification: every statement below must return the expected value. */
 SELECT COL_LENGTH('dbo.Users', 'SecurityStamp') AS SecurityStampBytes;
 SELECT COUNT(*) AS MigrationRows FROM [dbo].[__EFMigrationsHistory] WHERE [MigrationId] = N'20261209083933_AddProviderPortalAuth';
 SELECT CASE WHEN OBJECT_ID('dbo.FacilitySpecialties') IS NULL THEN 0 ELSE 1 END AS FacilitySpecialtiesExists;
 SELECT COUNT(*) AS FacilitySpecialtiesRows FROM [dbo].[__EFMigrationsHistory] WHERE [MigrationId] = N'20261209084315_AddFacilitySpecialties';
+SELECT CASE WHEN OBJECT_ID('dbo.StoredImages') IS NULL THEN 0 ELSE 1 END AS StoredImagesExists;
+GO
+
+COMMIT TRANSACTION;
 GO

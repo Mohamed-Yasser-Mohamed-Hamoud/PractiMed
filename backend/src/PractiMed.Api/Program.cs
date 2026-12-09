@@ -24,7 +24,12 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 });
 
 // Do not advertise the server software.
-builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.AddServerHeader = false;
+    // One image plus multipart framing. The per-image cap is enforced again in the upload endpoint.
+    options.Limits.MaxRequestBodySize = PractiMed.Api.Services.Images.ImageRules.MaxBytesPerImage + 1024 * 1024;
+});
 
 // Development/testing aid: run the full stack without a SQL Server instance.
 // It is refused in Production so a hosted deployment can never fall back to an in-memory store.
@@ -126,6 +131,21 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
+
+// Image storage: filesystem by default (a folder outside the deployed content root), database as the
+// fallback the host switches to with Uploads:Store=Database, no rebuild needed.
+builder.Services.AddSingleton<PractiMed.Api.Services.Images.ImageStoreStatus>();
+builder.Services.AddScoped<PractiMed.Api.Services.Images.FileSystemImageStore>();
+builder.Services.AddScoped<PractiMed.Api.Services.Images.DatabaseImageStore>();
+builder.Services.AddScoped<PractiMed.Api.Services.Images.IProviderImageStore>(sp =>
+    string.Equals(sp.GetRequiredService<IConfiguration>()["Uploads:Store"], "Database", StringComparison.OrdinalIgnoreCase)
+        ? sp.GetRequiredService<PractiMed.Api.Services.Images.DatabaseImageStore>()
+        : sp.GetRequiredService<PractiMed.Api.Services.Images.FileSystemImageStore>());
+builder.Services.AddHostedService<PractiMed.Api.Services.Images.ImageStoreProbeHostedService>();
+builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options =>
+{
+    options.MultipartBodyLengthLimit = PractiMed.Api.Services.Images.ImageRules.MaxBytesPerImage + 1024 * 1024;
+});
 
 // A public, read-only API on a small hosting plan: cap each client so one visitor (or one script)
 // cannot use up the pool. Limits are configuration-driven so tests can exercise the rejection path.

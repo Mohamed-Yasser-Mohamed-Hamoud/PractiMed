@@ -18,6 +18,7 @@ public class PractiMedDbContext : DbContext
     public DbSet<Facility> Facilities => Set<Facility>();
     public DbSet<FacilityContact> FacilityContacts => Set<FacilityContact>();
     public DbSet<FacilitySpecialty> FacilitySpecialties => Set<FacilitySpecialty>();
+    public DbSet<StoredImage> StoredImages => Set<StoredImage>();
     public DbSet<FacilityImage> FacilityImages => Set<FacilityImage>();
     public DbSet<Equipment> Equipment => Set<Equipment>();
     public DbSet<EquipmentImage> EquipmentImages => Set<EquipmentImage>();
@@ -155,6 +156,14 @@ public class PractiMedDbContext : DbContext
                 .WithMany(f => f.Images)
                 .HasForeignKey(x => x.FacilityId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<StoredImage>(e =>
+        {
+            e.ToTable("StoredImages");
+            e.Property(x => x.Key).HasMaxLength(64).IsRequired();
+            e.Property(x => x.ContentType).HasMaxLength(64).IsRequired();
+            e.HasIndex(x => x.Key).IsUnique();
         });
 
         modelBuilder.Entity<FacilitySpecialty>(e =>
