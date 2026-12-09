@@ -1,9 +1,11 @@
 import { Component, effect, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { StudentAuthService } from '../../core/student/student-auth.service';
 import { ACADEMIC_YEARS, academicYearLabel } from '../../core/student/student.models';
 import { describeHttpError } from '../../core/http-error';
 import { ChangePasswordCardComponent } from '../../shared/components/change-password/change-password-card.component';
+import { DeleteAccountComponent } from '../../shared/components/delete-account/delete-account.component';
 import { ReviewsSectionComponent } from '../../shared/components/reviews/reviews-section.component';
 
 /**
@@ -13,7 +15,7 @@ import { ReviewsSectionComponent } from '../../shared/components/reviews/reviews
 @Component({
   selector: 'app-student-profile',
   standalone: true,
-  imports: [ReactiveFormsModule, ReviewsSectionComponent, ChangePasswordCardComponent],
+  imports: [ReactiveFormsModule, ReviewsSectionComponent, ChangePasswordCardComponent, DeleteAccountComponent],
   template: `
     <h1 class="pm-page-title">ملفي</h1>
 
@@ -86,6 +88,7 @@ import { ReviewsSectionComponent } from '../../shared/components/reviews/reviews
 
       <div class="pm-mt">
         <app-change-password [change]="changePassword" />
+        <button type="button" class="pm-btn pm-btn--ghost pm-mt" (click)="signOut()">تسجيل الخروج</button>
       </div>
 
       <div class="pm-mt">
@@ -98,6 +101,7 @@ import { ReviewsSectionComponent } from '../../shared/components/reviews/reviews
     } @else {
       <p class="pm-muted">جارٍ التحميل…</p>
     }
+
   `,
   styles: [
     `
@@ -125,6 +129,7 @@ import { ReviewsSectionComponent } from '../../shared/components/reviews/reviews
   ]
 })
 export class StudentProfileComponent {
+  private readonly router = inject(Router);
   readonly changePassword = (current: string, next: string) => this.auth.changePassword(current, next);
 
   readonly auth = inject(StudentAuthService);
@@ -141,6 +146,16 @@ export class StudentProfileComponent {
     university: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(150)]],
     academicYear: [0, [Validators.required, Validators.min(1), Validators.max(7)]]
   });
+
+  signOut(): void {
+    this.auth.logout().subscribe({
+      next: () => this.router.navigateByUrl('/'),
+      error: () => {
+        this.auth.clear();
+        this.router.navigateByUrl('/');
+      }
+    });
+  }
 
   constructor() {
     // Fill the form from the session whenever it loads or changes, so a Google sign-up starts empty

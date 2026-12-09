@@ -231,7 +231,8 @@ export class StudentRegisterComponent {
       .subscribe({
         next: () => {
           this.busy.set(false);
-          this.router.navigateByUrl('/student');
+          // A new account lands on the site he just joined, signed in, not on a settings page.
+          this.router.navigateByUrl('/');
         },
         error: (response) => {
           this.busy.set(false);

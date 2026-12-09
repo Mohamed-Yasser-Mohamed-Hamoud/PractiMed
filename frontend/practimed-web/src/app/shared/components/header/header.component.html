@@ -58,29 +58,10 @@
       <app-lang-switch />
 
       @if (account(); as acc) {
-        <div class="pm-header__account-wrap">
-          <button
-            type="button"
-            class="pm-btn pm-btn--primary pm-header__account"
-            (click)="toggleAccount()"
-            [attr.aria-expanded]="accountOpen()"
-            aria-haspopup="menu"
-          >
-            {{ acc.label }}
-            <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
-          </button>
-          @if (accountOpen()) {
-            <div class="pm-header__account-menu" role="menu">
-              <p class="pm-header__account-who">{{ acc.name }}</p>
-              @for (item of acc.items; track item.link) {
-                <a [routerLink]="item.link" role="menuitem" (click)="closeAccount()">{{ item.label }}</a>
-              }
-              <button type="button" class="pm-header__account-out" role="menuitem" (click)="signOut()">
-                تسجيل الخروج
-              </button>
-            </div>
-          }
-        </div>
+        <a [routerLink]="acc.home" class="pm-btn pm-btn--primary pm-header__account">{{ acc.label }}</a>
+        <button type="button" class="pm-header__signout pm-header__desktop-only" (click)="signOut()">
+          خروج
+        </button>
       } @else {
         <a routerLink="/student/login" class="pm-header__signin"><span class="pm-header__signin-long">تسجيل الدخول</span><span class="pm-header__signin-short">دخول</span></a>
 
@@ -114,17 +95,11 @@
         {{ lang() === 'ar' ? 'English' : 'العربية' }}
       </button>
       @if (account(); as acc) {
-        @for (item of acc.items; track item.link) {
-          <a [routerLink]="item.link" class="pm-header__drawer-link" (click)="closeMobileMenu()">{{ item.label }}</a>
-        }
         <button type="button" class="pm-header__drawer-link" (click)="closeMobileMenu(); signOut()">تسجيل الخروج</button>
       } @else {
         <a routerLink="/student/login" class="pm-header__drawer-link" (click)="closeMobileMenu()">تسجيل الدخول</a>
         <a routerLink="/student/register" class="pm-header__drawer-link" (click)="closeMobileMenu()">اعمل حساب</a>
       }
     </nav>
-  }
-  @if (accountOpen()) {
-    <div class="pm-header__scrim" (click)="closeAccount()" aria-hidden="true"></div>
   }
 </header>

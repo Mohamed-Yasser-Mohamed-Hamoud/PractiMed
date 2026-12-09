@@ -1753,3 +1753,42 @@ textarea:focus-visible,
   justify-content: flex-end;
   margin-bottom: 6px;
 }
+
+/* Deleting an account is the one destructive thing a person can do here, so it is spelled out
+   rather than hidden: what goes, in a plain list, above two locks. */
+.pm-danger-zone {
+  margin-top: 24px;
+  border: 1px solid var(--pm-error);
+}
+
+.pm-danger-zone__list {
+  margin: 12px 0 18px;
+  padding-inline-start: 20px;
+  color: var(--pm-on-surface-variant);
+  font-size: 0.9rem;
+  line-height: 1.9;
+}
+
+.pm-danger-zone__form {
+  display: grid;
+  gap: 12px;
+  max-width: 420px;
+}
+
+/* حسابي is a link to the person's own page, not a settings menu; signing out sits beside it on a
+   wide screen and in the phone drawer, where the bar has no room. */
+.pm-header__signout {
+  border: 0;
+  background: none;
+  padding: 6px 4px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--pm-on-surface-variant);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pm-header__signout:hover {
+  color: var(--pm-error);
+}

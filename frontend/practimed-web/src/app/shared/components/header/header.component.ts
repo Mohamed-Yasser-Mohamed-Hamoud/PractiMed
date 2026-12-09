@@ -24,7 +24,6 @@ export class HeaderComponent {
   private readonly session = inject(SessionService);
 
   readonly mobileMenuOpen = signal(false);
-  readonly accountOpen = signal(false);
   readonly lang = this.i18n.lang;
 
   /**
@@ -36,7 +35,6 @@ export class HeaderComponent {
     label: string;
     name: string;
     home: string;
-    items: { label: string; link: string }[];
   } | null>(() => {
     // The three doors share one session cookie, so the identity comes from the session the server
     // confirmed last. Reading the per-portal signals directly showed the previous student to a
@@ -47,17 +45,6 @@ export class HeaderComponent {
         label: 'حسابي',
         name: who.fullName,
         home: '/provider',
-        items: [
-          { label: 'لوحة المنشأة', link: '/provider' },
-          { label: 'الملف التعريفي', link: '/provider/facility' },
-          { label: 'الأجهزة', link: '/provider/equipment' },
-          { label: 'فرص التدريب', link: '/provider/training' },
-          { label: 'الباقة', link: '/provider/plan' },
-          { label: 'المقالات', link: '/provider/articles' },
-          { label: 'الإحصائيات', link: '/provider/analytics' },
-          { label: 'تقييم الطلاب', link: '/provider/student-reviews' },
-          { label: 'الحساب', link: '/provider/account' }
-        ]
       };
     }
     if (who?.role === 'Student') {
@@ -65,10 +52,6 @@ export class HeaderComponent {
         label: 'حسابي',
         name: who.fullName,
         home: '/student',
-        items: [
-          { label: 'ملفي وتقييماتي', link: '/student' },
-          { label: 'تعليقاتي', link: '/student/comments' }
-        ]
       };
     }
     if (who?.role === 'Admin') {
@@ -88,17 +71,8 @@ export class HeaderComponent {
     this.admin.loadMe().pipe(catchError(() => of(null))).subscribe();
   }
 
-  toggleAccount(): void {
-    this.accountOpen.update((v) => !v);
-  }
-
-  closeAccount(): void {
-    this.accountOpen.set(false);
-  }
-
   /** Signing out happens from the account menu, the one place every role shares. */
   signOut(): void {
-    this.accountOpen.set(false);
     const done = () => this.router.navigateByUrl('/');
     const role = this.session.user()?.role;
     if (role === 'Provider') {

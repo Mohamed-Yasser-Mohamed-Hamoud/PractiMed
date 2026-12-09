@@ -338,7 +338,8 @@ export class ProviderRegisterComponent {
       .subscribe({
         next: () => {
           this.busy.set(false);
-          this.router.navigateByUrl('/provider');
+          // A new account lands on the site he just joined, signed in, not on a settings page.
+          this.router.navigateByUrl('/');
         },
         error: (response) => {
           this.busy.set(false);

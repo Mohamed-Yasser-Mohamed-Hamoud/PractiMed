@@ -68,6 +68,16 @@ export class StudentAuthService {
       );
   }
 
+  /**
+   * Closes the account for good. The server deletes the row, so the email is free to register again
+   * with either role; nothing is soft-deleted here.
+   */
+  deleteAccount(password: string, confirmText: string): Observable<void> {
+    return this.http
+      .post<void>(`${this.base}/delete-account`, { password, confirmText }, { withCredentials: true })
+      .pipe(tap(() => this.clear()));
+  }
+
   loadMe(): Observable<StudentMe> {
     return this.http
       .get<StudentMe>(`${this.base}/me`, { withCredentials: true })
