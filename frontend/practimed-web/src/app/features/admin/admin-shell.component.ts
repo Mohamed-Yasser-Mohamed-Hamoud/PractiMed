@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AdminAuthService } from '../../core/admin/admin-auth.service';
+import { adminRoleLabel } from '../../core/admin/admin-capabilities';
 
 /** Chrome around the admin panel: the sections, who is signed in, and their role. */
 @Component({
@@ -65,9 +66,7 @@ import { AdminAuthService } from '../../core/admin/admin-auth.service';
           <div class="pm-admin__who">
             @if (auth.me(); as me) {
               <span class="pm-admin__name">{{ me.fullName }}</span>
-              <span class="pm-badge" [class.pm-badge--gold]="me.isSuperAdmin">
-                {{ me.isSuperAdmin ? 'مدير أعلى' : 'مدير' }}
-              </span>
+              <span class="pm-badge" [class.pm-badge--gold]="me.isSuperAdmin">{{ roleLabel() }}</span>
             }
             <button type="button" class="pm-btn pm-btn--ghost" (click)="signOut()">خروج</button>
           </div>
@@ -84,7 +83,7 @@ export class AdminShellComponent {
   readonly auth = inject(AdminAuthService);
   private readonly router = inject(Router);
   menuOpen = false;
-  readonly roleLabel = computed(() => (this.auth.isSuperAdmin() ? 'مدير أعلى' : 'مدير'));
+  readonly roleLabel = computed(() => adminRoleLabel(this.auth.me()));
 
   signOut(): void {
     this.auth.logout().subscribe({

@@ -120,6 +120,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/admin/admin-shell.component').then((m) => m.AdminShellComponent),
     children: [
       {
+        path: 'no-access',
+        loadComponent: () => import('./features/admin/no-access.component').then((m) => m.AdminNoAccessComponent),
+        title: 'لا صلاحية — PractiMed'
+      },
+      {
         path: '',
         loadComponent: () => import('./features/admin/dashboard.component').then((m) => m.AdminDashboardComponent),
         canActivate: [adminPermissionGuard('statistics.view')],

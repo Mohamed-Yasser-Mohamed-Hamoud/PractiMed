@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { AdminAuthService } from './admin-auth.service';
+import { defaultAdminRoute } from './admin-capabilities';
 
 /** Sends a visitor to /admin/login unless the API confirms an admin session. */
 export const adminAuthGuard: CanActivateFn = (_route, state) => {
@@ -28,10 +29,17 @@ export const adminGuestGuard: CanActivateFn = () => {
  * Sends an admin to the dashboard when the section needs a permission they do not hold, so a
  * screen they cannot use never renders. The API refuses the same calls; this keeps the UI honest.
  */
-export const adminPermissionGuard = (...permissions: string[]): CanActivateFn => () => {
+export const adminPermissionGuard = (...permissions: string[]): CanActivateFn => (_route, state) => {
   const auth = inject(AdminAuthService);
   const router = inject(Router);
-  const decide = () => (permissions.some((p) => auth.can(p)) ? true : router.createUrlTree(['/admin']));
+  const decide = () => {
+    if (permissions.some((p) => auth.can(p))) {
+      return true;
+    }
+
+    const target = defaultAdminRoute(auth.me());
+    return router.createUrlTree([target === state.url ? '/admin/no-access' : target]);
+  };
 
   if (auth.signedIn()) {
     return decide();
@@ -44,10 +52,17 @@ export const adminPermissionGuard = (...permissions: string[]): CanActivateFn =>
 };
 
 /** Team management is Super Admin only, at the API and on the screen. */
-export const adminSuperAdminGuard: CanActivateFn = () => {
+export const adminSuperAdminGuard: CanActivateFn = (_route, state) => {
   const auth = inject(AdminAuthService);
   const router = inject(Router);
-  const decide = () => (auth.isSuperAdmin() ? true : router.createUrlTree(['/admin']));
+  const decide = () => {
+    if (auth.isSuperAdmin()) {
+      return true;
+    }
+
+    const target = defaultAdminRoute(auth.me());
+    return router.createUrlTree([target === state.url ? '/admin/no-access' : target]);
+  };
 
   if (auth.signedIn()) {
     return decide();
