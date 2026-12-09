@@ -352,43 +352,6 @@
   </div>
 </section>
 
-<!-- Provider CTA -->
-<section id="provider-cta" class="pm-section pm-container">
-  <div class="pm-provider-cta">
-    <div class="pm-provider-cta__text">
-      <h2 class="text-headline-md">هل تدير معملاً أو مستشفى خاصاً؟</h2>
-      <p class="text-body-lg">
-        اعرض أجهزتك وفرص التدريب العملي ووصل للطلاب المهتمين بتخصصك مجاناً — بوابة مقدمي الخدمة مفتوحة الآن.
-      </p>
-    </div>
-    <button type="button" (click)="providerInfoOpen.set(true)" class="pm-btn pm-btn--lg pm-provider-cta__btn">
-      انضم كمنشأة
-    </button>
-  </div>
-</section>
-
-@if (providerInfoOpen()) {
-  <div class="pm-modal-backdrop" role="dialog" aria-modal="true" (click)="providerInfoOpen.set(false)">
-    <div class="pm-modal" (click)="$event.stopPropagation()">
-      <div class="pm-modal__header">
-        <h2 class="text-title-lg">بوابة مقدمي الخدمة — مفتوحة الآن</h2>
-        <button type="button" (click)="providerInfoOpen.set(false)" aria-label="إغلاق" class="pm-modal__close">
-          <span class="material-symbols-outlined" aria-hidden="true">close</span>
-        </button>
-      </div>
-      <p class="text-body-md">
-        سجّل منشأتك مجاناً، وأضف أجهزتك وفرص التدريب العملي، وأدر ملفك التعريفي من بوابة مقدمي الخدمة. تُنشر المنشأة الجديدة بحالة «قيد المراجعة» ولا تظهر للزوار حتى تُعتمد.
-      </p>
-      <a routerLink="/provider/register" class="pm-btn pm-btn--primary pm-btn--full" (click)="providerInfoOpen.set(false)">
-        تسجيل منشأة جديدة
-      </a>
-      <button type="button" (click)="providerInfoOpen.set(false)" class="pm-btn pm-btn--outline pm-btn--full">
-        إغلاق
-      </button>
-    </div>
-  </div>
-}
-
 @if (accountOpen()) {
   <div class="pm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="home-account-title" (click)="accountOpen.set(false)">
     <div class="pm-modal" (click)="$event.stopPropagation()">

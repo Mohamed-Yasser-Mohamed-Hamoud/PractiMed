@@ -1442,10 +1442,15 @@ textarea:focus-visible,
 }
 
 .pm-header__signin {
+  font-family: inherit;
+  font-size: 15px;
   font-weight: 600;
   color: var(--pm-primary);
+  background: none;
+  border: 0;
   text-decoration: none;
   padding: 8px 12px;
+  cursor: pointer;
 
   &:hover,
   &:focus-visible {

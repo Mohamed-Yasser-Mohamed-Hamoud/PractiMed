@@ -58,7 +58,13 @@
     </div>
 
     <div class="pm-header__actions">
-      <a routerLink="/student/login" class="pm-header__signin pm-header__desktop-only">دخول</a>
+      <button
+        type="button"
+        (click)="openLoginModal()"
+        class="pm-header__signin pm-header__desktop-only"
+      >
+        دخول
+      </button>
 
       <button
         type="button"
@@ -104,6 +110,42 @@
   }
 </header>
 
+@if (loginModalOpen()) {
+  <div class="pm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="login-modal-title" (click)="closeLoginModal()">
+    <div class="pm-modal" (click)="$event.stopPropagation()">
+      <div class="pm-modal__header">
+        <h2 id="login-modal-title" class="text-title-lg">دخول</h2>
+        <button type="button" (click)="closeLoginModal()" aria-label="إغلاق" class="pm-modal__close">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="pm-modal__body">
+        <div class="pm-account-choice">
+          <a routerLink="/student/login" class="pm-account-choice__card" (click)="closeLoginModal()">
+            <span class="material-symbols-outlined" aria-hidden="true">school</span>
+            <span class="pm-account-choice__text">
+              <strong>دخول الطلاب</strong>
+              <span class="text-body-sm pm-text-muted">لمتابعة المنشآت وتقييماتك المحفوظة.</span>
+            </span>
+          </a>
+          <a routerLink="/provider/login" class="pm-account-choice__card" (click)="closeLoginModal()">
+            <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+            <span class="pm-account-choice__text">
+              <strong>دخول مقدمي الخدمة</strong>
+              <span class="text-body-sm pm-text-muted">لإدارة ملف منشأتك وأجهزتك وفرص التدريب.</span>
+            </span>
+          </a>
+        </div>
+        <p class="text-body-sm pm-text-muted pm-account-choice__login">
+          معندكش حساب؟
+          <a routerLink="/student/register" (click)="closeLoginModal()">حساب طالب</a>
+          ·
+          <a routerLink="/provider/register" (click)="closeLoginModal()">حساب مقدم خدمة</a>
+        </p>
+      </div>
+    </div>
+  </div>
+}
 @if (accountModalOpen()) {
   <div class="pm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="account-modal-title" (click)="closeAccountModal()">
     <div class="pm-modal" (click)="$event.stopPropagation()">

@@ -13,6 +13,7 @@ export class HeaderComponent {
 
   readonly mobileMenuOpen = signal(false);
   readonly accountModalOpen = signal(false);
+  readonly loginModalOpen = signal(false);
 
   toggleMobileMenu(): void {
     this.mobileMenuOpen.update((v) => !v);
@@ -29,6 +30,15 @@ export class HeaderComponent {
 
   closeAccountModal(): void {
     this.accountModalOpen.set(false);
+  }
+
+  openLoginModal(): void {
+    this.mobileMenuOpen.set(false);
+    this.loginModalOpen.set(true);
+  }
+
+  closeLoginModal(): void {
+    this.loginModalOpen.set(false);
   }
 
   /**
