@@ -224,9 +224,13 @@ public record ProviderFacilityDetailDto(
     bool IsActive,
     ProviderContactDto? Contact,
     IReadOnlyList<ProviderSpecialtyDto> Specialties,
+    IReadOnlyList<ProviderImageDto> Images,
     int EquipmentCount,
     int TrainingCount
 );
+
+/// <summary>An uploaded image as the portal sees it: enough to show a thumbnail and delete it.</summary>
+public record ProviderImageDto(int Id, string ImageUrl, string? AltText, bool IsCover, int SortOrder);
 
 public record ProviderContactDto(string? PhoneNumber, string? WhatsAppNumber, string? Email, string? Website);
 

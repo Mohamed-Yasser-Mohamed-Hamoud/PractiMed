@@ -7,6 +7,13 @@ export interface ProviderContact {
   website: string | null;
 }
 
+export interface ProviderImage {
+  id: number;
+  imageUrl: string;
+  altText: string | null;
+  sortOrder: number;
+}
+
 export interface ProviderSpecialty {
   id: number;
   nameAr: string;
@@ -28,6 +35,7 @@ export interface ProviderFacilityDetail {
   isActive: boolean;
   contact: ProviderContact | null;
   specialties: ProviderSpecialty[];
+  images: ProviderImage[];
   equipmentCount: number;
   trainingCount: number;
 }
@@ -86,6 +94,7 @@ export interface EquipmentListItem {
 
 export interface EquipmentDetail extends EquipmentListItem {
   nameEn: string | null;
+  images: ProviderImage[];
   supervisionInfoAr: string;
   usageRequirementsAr: string;
   capabilitiesText: string | null;
@@ -120,6 +129,7 @@ export interface TrainingListItem {
 
 export interface TrainingDetail extends TrainingListItem {
   titleEn: string | null;
+  images: ProviderImage[];
   learningObjectivesText: string | null;
   supervisionDetailsAr: string;
   requirementsAr: string;

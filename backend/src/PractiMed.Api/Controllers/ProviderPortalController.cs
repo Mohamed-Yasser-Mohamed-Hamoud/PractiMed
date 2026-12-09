@@ -116,6 +116,7 @@ public class ProviderFacilityController : ProviderControllerBase
         .Include(f => f.FacilityType)
         .Include(f => f.Governorate)
         .Include(f => f.Contact)
+        .Include(f => f.Images)
         .Include(f => f.Specialties).ThenInclude(s => s.Specialty)
         .Include(f => f.Equipment)
         .Include(f => f.TrainingOpportunities)
@@ -140,6 +141,10 @@ public class ProviderFacilityController : ProviderControllerBase
         f.Specialties
             .Select(s => new ProviderSpecialtyDto(s.SpecialtyId, s.Specialty.NameAr))
             .OrderBy(s => s.Id)
+            .ToList(),
+        f.Images
+            .OrderBy(i => i.SortOrder)
+            .Select(i => new ProviderImageDto(i.Id, i.ImageUrl, i.AltText, i.IsCover, i.SortOrder))
             .ToList(),
         f.Equipment.Count,
         f.TrainingOpportunities.Count);
@@ -203,7 +208,11 @@ public class ProviderEquipmentController : ProviderControllerBase
                 e.SupervisionInfoAr,
                 e.UsageRequirementsAr,
                 e.CapabilitiesText,
-                e.ApplicationsText
+                e.ApplicationsText,
+                Images = e.Images
+                    .OrderBy(i => i.SortOrder)
+                    .Select(i => new { i.Id, i.ImageUrl, i.AltText, i.SortOrder })
+                    .ToList()
             })
             .FirstOrDefaultAsync(ct);
 
@@ -387,7 +396,11 @@ public class ProviderTrainingController : ProviderControllerBase
                 t.AttendanceModeAr,
                 t.CertificateInfoAr,
                 t.IsAvailable,
-                t.IsSupervised
+                t.IsSupervised,
+                Images = t.Images
+                    .OrderBy(i => i.SortOrder)
+                    .Select(i => new { i.Id, i.ImageUrl, i.AltText, i.SortOrder })
+                    .ToList()
             })
             .FirstOrDefaultAsync(ct);
 

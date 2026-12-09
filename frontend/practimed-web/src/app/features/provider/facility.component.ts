@@ -91,6 +91,18 @@ import { ProviderFacilityDetail } from '../../core/provider/provider.models';
         <h2 class="pm-card__title">صور المنشأة</h2>
         <p class="pm-muted">JPG أو PNG أو WebP، بحد أقصى ٥ ميجابايت للصورة، و١٠ صور للمنشأة.</p>
         <input type="file" accept="image/jpeg,image/png,image/webp" (change)="upload($event)" />
+        @if (f.images.length > 0) {
+          <ul class="pm-thumbs">
+            @for (image of f.images; track image.id) {
+              <li class="pm-thumb">
+                <img [src]="image.imageUrl" [alt]="image.altText || 'صورة المنشأة'" loading="lazy" />
+                <button type="button" class="pm-btn pm-btn--danger" (click)="removeImage(image.id)">حذف</button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="pm-muted">لا توجد صور مرفوعة بعد.</p>
+        }
         @if (uploadMessage()) {
           <p class="pm-alert" [class.pm-alert--error]="uploadFailed()" role="status">{{ uploadMessage() }}</p>
         }
@@ -201,6 +213,26 @@ export class ProviderFacilityComponent {
       });
   }
 
+  removeImage(imageId: number): void {
+    this.api.deleteFacilityImage(imageId).subscribe({
+      next: () => this.reload(),
+      error: () => {
+        this.uploadFailed.set(true);
+        this.uploadMessage.set('تعذّر حذف الصورة.');
+      }
+    });
+  }
+
+  private reload(): void {
+    this.api.getFacility().subscribe({
+      next: (facility) => {
+        this.facility.set(facility);
+        this.selected.set(facility.specialties.map((s) => s.id));
+      },
+      error: () => this.facility.set(null)
+    });
+  }
+
   upload(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -211,7 +243,10 @@ export class ProviderFacilityComponent {
     this.uploadFailed.set(false);
     this.uploadMessage.set('جارٍ رفع الصورة…');
     this.api.uploadFacilityImage(file, this.facility()?.nameAr ?? '').subscribe({
-      next: () => this.uploadMessage.set('تم رفع الصورة.'),
+      next: () => {
+        this.uploadMessage.set('تم رفع الصورة.');
+        this.reload();
+      },
       error: (response) => {
         this.uploadFailed.set(true);
         this.uploadMessage.set(
