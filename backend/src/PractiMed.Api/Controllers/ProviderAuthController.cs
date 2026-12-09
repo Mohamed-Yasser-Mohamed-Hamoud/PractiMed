@@ -396,6 +396,103 @@ public class ProviderAuthController : ControllerBase
     /// Every role this account holds: the one on its row plus any active grant. A student who adds a
     /// facility signs in once and reaches both areas; no second account, no second cookie.
     /// </summary>
+    /// <summary>
+    /// Closes the facility owner's own account, from inside the site, with no admin involved. The
+    /// current password and the typed word حذف both have to be right.
+    ///
+    /// What goes with him: the facility and everything that belongs to it, meaning its contact row,
+    /// specialties, images, equipment with their images, training opportunities with their images,
+    /// articles, plan history and daily metrics; his comments and ratings; and the comments and
+    /// ratings other people left on that facility, because they describe a profile that will not
+    /// exist. His payment requests and their receipt images go too. The platform's admin audit log
+    /// stays, because it records what staff did, not who he is. His email is free to register again
+    /// the moment the row is gone.
+    /// </summary>
+    [HttpPost("delete-account")]
+    [EnableRateLimiting("provider-auth")]
+    [Authorize]
+    [RequireAntiforgery]
+    public async Task<ActionResult> DeleteAccount(DeleteAccountRequest request, CancellationToken ct)
+    {
+        var id = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var user = await _db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == id, ct);
+        if (user?.Role is null)
+        {
+            return Unauthorized();
+        }
+
+        if (!string.Equals(request.ConfirmText.Trim(), "حذف", StringComparison.Ordinal))
+        {
+            return BadRequest(new ApiErrorResponse(
+                StatusCodes.Status400BadRequest,
+                "Bad Request",
+                "اكتب كلمة «حذف» في خانة التأكيد لتأكيد الحذف."));
+        }
+
+        if (user.PasswordHash is null ||
+            _hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password) == PasswordVerificationResult.Failed)
+        {
+            return BadRequest(new ApiErrorResponse(
+                StatusCodes.Status400BadRequest,
+                "Bad Request",
+                "كلمة المرور غير صحيحة. لم يُحذف الحساب."));
+        }
+
+        await using var transaction = _db.Database.IsRelational()
+            ? await _db.Database.BeginTransactionAsync(ct)
+            : null;
+
+        // Comments he wrote point at other people's profiles, and the author link is restrictive,
+        // so they go first. So does anything written about him while he was a student.
+        await _db.Reviews.Where(r => r.AuthorUserId == id).ExecuteDeleteAsync(ct);
+        await _db.Reviews
+            .Where(r => r.TargetType == Review.TargetStudent && r.StudentUserId == id)
+            .ExecuteDeleteAsync(ct);
+
+        var facilityIds = await _db.Facilities
+            .Where(f => f.OwnerUserId == id)
+            .Select(f => f.Id)
+            .ToListAsync(ct);
+
+        foreach (var facilityId in facilityIds)
+        {
+            // A receipt image is his document, and the request it backed is the facility's record.
+            var receiptIds = await _db.PaymentRequests
+                .Where(p => p.FacilityId == facilityId && p.ReceiptImageId != null)
+                .Select(p => p.ReceiptImageId!.Value)
+                .ToListAsync(ct);
+
+            await _db.PaymentRequests.Where(p => p.FacilityId == facilityId).ExecuteDeleteAsync(ct);
+            if (receiptIds.Count > 0)
+            {
+                await _db.StoredImages.Where(image => receiptIds.Contains(image.Id)).ExecuteDeleteAsync(ct);
+            }
+
+            await _db.FacilityMetricTotals.Where(m => m.FacilityId == facilityId).ExecuteDeleteAsync(ct);
+
+            // The rest of the facility's own rows cascade in the database: contact, specialties,
+            // images, equipment, training, articles, plan history, metrics and its reviews.
+            await _db.Facilities.Where(f => f.Id == facilityId).ExecuteDeleteAsync(ct);
+        }
+
+        await _db.StudentProfiles.Where(p => p.UserId == id).ExecuteDeleteAsync(ct);
+        await _db.Users.Where(u => u.Id == id).ExecuteDeleteAsync(ct);
+
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(ct);
+        }
+
+        _log.LogInformation(
+            "Provider account {UserId} deleted itself, with {FacilityCount} facility row(s).",
+            id,
+            facilityIds.Count);
+
+        await HttpContext.SignOutAsync(
+            Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme);
+        return NoContent();
+    }
+
     private async Task<List<string>> RolesForAsync(User user, string baseRole)
     {
         var roles = new List<string> { baseRole };

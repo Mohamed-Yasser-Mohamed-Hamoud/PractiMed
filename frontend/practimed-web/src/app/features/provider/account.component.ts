@@ -2,11 +2,12 @@ import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { ProviderAuthService } from '../../core/provider/provider-auth.service';
 import { ChangePasswordCardComponent } from '../../shared/components/change-password/change-password-card.component';
+import { DeleteAccountComponent } from '../../shared/components/delete-account/delete-account.component';
 
 @Component({
   selector: 'app-provider-account',
   standalone: true,
-  imports: [ChangePasswordCardComponent],
+  imports: [ChangePasswordCardComponent, DeleteAccountComponent],
   template: `
     <h1 class="pm-page-title">الحساب</h1>
 

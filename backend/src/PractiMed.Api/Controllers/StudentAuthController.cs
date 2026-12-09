@@ -424,6 +424,65 @@ public class StudentAuthController : ControllerBase
     }
 
     /// <summary>Changes the signed-in account's password, then re-issues the session cookie.</summary>
+    /// <summary>
+    /// Closes the student's own account, from inside the site, with no admin involved. Deliberate by
+    /// design: the current password and the typed word حذف both have to be right. His comments and
+    /// ratings go with him because they are his words, and the comments other people left on his
+    /// profile go too because the profile they describe will not exist. The email is free to
+    /// register again the moment the row is gone.
+    /// </summary>
+    [HttpPost("delete-account")]
+    [EnableRateLimiting("provider-auth")]
+    [Authorize]
+    [RequireAntiforgery]
+    public async Task<ActionResult> DeleteAccount(DeleteAccountRequest request, CancellationToken ct)
+    {
+        var id = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var user = await _db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == id, ct);
+        if (user?.Role is null)
+        {
+            return Unauthorized();
+        }
+
+        if (!string.Equals(request.ConfirmText.Trim(), "حذف", StringComparison.Ordinal))
+        {
+            return BadRequest(new ApiErrorResponse(
+                StatusCodes.Status400BadRequest,
+                "Bad Request",
+                "اكتب كلمة «حذف» في خانة التأكيد لتأكيد الحذف."));
+        }
+
+        if (user.PasswordHash is null ||
+            _hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password) == PasswordVerificationResult.Failed)
+        {
+            return BadRequest(new ApiErrorResponse(
+                StatusCodes.Status400BadRequest,
+                "Bad Request",
+                "كلمة المرور غير صحيحة. لم يُحذف الحساب."));
+        }
+
+        await using var transaction = _db.Database.IsRelational()
+            ? await _db.Database.BeginTransactionAsync(ct)
+            : null;
+
+        // His own words first, then the profile others commented on, then the account itself.
+        await _db.Reviews.Where(r => r.AuthorUserId == id).ExecuteDeleteAsync(ct);
+        await _db.Reviews
+            .Where(r => r.TargetType == Review.TargetStudent && r.StudentUserId == id)
+            .ExecuteDeleteAsync(ct);
+        await _db.StudentProfiles.Where(p => p.UserId == id).ExecuteDeleteAsync(ct);
+        await _db.Users.Where(u => u.Id == id).ExecuteDeleteAsync(ct);
+
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(ct);
+        }
+
+        _log.LogInformation("Student account {UserId} deleted itself.", id);
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        return NoContent();
+    }
+
     [HttpPost("change-password")]
     [EnableRateLimiting("provider-auth")]
     [Authorize]
