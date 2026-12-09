@@ -104,6 +104,10 @@
     }
   }
 
+  &__signin-short {
+    display: none;
+  }
+
   &__signin {
     white-space: nowrap;
 
@@ -254,4 +258,47 @@
   padding: 8px 14px;
   font-size: 13px;
   white-space: nowrap;
+}
+
+// Phone: one door in the bar (sign in), the mark alone as the brand, no second button.
+@media (max-width: 767px) {
+  .pm-header__inner {
+    gap: var(--pm-gutter-sm);
+    padding-block: 10px;
+  }
+
+  .pm-header__mobile-cta {
+    display: none;
+  }
+
+  .pm-header__mobile-brand {
+    display: none;
+  }
+
+  .pm-header__logo-mobile {
+    width: 30px;
+    height: 30px;
+  }
+
+  .pm-header__signin-long {
+    display: none;
+  }
+
+  .pm-header__signin-short {
+    display: inline;
+  }
+
+  .pm-header__signin {
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+
+  .pm-header__account {
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+
+  .pm-header__menu-btn {
+    padding: 6px;
+  }
 }

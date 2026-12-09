@@ -58,7 +58,7 @@
       @if (account(); as acc) {
         <a [routerLink]="acc.link" class="pm-btn pm-btn--primary pm-header__account">{{ acc.label }}</a>
       } @else {
-        <a routerLink="/student/login" class="pm-header__signin">تسجيل الدخول</a>
+        <a routerLink="/student/login" class="pm-header__signin"><span class="pm-header__signin-long">تسجيل الدخول</span><span class="pm-header__signin-short">دخول</span></a>
 
         <a routerLink="/student/register" class="pm-btn pm-btn--primary pm-header__desktop-only">اعمل حساب</a>
 
