@@ -1,0 +1,3 @@
+Google OAuth client (project third-wharf-517215-a9, brand "PractiMed", Web application, JS origin https://practimed.runasp.net)
+Client ID: 670554902659-vt0io3od9sb7dpv39csctto2ignp086g.apps.googleusercontent.com
+No client secret needed (GIS ID-token flow).
