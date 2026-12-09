@@ -1,5 +1,6 @@
-import { Component, computed, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, ElementRef, computed, inject, viewChild } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs/operators';
 import { ProviderAuthService } from '../../core/provider/provider-auth.service';
 import { LangSwitchComponent } from '../../shared/components/lang-switch/lang-switch.component';
 
@@ -33,7 +34,7 @@ import { LangSwitchComponent } from '../../shared/components/lang-switch/lang-sw
         </div>
 
         <nav class="pm-portal__tabs" aria-label="أقسام بوابة المنشأة">
-          <div class="pm-container pm-portal__tabs-inner">
+          <div #tabsRow class="pm-container pm-portal__tabs-inner pm-portal__tabs-inner--scroll">
             <a routerLink="/provider" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">لوحة المنشأة</a>
             <a routerLink="/provider/facility" routerLinkActive="is-active">الملف التعريفي</a>
             <a routerLink="/provider/equipment" routerLinkActive="is-active">الأجهزة</a>
@@ -56,8 +57,35 @@ import { LangSwitchComponent } from '../../shared/components/lang-switch/lang-sw
 export class ProviderShellComponent {
   readonly auth = inject(ProviderAuthService);
   private readonly router = inject(Router);
+  private readonly tabsRow = viewChild<ElementRef<HTMLElement>>('tabsRow');
 
   readonly facilityName = computed(() => this.auth.me()?.facility?.nameAr ?? '');
+
+  constructor() {
+    // Nine destinations do not fit a phone, so the tab row scrolls; keep the open tab in view.
+    const reveal = () => this.revealActiveTab();
+    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
+      setTimeout(reveal);
+    });
+    setTimeout(reveal);
+  }
+
+  /** Slide the tab row so the open tab is centred, once the row and its active link exist. */
+  private revealActiveTab(attempt = 0): void {
+    const row = this.tabsRow()?.nativeElement;
+    const active = row?.querySelector<HTMLElement>('a.is-active');
+    if (row && active) {
+      const rowRect = row.getBoundingClientRect();
+      const tabRect = active.getBoundingClientRect();
+      if (tabRect.left < rowRect.left || tabRect.right > rowRect.right) {
+        row.scrollLeft += tabRect.left - rowRect.left - (rowRect.width - tabRect.width) / 2;
+      }
+      return;
+    }
+    if (attempt < 8) {
+      setTimeout(() => this.revealActiveTab(attempt + 1), 100);
+    }
+  }
 
   signOut(): void {
     this.auth.logout().subscribe({

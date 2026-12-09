@@ -331,6 +331,26 @@ textarea:focus-visible,
   padding-block: 2px;
 }
 
+/* Portals with more destinations than fit (the provider has nine) scroll sideways
+   instead of squeezing every label into the same row. */
+.pm-portal__tabs-inner--scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  a {
+    flex: 0 0 auto;
+    scroll-snap-align: center;
+  }
+}
+
 .pm-portal__tabs a {
   display: inline-flex;
   align-items: center;
@@ -382,7 +402,7 @@ textarea:focus-visible,
     margin-inline-start: auto;
   }
 
-  .pm-portal__tabs-inner {
+  .pm-portal__tabs-inner:not(.pm-portal__tabs-inner--scroll) {
     display: grid;
     /* One column per tab, however many the portal has, so two tabs never overflow at 360. */
     grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
@@ -390,7 +410,7 @@ textarea:focus-visible,
     padding-block: 8px;
   }
 
-  .pm-portal__tabs a {
+  .pm-portal__tabs-inner:not(.pm-portal__tabs-inner--scroll) a {
     justify-content: center;
     margin: 0;
     padding: 8px 6px;
@@ -398,6 +418,20 @@ textarea:focus-visible,
     text-align: center;
     white-space: normal;
     line-height: 1.3;
+  }
+
+  /* The scrollable row keeps every label on one line at 13px and lets the row move.
+     A soft fade at both ends shows there is more of the row past the edge. */
+  .pm-portal__tabs-inner--scroll {
+    gap: 4px;
+    padding-block: 6px;
+    mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+  }
+
+  .pm-portal__tabs-inner--scroll a {
+    margin: 0;
+    padding: 8px 12px;
+    font-size: 13px;
   }
 }
 
