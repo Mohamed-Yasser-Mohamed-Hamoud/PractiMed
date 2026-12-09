@@ -32,6 +32,11 @@ public class SecurityAndLimitsTests : IClassFixture<ApiFactory>
         Assert.Contains("default-src 'self'", csp);
         Assert.Contains("frame-ancestors 'none'", csp);
         Assert.Contains("object-src 'none'", csp);
+        // The Google sign-in button needs its own origin for the script, the button frame and the
+        // redirect form; a browser that refuses them shows a broken sign-in page.
+        Assert.Contains("https://accounts.google.com", csp);
+        Assert.Contains("frame-src https://accounts.google.com", csp);
+        Assert.Contains("form-action 'self' https://accounts.google.com", csp);
 
         Assert.False(headers.Contains("Server"), "the Server header must not be advertised");
     }

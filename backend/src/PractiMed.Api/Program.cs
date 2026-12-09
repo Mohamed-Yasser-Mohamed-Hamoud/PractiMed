@@ -332,10 +332,18 @@ app.Use(async (context, next) =>
     headers["X-Frame-Options"] = "DENY";
     headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
     headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()";
+    // accounts.google.com is the Google sign-in button: its script, the frame it draws the button
+    // in, the request that fetches the button, and the form the redirect mode posts. Without these
+    // a real browser refuses the script and the sign-in page loses its Google option.
     headers["Content-Security-Policy"] =
-        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-        "font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; " +
-        "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+        "default-src 'self'; " +
+        "script-src 'self' 'unsafe-inline' https://accounts.google.com; " +
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; " +
+        "font-src 'self' https://fonts.gstatic.com data:; " +
+        "img-src 'self' data: https://*.gstatic.com https://*.googleusercontent.com; " +
+        "connect-src 'self' https://accounts.google.com; " +
+        "frame-src https://accounts.google.com; " +
+        "object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com; frame-ancestors 'none'";
     headers.Remove("Server");
 
     if (context.Request.IsHttps)
