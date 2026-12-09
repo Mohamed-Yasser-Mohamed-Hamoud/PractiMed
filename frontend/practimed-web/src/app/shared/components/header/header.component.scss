@@ -58,30 +58,6 @@
     }
   }
 
-  &__tagline {
-    display: none;
-    flex-direction: column;
-    border-inline-start: 1px solid var(--pm-outline-variant);
-    padding-inline-start: var(--pm-gutter-sm);
-
-    @media (min-width: 1200px) {
-      display: flex;
-    }
-  }
-
-  &__tagline-en {
-    font-size: 11px;
-    line-height: 16px;
-    font-weight: 600;
-    color: var(--pm-secondary);
-  }
-
-  &__tagline-ar {
-    font-size: 11px;
-    line-height: 16px;
-    color: var(--pm-on-surface-variant);
-  }
-
   &__nav {
     display: none;
     align-items: center;
