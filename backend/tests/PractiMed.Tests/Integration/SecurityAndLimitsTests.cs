@@ -71,6 +71,7 @@ public sealed class LowLimitFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("UseInMemoryDatabase", "true");
+        builder.UseSetting("InMemoryDatabaseName", "PractiMedTests-" + Guid.NewGuid().ToString("N"));
         builder.UseSetting("Seed:OnStartup", "false");
         builder.UseSetting("RateLimiting:PermitLimit", "2");
         builder.UseSetting("RateLimiting:WindowSeconds", "60");

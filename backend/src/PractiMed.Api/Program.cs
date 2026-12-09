@@ -58,7 +58,9 @@ builder.Services.AddDbContext<PractiMedDbContext>(options =>
 {
     if (useInMemoryDatabase)
     {
-        options.UseInMemoryDatabase("PractiMedDev");
+        // The name is configurable so each test factory gets its own store; two suites sharing one
+        // in-memory database leak rows into each other's exact-count assertions.
+        options.UseInMemoryDatabase(builder.Configuration.GetValue<string>("InMemoryDatabaseName") ?? "PractiMedDev");
     }
     else
     {

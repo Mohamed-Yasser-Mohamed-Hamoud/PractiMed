@@ -102,6 +102,7 @@ public sealed class StrictSignInLimitFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("UseInMemoryDatabase", "true");
+        builder.UseSetting("InMemoryDatabaseName", "PractiMedTests-" + Guid.NewGuid().ToString("N"));
         builder.UseSetting("Seed:OnStartup", "false");
         // UseSetting, not only AddInMemoryCollection: Program reads these while building the host,
         // before the factory's configuration callbacks are applied.
@@ -129,6 +130,7 @@ public sealed class NarrowPublicLimitFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("UseInMemoryDatabase", "true");
+        builder.UseSetting("InMemoryDatabaseName", "PractiMedTests-" + Guid.NewGuid().ToString("N"));
         builder.UseSetting("Seed:OnStartup", "false");
         builder.UseSetting("RateLimiting:PermitLimit", "2");
         builder.UseSetting("RateLimiting:WindowSeconds", "60");

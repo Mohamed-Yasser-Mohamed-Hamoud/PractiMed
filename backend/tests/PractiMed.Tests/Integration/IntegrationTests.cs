@@ -17,6 +17,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("UseInMemoryDatabase", "true");
+        builder.UseSetting("InMemoryDatabaseName", "PractiMedTests-" + Guid.NewGuid().ToString("N"));
         builder.UseSetting("Seed:OnStartup", "false");
         // The suite makes many requests from one address; the limiter has its own tests below.
         // UseSetting, not only AddInMemoryCollection: Program reads these values while it builds the
