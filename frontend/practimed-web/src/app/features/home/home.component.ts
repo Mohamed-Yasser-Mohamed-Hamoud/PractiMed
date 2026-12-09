@@ -1,7 +1,9 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HomeOverview } from '../../core/models/practimed.models';
+import { StudentAuthService } from '../../core/student/student-auth.service';
+import { ProviderAuthService } from '../../core/provider/provider-auth.service';
 import { PractiMedApiService } from '../../core/services/practimed-api.service';
 import { ApiFailure, describeHttpError } from '../../core/http-error';
 import { SmartImageComponent } from '../../shared/components/smart-image/smart-image.component';
@@ -19,6 +21,13 @@ export class HomeComponent implements OnInit {
   private readonly api = inject(PractiMedApiService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
+  private readonly student = inject(StudentAuthService);
+  private readonly provider = inject(ProviderAuthService);
+
+  /** Where a signed-in visitor should go instead of being offered sign-in again. */
+  readonly accountLink = computed<string | null>(() =>
+    this.student.signedIn() ? '/student' : this.provider.signedIn() ? '/provider' : null
+  );
 
   readonly loading = signal(true);
   readonly error = signal<ApiFailure | null>(null);

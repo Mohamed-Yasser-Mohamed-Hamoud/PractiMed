@@ -51,18 +51,19 @@
         >
           الأجهزة الطبية
         </a>
-        <a routerLink="/" (click)="scrollToAbout()" class="pm-header__nav-link">
-          عن المنصة
-        </a>
       </nav>
     </div>
 
     <div class="pm-header__actions">
-      <a routerLink="/student/login" class="pm-header__signin">تسجيل الدخول</a>
+      @if (account(); as acc) {
+        <a [routerLink]="acc.link" class="pm-btn pm-btn--primary pm-header__account">{{ acc.label }}</a>
+      } @else {
+        <a routerLink="/student/login" class="pm-header__signin">تسجيل الدخول</a>
 
-      <a routerLink="/student/register" class="pm-btn pm-btn--primary pm-header__desktop-only">اعمل حساب</a>
+        <a routerLink="/student/register" class="pm-btn pm-btn--primary pm-header__desktop-only">اعمل حساب</a>
 
-      <a routerLink="/student/register" class="pm-header__mobile-cta">اعمل حساب</a>
+        <a routerLink="/student/register" class="pm-header__mobile-cta">اعمل حساب</a>
+      }
 
       <button
         type="button"
@@ -85,8 +86,12 @@
       <a routerLink="/search" [queryParams]="{ type: 'training' }" class="pm-header__drawer-link" (click)="closeMobileMenu()">التدريب العملي</a>
       <a routerLink="/search" [queryParams]="{ type: 'equipment' }" class="pm-header__drawer-link" (click)="closeMobileMenu()">الأجهزة الطبية</a>
       <a routerLink="/facilities" class="pm-header__drawer-link" (click)="closeMobileMenu()">ملفات المنشآت</a>
-      <a routerLink="/student/login" class="pm-header__drawer-link" (click)="closeMobileMenu()">تسجيل الدخول</a>
-      <a routerLink="/student/register" class="pm-header__drawer-link" (click)="closeMobileMenu()">اعمل حساب</a>
+      @if (account(); as acc) {
+        <a [routerLink]="acc.link" class="pm-header__drawer-link" (click)="closeMobileMenu()">{{ acc.label }}</a>
+      } @else {
+        <a routerLink="/student/login" class="pm-header__drawer-link" (click)="closeMobileMenu()">تسجيل الدخول</a>
+        <a routerLink="/student/register" class="pm-header__drawer-link" (click)="closeMobileMenu()">اعمل حساب</a>
+      }
     </nav>
   }
 </header>

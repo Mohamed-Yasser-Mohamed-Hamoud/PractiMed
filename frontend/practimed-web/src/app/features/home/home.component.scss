@@ -555,3 +555,98 @@
     }
   }
 }
+
+// Short landing: the two sides as a single strip, one line each.
+.pm-sides-wrap {
+  padding-block: var(--pm-gutter-lg);
+}
+
+.pm-sides {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--pm-gutter-md);
+  margin-top: var(--pm-gutter-md);
+
+  @media (min-width: 900px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.pm-sides__card {
+  display: flex;
+  align-items: center;
+  gap: var(--pm-gutter-sm);
+  padding: var(--pm-gutter-md);
+  flex-wrap: wrap;
+
+  .pm-btn {
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+}
+
+.pm-sides__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background-color: var(--pm-surface-container-low);
+  color: var(--pm-primary);
+
+  &.is-teal {
+    color: var(--pm-secondary);
+  }
+
+  .material-symbols-outlined {
+    font-size: 22px;
+  }
+}
+
+// Short landing on a phone: one screen and a half, not three.
+@media (max-width: 767px) {
+  .pm-hero {
+    padding-block: var(--pm-gutter-lg);
+  }
+
+  // The photo is the first thing a phone scrolls past; the two entry buttons matter more.
+  .pm-hero__media {
+    display: none;
+  }
+
+  .pm-sides {
+    gap: var(--pm-gutter-sm);
+  }
+
+  .pm-sides__card {
+    padding: 12px;
+    gap: 8px;
+
+    .pm-btn {
+      margin-inline-start: 0;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+  }
+
+  // The three sample cards become one-at-a-time swipe cards instead of a 1,300px stack.
+  .pm-sample-grid {
+    display: flex;
+    gap: var(--pm-gutter-md);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px;
+  }
+
+  .pm-sample-card {
+    flex: 0 0 86%;
+    scroll-snap-align: center;
+  }
+
+  .pm-sample-card__media {
+    aspect-ratio: 16 / 9;
+  }
+}
