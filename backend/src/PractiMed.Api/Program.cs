@@ -388,6 +388,31 @@ app.UseAntiforgery();
 // replaced the strict sign-in policy with the public one.
 app.MapControllers();
 
+// Liveness for the hosting panel and any uptime monitor: 200 when the process is up and the
+// database answers, 503 when it does not. Deliberately outside /api so it is not confused with the
+// public API surface, and it never touches a table: CanConnect only opens a connection.
+app.MapGet("/health", async (PractiMedDbContext db, ILogger<Program> log, CancellationToken ct) =>
+{
+    var databaseOk = false;
+    try
+    {
+        databaseOk = await db.Database.CanConnectAsync(ct);
+    }
+    catch (Exception ex)
+    {
+        log.LogWarning(ex, "Health check could not reach the database.");
+    }
+
+    var body = new
+    {
+        status = databaseOk ? "ok" : "degraded",
+        database = databaseOk,
+        utc = DateTime.UtcNow
+    };
+
+    return Results.Json(body, statusCode: databaseOk ? StatusCodes.Status200OK : StatusCodes.Status503ServiceUnavailable);
+});
+
 // Unknown /api routes must answer with the API error shape, never with index.html.
 // Any other unmatched path is a client-side route and gets the Angular shell.
 app.MapFallback(async context =>
