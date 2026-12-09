@@ -1,8 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { StudentAuthService } from '../../core/student/student-auth.service';
-import { academicYearLabel } from '../../core/student/student.models';
+import { academicYearLabel, academicYearLabelEn } from '../../core/student/student.models';
 import { LangSwitchComponent } from '../../shared/components/lang-switch/lang-switch.component';
+import { LanguageService } from '../../core/services/language.service';
 
 /** Chrome around the student pages: who is signed in, which university, and the two tabs. */
 @Component({
@@ -40,8 +41,8 @@ import { LangSwitchComponent } from '../../shared/components/lang-switch/lang-sw
       </header>
 
       <main class="pm-container pm-portal__main">
-        @if (auth.me(); as me) {
-          <p class="pm-muted pm-mb">{{ me.university }} · {{ yearLabel(me.academicYear) }}</p>
+        @if (subtitle(); as line) {
+          <p class="pm-muted pm-mb">{{ line }}</p>
         }
         <router-outlet />
       </main>
@@ -57,10 +58,39 @@ import { LangSwitchComponent } from '../../shared/components/lang-switch/lang-sw
 })
 export class StudentShellComponent {
   readonly auth = inject(StudentAuthService);
-  private readonly router = inject(Router);
 
+  constructor() {
+    // The line under the bar is rendered from the session, which arrives after the page's first
+    // language pass, so it is translated once the session lands instead of showing Arabic in English.
+    effect(() => {
+      if (this.auth.me()) {
+        setTimeout(() => this.i18n.refresh(), 0);
+      }
+    });
+  }
+
+  /** University and year, with the parts the student has not filled in left out instead of a stray dot. */
+  readonly subtitle = computed(() => {
+    this.i18n.lang();
+    const me = this.auth.me();
+    if (!me) {
+      return '';
+    }
+
+    return [me.university?.trim(), this.yearLabel(me.academicYear)]
+      .filter((part) => !!part)
+      .join(' · ');
+  });
+  private readonly router = inject(Router);
+  private readonly i18n = inject(LanguageService);
+
+  /** The year in the language on screen, so the line never mixes English chrome with an Arabic label. */
   yearLabel(year: number): string {
-    return academicYearLabel(year);
+    if (year < 1) {
+      return '';
+    }
+
+    return this.i18n.lang() === 'en' ? academicYearLabelEn(year) : academicYearLabel(year);
   }
 
   signOut(): void {

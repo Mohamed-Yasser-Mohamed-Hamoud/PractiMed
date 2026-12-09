@@ -94,6 +94,16 @@ export const ACADEMIC_YEARS: { value: number; label: string }[] = [
   { value: 7, label: 'السنة السابعة' }
 ];
 
+/** English label for a year of study, used where the text is built in code rather than in a template. */
+export function academicYearLabelEn(year: number): string {
+  const labels = ['', 'First year', 'Second year', 'Third year', 'Fourth year', 'Fifth year', 'Sixth year', 'Seventh year'];
+  return year >= 1 && year <= 7 ? labels[year] : '';
+}
+
 export function academicYearLabel(year: number): string {
+  if (!year || year < 1) {
+    return '';
+  }
+
   return ACADEMIC_YEARS.find((item) => item.value === year)?.label ?? `السنة ${year}`;
 }

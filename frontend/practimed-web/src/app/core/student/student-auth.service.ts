@@ -44,6 +44,18 @@ export class StudentAuthService {
       .pipe(tap(() => this.csrf.invalidate()));
   }
 
+  /** Saves the fields the student owns; the email is the sign-in identity and is not sent. */
+  updateProfile(payload: {
+    fullName: string;
+    phoneNumber: string;
+    university: string;
+    academicYear: number;
+  }): Observable<StudentMe> {
+    return this.http
+      .put<StudentMe>(`${this.base}/profile`, payload, { withCredentials: true })
+      .pipe(tap((me) => this.accept(me)));
+  }
+
   logout(): Observable<void> {
     return this.http
       .post<void>(`${this.base}/logout`, {}, { withCredentials: true })

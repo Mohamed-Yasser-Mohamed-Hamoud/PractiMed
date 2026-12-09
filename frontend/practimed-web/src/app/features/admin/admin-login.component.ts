@@ -3,17 +3,19 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AdminAuthService } from '../../core/admin/admin-auth.service';
 import { describeHttpError } from '../../core/http-error';
+import { AuthTabsComponent } from '../../shared/components/auth-tabs/auth-tabs.component';
 import { LangSwitchComponent } from '../../shared/components/lang-switch/lang-switch.component';
 
 /** Sign-in for the admin panel. There is no registration link on purpose: accounts are created by a Super Admin. */
 @Component({
   selector: 'app-admin-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, LangSwitchComponent],
+  imports: [ReactiveFormsModule, RouterLink, LangSwitchComponent, AuthTabsComponent],
   template: `
     <section class="pm-admin-auth">
       <div class="pm-admin-auth__top"><app-lang-switch /></div>
       <form class="pm-card pm-admin-auth__card" [formGroup]="form" (ngSubmit)="submit()">
+        <app-auth-tabs mode="login" active="admin" />
         <div class="pm-admin-auth__head">
           <img
             src="/images/logo-mark.png"

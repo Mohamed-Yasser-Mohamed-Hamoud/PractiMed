@@ -52,6 +52,28 @@ public record ReviewDto(
     bool CanEdit
 );
 
+/// <summary>
+/// The fields a student may change about themselves. The email is absent on purpose: it is the
+/// sign-in identity, so it is shown on the page as read-only rather than edited here.
+/// </summary>
+public class UpdateStudentProfileRequest
+{
+    [Required(ErrorMessage = "الاسم مطلوب.")]
+    [StringLength(150, MinimumLength = 3, ErrorMessage = "الاسم يجب أن يكون بين ٣ و ١٥٠ حرفاً.")]
+    public string FullName { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "رقم الموبايل مطلوب.")]
+    [StringLength(30, MinimumLength = 6, ErrorMessage = "رقم الموبايل غير صحيح.")]
+    public string PhoneNumber { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "الجامعة مطلوبة.")]
+    [StringLength(150, MinimumLength = 2, ErrorMessage = "اسم الجامعة يجب أن يكون بين ٢ و ١٥٠ حرفاً.")]
+    public string University { get; set; } = string.Empty;
+
+    [Range(1, 7, ErrorMessage = "السنة الدراسية يجب أن تكون بين ١ و ٧.")]
+    public int AcademicYear { get; set; }
+}
+
 /// <summary>The signed-in student's own page: their details, the comments they received, the average.</summary>
 public record StudentMeDto(
     int UserId,

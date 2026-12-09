@@ -384,6 +384,45 @@ public class StudentAuthController : ControllerBase
         return me is null ? Unauthorized() : Ok(me);
     }
 
+    /// <summary>
+    /// Saves the fields a student owns: name, mobile, university and year of study. The email is the
+    /// sign-in identity and is never written here. The profile row is created on the first save, which
+    /// is what a Google sign-up needs, since it has no profile row until the student fills one in.
+    /// </summary>
+    [HttpPut("profile")]
+    [EnableRateLimiting("provider-auth")]
+    [Authorize(Policy = "StudentOnly")]
+    [RequireAntiforgery]
+    public async Task<ActionResult<StudentMeDto>> UpdateProfile(UpdateStudentProfileRequest request, CancellationToken ct)
+    {
+        var id = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var user = await _db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == id, ct);
+        if (user?.Role is null || user.Role.Name != "Student")
+        {
+            return Unauthorized();
+        }
+
+        var profile = await _db.StudentProfiles.FirstOrDefaultAsync(p => p.UserId == id, ct);
+        if (profile is null)
+        {
+            profile = new StudentProfile { UserId = id, CreatedAt = DateTime.UtcNow };
+            _db.StudentProfiles.Add(profile);
+        }
+
+        user.FullName = request.FullName.Trim();
+        user.PhoneNumber = request.PhoneNumber.Trim();
+        profile.University = request.University.Trim();
+        profile.AcademicYear = request.AcademicYear;
+
+        await _db.SaveChangesAsync(ct);
+
+        // The name is part of the cookie's claims, so the session is re-issued with the new one.
+        await SignInAsync(user, user.Role.Name);
+
+        var me = await BuildMeAsync(user.Id, ct);
+        return me is null ? Unauthorized() : Ok(me);
+    }
+
     /// <summary>Changes the signed-in account's password, then re-issues the session cookie.</summary>
     [HttpPost("change-password")]
     [EnableRateLimiting("provider-auth")]
