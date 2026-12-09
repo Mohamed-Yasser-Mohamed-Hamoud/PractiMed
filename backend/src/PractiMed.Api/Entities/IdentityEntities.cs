@@ -15,6 +15,9 @@ public class User
     public string FullName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string? PasswordHash { get; set; }
+
+    /// <summary>Rotated on password change and sign-out-everywhere, so old cookies stop working.</summary>
+    public string? SecurityStamp { get; set; }
     public string? PhoneNumber { get; set; }
     public int RoleId { get; set; }
     public bool IsActive { get; set; } = true;

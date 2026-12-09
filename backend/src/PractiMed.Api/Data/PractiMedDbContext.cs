@@ -44,6 +44,7 @@ public class PractiMedDbContext : DbContext
             e.Property(x => x.FullName).HasMaxLength(150).IsRequired();
             e.Property(x => x.Email).HasMaxLength(200).IsRequired();
             e.Property(x => x.PasswordHash).HasMaxLength(500);
+            e.Property(x => x.SecurityStamp).HasMaxLength(64);
             e.Property(x => x.PhoneNumber).HasMaxLength(30);
             e.HasIndex(x => x.Email).IsUnique();
             e.HasOne(x => x.Role)

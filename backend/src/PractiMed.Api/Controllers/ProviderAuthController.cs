@@ -1,0 +1,265 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
+using PractiMed.Api.Data;
+using PractiMed.Api.DTOs;
+using PractiMed.Api.Entities;
+using PractiMed.Api.Filters;
+
+namespace PractiMed.Api.Controllers;
+
+/// <summary>
+/// Provider registration, sign-in and the current-user endpoint. Cookie authentication with an
+/// antiforgery header on every state-changing call; the public site never requires an account.
+/// </summary>
+[ApiController]
+[Route("api/provider/auth")]
+[EnableRateLimiting("provider-auth")]
+public class ProviderAuthController : ControllerBase
+{
+    private readonly PractiMedDbContext _db;
+    private readonly IPasswordHasher<User> _hasher;
+    private readonly ILogger<ProviderAuthController> _log;
+
+    public ProviderAuthController(PractiMedDbContext db, IPasswordHasher<User> hasher, ILogger<ProviderAuthController> log)
+    {
+        _db = db;
+        _hasher = hasher;
+        _log = log;
+    }
+
+    /// <summary>Issues the antiforgery token the portal sends back as a header on every write.</summary>
+    [HttpGet("csrf")]
+    [AllowAnonymous]
+    public IActionResult Csrf([FromServices] Microsoft.AspNetCore.Antiforgery.IAntiforgery antiforgery)
+    {
+        var tokens = antiforgery.GetAndStoreTokens(HttpContext);
+        return Ok(new { token = tokens.RequestToken });
+    }
+
+    [HttpPost("register")]
+    [AllowAnonymous]
+    [RequireAntiforgery]
+    public async Task<ActionResult<ProviderMeDto>> Register(RegisterProviderRequest request, CancellationToken ct)
+    {
+        if (!string.Equals(request.Password, request.ConfirmPassword, StringComparison.Ordinal))
+        {
+            ModelState.AddModelError(nameof(request.ConfirmPassword), "كلمتا المرور غير متطابقتين.");
+            return ValidationProblem(ModelState);
+        }
+
+        var email = request.Email.Trim().ToLowerInvariant();
+
+        if (await _db.Users.AnyAsync(u => u.Email == email, ct))
+        {
+            return Conflict(new ApiErrorResponse(
+                StatusCodes.Status409Conflict,
+                "Conflict",
+                "هذا البريد الإلكتروني مسجل بالفعل. جرّب تسجيل الدخول أو استخدم بريداً آخر."));
+        }
+
+        if (!await _db.FacilityTypes.AnyAsync(t => t.Id == request.FacilityTypeId, ct))
+        {
+            ModelState.AddModelError(nameof(request.FacilityTypeId), "نوع المنشأة غير صحيح.");
+        }
+
+        if (!await _db.Governorates.AnyAsync(g => g.Id == request.GovernorateId, ct))
+        {
+            ModelState.AddModelError(nameof(request.GovernorateId), "المحافظة غير صحيحة.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return ValidationProblem(ModelState);
+        }
+
+        // The role is decided by the server. A request can never choose to become an admin.
+        var providerRole = await _db.Roles.FirstOrDefaultAsync(r => r.Name == "Provider", ct);
+        if (providerRole is null)
+        {
+            _log.LogError("The Provider role is missing from the Roles table; registration cannot continue.");
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new ApiErrorResponse(500, "Server Error", "تعذر إنشاء الحساب الآن. أعد المحاولة بعد قليل."));
+        }
+
+        var user = new User
+        {
+            FullName = request.FullName.Trim(),
+            Email = email,
+            PhoneNumber = string.IsNullOrWhiteSpace(request.PhoneNumber) ? null : request.PhoneNumber.Trim(),
+            RoleId = providerRole.Id,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow,
+            SecurityStamp = Guid.NewGuid().ToString("N")
+        };
+        user.PasswordHash = _hasher.HashPassword(user, request.Password);
+
+        var facility = new Facility
+        {
+            NameAr = request.FacilityNameAr.Trim(),
+            DescriptionAr = request.DescriptionAr.Trim(),
+            FacilityTypeId = request.FacilityTypeId,
+            GovernorateId = request.GovernorateId,
+            CityArea = request.CityArea.Trim(),
+            Address = request.Address.Trim(),
+            // A new facility is never public until an administrator approves it in a later phase.
+            ApprovalStatus = "Pending",
+            IsActive = true,
+            IsDemoData = false,
+            CreatedAt = DateTime.UtcNow,
+            OwnerUser = user,
+            Contact = new FacilityContact
+            {
+                PhoneNumber = string.IsNullOrWhiteSpace(request.PhoneNumber) ? null : request.PhoneNumber.Trim(),
+                Email = string.IsNullOrWhiteSpace(request.ContactEmail) ? email : request.ContactEmail.Trim(),
+                Website = string.IsNullOrWhiteSpace(request.Website) ? null : request.Website.Trim()
+            }
+        };
+
+        // One transaction: a half-registered provider would own a facility nobody can complete.
+        // The in-memory provider used by the tests has no transactions, so it runs without one.
+        var transaction = _db.Database.IsRelational() ? await _db.Database.BeginTransactionAsync(ct) : null;
+        try
+        {
+            _db.Users.Add(user);
+            _db.Facilities.Add(facility);
+            await _db.SaveChangesAsync(ct);
+            if (transaction is not null)
+            {
+                await transaction.CommitAsync(ct);
+            }
+        }
+        catch (DbUpdateException ex)
+        {
+            if (transaction is not null)
+            {
+                await transaction.RollbackAsync(ct);
+            }
+
+            _log.LogError(ex, "Provider registration failed while saving the account.");
+            return Conflict(new ApiErrorResponse(
+                StatusCodes.Status409Conflict,
+                "Conflict",
+                "تعذر إتمام التسجيل. تأكد من البيانات وحاول مرة أخرى."));
+        }
+        finally
+        {
+            if (transaction is not null)
+            {
+                await transaction.DisposeAsync();
+            }
+        }
+
+        await SignInAsync(user, providerRole.Name);
+
+        var me = await BuildMeAsync(user.Id, ct);
+        return CreatedAtAction(nameof(Me), null, me);
+    }
+
+    [HttpPost("login")]
+    [AllowAnonymous]
+    [RequireAntiforgery]
+    public async Task<ActionResult<ProviderMeDto>> Login(LoginRequest request, CancellationToken ct)
+    {
+        var email = request.Email.Trim().ToLowerInvariant();
+        var user = await _db.Users
+            .Include(u => u.Role)
+            .FirstOrDefaultAsync(u => u.Email == email, ct);
+
+        // The same answer for an unknown email, a wrong password and a deactivated account.
+        var failure = Unauthorized(new ApiErrorResponse(
+            StatusCodes.Status401Unauthorized,
+            "Unauthorized",
+            "البريد الإلكتروني أو كلمة المرور غير صحيحة."));
+
+        if (user?.PasswordHash is null || user.Role is null || user.Role.Name != "Provider" || !user.IsActive)
+        {
+            return failure;
+        }
+
+        var result = _hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
+        if (result == PasswordVerificationResult.Failed)
+        {
+            return failure;
+        }
+
+        if (result == PasswordVerificationResult.SuccessRehashNeeded)
+        {
+            user.PasswordHash = _hasher.HashPassword(user, request.Password);
+            await _db.SaveChangesAsync(ct);
+        }
+
+        await SignInAsync(user, user.Role.Name);
+
+        return Ok(await BuildMeAsync(user.Id, ct));
+    }
+
+    [HttpPost("logout")]
+    [Authorize(Policy = "ProviderOnly")]
+    [RequireAntiforgery]
+    public async Task<IActionResult> Logout()
+    {
+        await HttpContext.SignOutAsync();
+        return NoContent();
+    }
+
+    [HttpGet("me")]
+    [Authorize(Policy = "ProviderOnly")]
+    public async Task<ActionResult<ProviderMeDto>> Me(CancellationToken ct)
+    {
+        var id = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var me = await BuildMeAsync(id, ct);
+        return me is null ? Unauthorized() : Ok(me);
+    }
+
+    private Task SignInAsync(User user, string roleName)
+    {
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new(ClaimTypes.Name, user.FullName),
+            new(ClaimTypes.Email, user.Email),
+            new(ClaimTypes.Role, roleName),
+            new("sstamp", user.SecurityStamp ?? string.Empty)
+        };
+
+        var identity = new ClaimsIdentity(claims, Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme);
+        return HttpContext.SignInAsync(
+            Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme,
+            new ClaimsPrincipal(identity));
+    }
+
+    private async Task<ProviderMeDto?> BuildMeAsync(int userId, CancellationToken ct)
+    {
+        var user = await _db.Users.AsNoTracking().Include(u => u.Role)
+            .FirstOrDefaultAsync(u => u.Id == userId, ct);
+        if (user is null)
+        {
+            return null;
+        }
+
+        var facility = await _db.Facilities
+            .AsNoTracking()
+            .Where(f => f.OwnerUserId == userId)
+            .OrderBy(f => f.Id)
+            .Select(f => new ProviderFacilityDto(
+                f.Id,
+                f.NameAr,
+                f.FacilityType.NameAr,
+                f.Governorate.NameAr,
+                f.CityArea,
+                f.Address,
+                f.ApprovalStatus,
+                f.IsActive,
+                f.Equipment.Count,
+                f.TrainingOpportunities.Count))
+            .FirstOrDefaultAsync(ct);
+
+        return new ProviderMeDto(user.Id, user.FullName, user.Email, user.Role.Name, facility);
+    }
+}

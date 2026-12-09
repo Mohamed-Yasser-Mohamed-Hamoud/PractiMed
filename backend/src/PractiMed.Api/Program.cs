@@ -1,4 +1,8 @@
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
+using PractiMed.Api.Entities;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -56,6 +60,70 @@ builder.Services.AddDbContext<PractiMedDbContext>(options =>
     }
 });
 
+// Cookie authentication for the provider portal. The public site stays anonymous: no cookie is
+// issued until someone signs in, and no public endpoint ever asks for one.
+var secureCookies = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing")
+    ? CookieSecurePolicy.SameAsRequest   // local http, and the test host, have no TLS
+    : CookieSecurePolicy.Always;
+
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-CSRF-TOKEN";
+    options.Cookie.Name = "practimed.csrf";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = secureCookies;
+});
+
+builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.Cookie.Name = "practimed.provider";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = secureCookies;
+        options.Cookie.Path = "/";
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+
+        // The portal is a set of API calls: answer with JSON instead of redirecting to a login page.
+        options.Events.OnRedirectToLogin = context => WriteAuthFailure(context, StatusCodes.Status401Unauthorized);
+        options.Events.OnRedirectToAccessDenied = context => WriteAuthFailure(context, StatusCodes.Status403Forbidden);
+
+        // A cookie stops working when the password changes or the account is deactivated.
+        options.Events.OnValidatePrincipal = async context =>
+        {
+            var stamp = context.Principal?.FindFirst("sstamp")?.Value;
+            var idText = context.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (!int.TryParse(idText, out var userId))
+            {
+                context.RejectPrincipal();
+                return;
+            }
+
+            var db = context.HttpContext.RequestServices.GetRequiredService<PractiMedDbContext>();
+            var current = await db.Users.AsNoTracking()
+                .Where(u => u.Id == userId)
+                .Select(u => new { u.SecurityStamp, u.IsActive })
+                .FirstOrDefaultAsync();
+
+            if (current is null || !current.IsActive || !string.Equals(current.SecurityStamp, stamp, StringComparison.Ordinal))
+            {
+                context.RejectPrincipal();
+                await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
+        };
+    });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("ProviderOnly", policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole("Provider"));
+});
+
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
 
@@ -63,10 +131,25 @@ builder.Services.AddScoped<ICatalogService, CatalogService>();
 // cannot use up the pool. Limits are configuration-driven so tests can exercise the rejection path.
 var permitLimit = builder.Configuration.GetValue("RateLimiting:PermitLimit", 120);
 var windowSeconds = builder.Configuration.GetValue("RateLimiting:WindowSeconds", 60);
+var authPermitLimit = builder.Configuration.GetValue("RateLimiting:AuthPermitLimit", 5);
 
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("provider-auth", context =>
+    {
+        // Registration and sign-in: a handful of attempts a minute is plenty, and a password
+        // guessing run gets nowhere.
+        var client = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        return RateLimitPartition.GetFixedWindowLimiter("auth:" + client, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = authPermitLimit,
+            Window = TimeSpan.FromSeconds(60),
+            QueueLimit = 0,
+            QueueProcessingOrder = QueueProcessingOrder.OldestFirst
+        });
+    });
+
     options.AddPolicy("public-api", context =>
     {
         var client = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
@@ -213,7 +296,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("AngularDev");
 app.UseRateLimiter();
+app.UseAuthentication();
 app.UseAuthorization();
+app.UseAntiforgery();
 app.MapControllers().RequireRateLimiting("public-api");
 
 // Unknown /api routes must answer with the API error shape, never with index.html.
@@ -276,6 +361,18 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.Run();
+
+/// <summary>Answers an authentication failure the way the rest of the API answers: Arabic JSON.</summary>
+static Task WriteAuthFailure(RedirectContext<CookieAuthenticationOptions> context, int statusCode)
+{
+    context.Response.StatusCode = statusCode;
+    return context.Response.WriteAsJsonAsync(new ApiErrorResponse(
+        statusCode,
+        statusCode == StatusCodes.Status401Unauthorized ? "Unauthorized" : "Forbidden",
+        statusCode == StatusCodes.Status401Unauthorized
+            ? "يجب تسجيل الدخول للوصول إلى هذه الصفحة."
+            : "ليس لديك صلاحية للوصول إلى هذه الصفحة."));
+}
 
 /// <summary>The routes the Angular router owns; everything else is a genuine 404.</summary>
 static bool IsClientRoute(PathString path)
