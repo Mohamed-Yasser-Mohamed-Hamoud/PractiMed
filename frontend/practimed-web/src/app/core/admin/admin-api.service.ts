@@ -6,6 +6,8 @@ import {
   AdminArticleRow,
   AdminAuditEntry,
   AdminDashboard,
+  AdminPaymentSettings,
+  AdminPayments,
   AdminProviderDetail,
   AdminProviderRow,
   AdminStudentRow,
@@ -72,6 +74,39 @@ export class AdminApiService {
       params: this.params(filters),
       withCredentials: true
     });
+  }
+
+  payments(status?: 'Pending' | 'Approved' | 'Rejected'): Observable<AdminPayments> {
+    return this.http.get<AdminPayments>(`${this.base}/payments`, {
+      params: this.params({ status }),
+      withCredentials: true
+    });
+  }
+
+  /** Only an admin session can read a receipt; there is no public URL for one. */
+  receiptUrl(id: number): string {
+    return `${this.base}/payments/${id}/receipt`;
+  }
+
+  approvePayment(id: number, days: number | null): Observable<AdminPayments> {
+    return this.http.post<AdminPayments>(`${this.base}/payments/${id}/approve`, { days }, { withCredentials: true });
+  }
+
+  rejectPayment(id: number, reason: string): Observable<AdminPayments> {
+    return this.http.post<AdminPayments>(`${this.base}/payments/${id}/reject`, { reason }, { withCredentials: true });
+  }
+
+  paymentSettings(): Observable<AdminPaymentSettings> {
+    return this.http.get<AdminPaymentSettings>(`${this.base}/payment-settings`, { withCredentials: true });
+  }
+
+  savePaymentSettings(body: {
+    price: number | null;
+    walletNumber: string | null;
+    walletHolder: string | null;
+    durationDays: number | null;
+  }): Observable<AdminPaymentSettings> {
+    return this.http.put<AdminPaymentSettings>(`${this.base}/payment-settings`, body, { withCredentials: true });
   }
 
   audit(filters: { action?: string; page?: number }): Observable<Paged<AdminAuditEntry>> {

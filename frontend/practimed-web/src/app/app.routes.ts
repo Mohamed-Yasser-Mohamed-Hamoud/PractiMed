@@ -212,6 +212,12 @@ export const routes: Routes = [
         title: 'الاشتراكات — PractiMed'
       },
       {
+        path: 'payments',
+        loadComponent: () => import('./features/admin/payments.component').then((m) => m.AdminPaymentsComponent),
+        canActivate: [adminPermissionGuard('subscriptions.manage')],
+        title: 'المدفوعات — PractiMed'
+      },
+      {
         path: 'articles',
         canActivate: [adminPermissionGuard('articles.review')],
         loadComponent: () => import('./features/admin/articles.component').then((m) => m.AdminArticlesComponent),

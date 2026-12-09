@@ -15,6 +15,7 @@ import {
   ProviderAnalytics,
   ProviderArticle,
   ProviderArticleUpsert,
+  ProviderPaymentInfo,
   ProviderPlan
 } from './provider.models';
 
@@ -109,6 +110,21 @@ export class ProviderApiService {
 
   getPlan(): Observable<ProviderPlan> {
     return this.http.get<ProviderPlan>(`${this.base}/plan`, { withCredentials: true });
+  }
+
+  getPaymentInfo(): Observable<ProviderPaymentInfo> {
+    return this.http.get<ProviderPaymentInfo>(`${this.base}/plan/payment`, { withCredentials: true });
+  }
+
+  /** The amount, the reference and the receipt go in one multipart body; the server checks the amount. */
+  submitPayment(amount: number, reference: string, receipt: File | null): Observable<ProviderPaymentInfo> {
+    const form = new FormData();
+    form.append('amount', String(amount));
+    form.append('reference', reference);
+    if (receipt) {
+      form.append('receipt', receipt);
+    }
+    return this.http.post<ProviderPaymentInfo>(`${this.base}/plan/payment`, form, { withCredentials: true });
   }
 
   getAnalytics(range: '7' | '30' | 'all'): Observable<ProviderAnalytics> {

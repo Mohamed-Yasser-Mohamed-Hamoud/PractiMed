@@ -1,14 +1,18 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProviderApiService } from '../../core/provider/provider-api.service';
-import { ProviderPlan } from '../../core/provider/provider.models';
+import { ProviderPaymentInfo, ProviderPlan } from '../../core/provider/provider.models';
 import { describeHttpError } from '../../core/http-error';
 import { uiDateLocale } from '../../core/services/language.service';
 
-/** The provider's own plan: read-only, because only an admin can change it. */
+/**
+ * The provider's own plan: read-only, because only an admin can change it. A provider who is not on
+ * Gold can pay for it by a manual wallet transfer, which an admin then approves.
+ */
 @Component({
   selector: 'app-provider-plan',
   standalone: true,
-  imports: [],
+  imports: [ReactiveFormsModule],
   template: `
     <div class="pm-page-head">
       <h1 class="pm-page-title">الباقة</h1>
@@ -40,10 +44,9 @@ import { uiDateLocale } from '../../core/services/language.service';
             </p>
           } @else {
             <p class="pm-text-muted">
-              أنت على الباقة المجانية وكل ما كان متاحاً لك سابقاً ما زال متاحاً. للترقية إلى Gold
-              تواصل مع إدارة المنصة؛ التفعيل يدوي في هذه المرحلة ولا توجد أي مدفوعات داخل الموقع.
+              أنت على الباقة المجانية وكل ما كان متاحاً لك سابقاً ما زال متاحاً. يمكنك تفعيل Gold
+              بالتحويل اليدوي من صفحة الباقة، ولا تُفعّل الباقة إلا بعد مراجعة الإدارة للتحويل.
             </p>
-            <p class="pm-text-muted">لا يمكن ترقية الحساب أو تعديل التواريخ من هنا، وهذا مقصود.</p>
           }
         </section>
 
@@ -59,6 +62,75 @@ import { uiDateLocale } from '../../core/services/language.service';
           </ul>
         </section>
       </div>
+
+      @if (!p.isGold) {
+        <section class="pm-card pm-card--pad pm-mt">
+          <h2 class="pm-card__title">تفعيل Gold بالتحويل اليدوي</h2>
+
+          @if (payment(); as pay) {
+            @if (!pay.isConfigured) {
+              <p class="pm-alert pm-alert--info">التفعيل متاح بالتواصل معنا</p>
+              <p class="pm-text-muted">التحويل اليدوي غير مُهيّأ بعد. تواصل مع إدارة المنصة لتفعيل باقتك.</p>
+            } @else if (pay.hasPending && pay.latest; as latest) {
+              <div class="pm-alert pm-alert--info">
+                <p><strong>طلبك قيد المراجعة</strong></p>
+                <dl class="pm-admin-dl">
+                  <dt>المبلغ</dt><dd class="tabular-nums">{{ money(latest.amount) }} {{ latest.currency }}</dd>
+                  <dt>رقم العملية أو المرجع</dt><dd class="tabular-nums">{{ latest.reference }}</dd>
+                  <dt>أُرسل في</dt><dd class="tabular-nums">{{ fmt(latest.submittedAt) }}</dd>
+                </dl>
+                <p class="pm-text-muted">
+                  ماذا بعد: تراجع الإدارة التحويل، وعند التأكيد تُفعّل باقة Gold تلقائياً وتظهر تواريخها في «حالتك الحالية».
+                  المدة المعتادة للمراجعة: يوم عمل واحد.
+                </p>
+              </div>
+            } @else {
+              @if (pay.latest && pay.latest.status === 'Rejected') {
+                <div class="pm-alert pm-alert--error">
+                  <p><strong>تم رفض الطلب</strong></p>
+                  <p>سبب الرفض: {{ pay.latest.rejectionReason || '—' }}</p>
+                  <p class="pm-text-muted">يمكنك إرسال طلب جديد بعد تصحيح البيانات.</p>
+                </div>
+              }
+
+              <p class="pm-text-muted">
+                حوّل المبلغ إلى محفظة المنصة من تطبيق المحفظة على هاتفك، ثم أرسل بيانات التحويل هنا.
+                لا نطلب أي بيانات بطاقة، والتفعيل يتم بعد مراجعة الإدارة للتحويل.
+              </p>
+
+              <dl class="pm-admin-dl">
+                <dt>السعر</dt><dd class="tabular-nums">{{ money(pay.price) }} {{ pay.currency }} — {{ pay.durationDays }} <span>يوم</span></dd>
+                <dt>محفظة التحويل</dt><dd class="tabular-nums">{{ pay.walletNumber }}</dd>
+                @if (pay.walletHolder) {
+                  <dt>اسم المحفظة</dt><dd>{{ pay.walletHolder }}</dd>
+                }
+              </dl>
+
+              @if (formError()) { <p class="pm-alert pm-alert--error">{{ formError() }}</p> }
+
+              <form [formGroup]="form" (ngSubmit)="submit()" class="pm-form">
+                <label class="pm-field">
+                  <span>المبلغ المحوّل</span>
+                  <input type="number" formControlName="amount" step="0.01" min="0" inputmode="decimal" />
+                </label>
+                <label class="pm-field">
+                  <span>رقم العملية أو المرجع</span>
+                  <input type="text" formControlName="reference" maxlength="100" autocomplete="off" />
+                </label>
+                <label class="pm-field">
+                  <span>صورة الإيصال (اختياري)</span>
+                  <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onFile($event)" />
+                </label>
+                <button type="submit" class="pm-btn pm-btn--primary" [disabled]="submitting()">
+                  {{ submitting() ? 'جارٍ الإرسال…' : 'إرسال طلب التفعيل' }}
+                </button>
+              </form>
+            }
+          } @else if (!error()) {
+            <p class="pm-text-muted">جارٍ التحميل…</p>
+          }
+        </section>
+      }
 
       <section class="pm-card pm-card--pad pm-mt">
         <h2 class="pm-card__title">سجل الاشتراك</h2>
@@ -85,14 +157,88 @@ import { uiDateLocale } from '../../core/services/language.service';
 })
 export class ProviderPlanComponent implements OnInit {
   private readonly api = inject(ProviderApiService);
+  private readonly fb = inject(FormBuilder);
+
   readonly plan = signal<ProviderPlan | null>(null);
+  readonly payment = signal<ProviderPaymentInfo | null>(null);
   readonly error = signal<string | null>(null);
+  readonly formError = signal<string | null>(null);
+  readonly submitting = signal(false);
+
+  private receipt: File | null = null;
+
+  readonly form = this.fb.group({
+    amount: [null as number | null, [Validators.required]],
+    reference: ['', [Validators.required, Validators.minLength(4), Validators.maxLength(100)]]
+  });
 
   ngOnInit(): void {
     this.api.getPlan().subscribe({
       next: (value) => this.plan.set(value),
       error: (err: unknown) => this.error.set(describeHttpError(err).message)
     });
+    this.loadPayment();
+  }
+
+  private loadPayment(): void {
+    this.api.getPaymentInfo().subscribe({
+      next: (value) => this.payment.set(value),
+      error: () => this.payment.set(null)
+    });
+  }
+
+  onFile(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.receipt = input.files && input.files.length > 0 ? input.files[0] : null;
+  }
+
+  submit(): void {
+    const info = this.payment();
+    if (!info || this.submitting()) {
+      return;
+    }
+
+    this.formError.set(null);
+    const amount = this.form.value.amount;
+    const reference = (this.form.value.reference ?? '').trim();
+
+    if (amount === null || amount === undefined || Number(amount) <= 0) {
+      this.formError.set('أدخل المبلغ الذي حوّلته.');
+      return;
+    }
+
+    if (info.price !== null && Math.abs(Number(amount) - info.price) > 0.001) {
+      this.formError.set(`المبلغ لا يطابق سعر الباقة: المطلوب ${this.money(info.price)} ${info.currency}.`);
+      return;
+    }
+
+    if (reference.length < 4) {
+      this.formError.set('أدخل رقم العملية أو المرجع من محفظتك (٤ أحرف على الأقل).');
+      return;
+    }
+
+    this.submitting.set(true);
+    this.api.submitPayment(Number(amount), reference, this.receipt).subscribe({
+      next: (value) => {
+        this.submitting.set(false);
+        this.receipt = null;
+        this.form.reset({ amount: null, reference: '' });
+        this.payment.set(value);
+      },
+      error: (err: unknown) => {
+        this.submitting.set(false);
+        this.formError.set(describeHttpError(err).message);
+      }
+    });
+  }
+
+  money(value: number | null): string {
+    if (value === null || value === undefined) {
+      return '—';
+    }
+    return new Intl.NumberFormat(uiDateLocale() === 'en-GB' ? 'en-GB' : 'ar-EG', {
+      maximumFractionDigits: 2
+    }).format(value);
   }
 
   fmt(value: string): string {

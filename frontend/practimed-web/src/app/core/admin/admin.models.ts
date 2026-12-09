@@ -149,3 +149,39 @@ export const ADMIN_PERMISSIONS: { key: string; label: string }[] = [
   { key: 'articles.review', label: 'مراجعة المقالات ونشرها' },
   { key: 'statistics.view', label: 'الاطلاع على إحصائيات المنصة' }
 ];
+
+/** One wallet transfer in the admin queue. */
+export interface AdminPaymentRow {
+  id: number;
+  facilityId: number | null;
+  facilityName: string;
+  ownerEmail: string | null;
+  plan: string;
+  amount: number;
+  currency: string;
+  reference: string;
+  hasReceipt: boolean;
+  status: 'Pending' | 'Approved' | 'Rejected';
+  submittedAt: string;
+  reviewedAt: string | null;
+  reviewedByEmail: string | null;
+  rejectionReason: string | null;
+  activatedUntil: string | null;
+}
+
+export interface AdminPayments {
+  pendingCount: number;
+  approvedCount: number;
+  rejectedCount: number;
+  rows: AdminPaymentRow[];
+}
+
+/** Price and wallet number. Null means "not set", which keeps the payment step hidden. */
+export interface AdminPaymentSettings {
+  price: number | null;
+  currency: string;
+  walletNumber: string | null;
+  walletHolder: string | null;
+  durationDays: number;
+  updatedAt: string | null;
+}

@@ -239,26 +239,16 @@ public class AdminProvidersController : ControllerBase
         }
 
         var fromPlan = facility.Plan;
-        facility.Plan = plan;
-        if (plan == PlanPolicy.Gold)
-        {
-            facility.PlanStartedAt = startsAt;
-        }
-        facility.PlanExpiresAt = expiresAt;
-        facility.PlanNote = string.IsNullOrWhiteSpace(request.Note) ? facility.PlanNote : request.Note.Trim();
-
-        _db.PlanChangeLogs.Add(new PlanChangeLog
-        {
-            FacilityId = facility.Id,
-            FromPlan = fromPlan,
-            ToPlan = plan,
-            StartsAt = startsAt,
-            ExpiresAt = expiresAt,
-            Note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim(),
-            ChangedByUserId = CurrentAdminId,
-            ChangedByEmail = User.FindFirstValue(ClaimTypes.Email),
-            CreatedAt = now
-        });
+        PlanActivation.Apply(
+            _db,
+            facility,
+            plan,
+            startsAt,
+            expiresAt,
+            request.Note,
+            CurrentAdminId,
+            User.FindFirstValue(ClaimTypes.Email),
+            now);
 
         AdminAudit.Record(_db, HttpContext, AdminAudit.PlanChanged, "facility", facility.Id,
             $"{fromPlan} -> {plan}; start {startsAt:u}; expiry {expiresAt:u}. {request.Note}".Trim());

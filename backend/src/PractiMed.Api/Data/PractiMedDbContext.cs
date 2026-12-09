@@ -33,6 +33,8 @@ public class PractiMedDbContext : DbContext
     public DbSet<FacilityMetricTotal> FacilityMetricTotals => Set<FacilityMetricTotal>();
     public DbSet<StudentProfile> StudentProfiles => Set<StudentProfile>();
     public DbSet<Review> Reviews => Set<Review>();
+    public DbSet<PlatformSetting> PlatformSettings => Set<PlatformSetting>();
+    public DbSet<PaymentRequest> PaymentRequests => Set<PaymentRequest>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -166,6 +168,35 @@ public class PractiMedDbContext : DbContext
             e.Property(x => x.AltText).HasMaxLength(250);
             e.HasOne(x => x.Facility)
                 .WithMany(f => f.Images)
+                .HasForeignKey(x => x.FacilityId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<PlatformSetting>(e =>
+        {
+            e.ToTable("PlatformSettings");
+            e.HasKey(x => x.Key);
+            e.Property(x => x.Key).HasMaxLength(64);
+            e.Property(x => x.Value).HasMaxLength(400).IsRequired();
+            e.Property(x => x.UpdatedByEmail).HasMaxLength(200);
+        });
+
+        modelBuilder.Entity<PaymentRequest>(e =>
+        {
+            e.ToTable("PaymentRequests");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Kind).HasMaxLength(30).IsRequired();
+            e.Property(x => x.Plan).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Currency).HasMaxLength(8).IsRequired();
+            e.Property(x => x.Reference).HasMaxLength(100).IsRequired();
+            e.Property(x => x.Status).HasMaxLength(20).IsRequired();
+            e.Property(x => x.ReviewedByEmail).HasMaxLength(200);
+            e.Property(x => x.RejectionReason).HasMaxLength(500);
+            e.Property(x => x.Amount).HasPrecision(18, 2);
+            e.HasIndex(x => new { x.Status, x.SubmittedAt });
+            e.HasIndex(x => x.FacilityId);
+            e.HasOne(x => x.Facility)
+                .WithMany()
                 .HasForeignKey(x => x.FacilityId)
                 .OnDelete(DeleteBehavior.Cascade);
         });

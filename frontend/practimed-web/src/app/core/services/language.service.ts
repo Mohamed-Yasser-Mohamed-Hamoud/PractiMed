@@ -31,6 +31,7 @@ const PATTERNS: Array<[RegExp, string]> = [
   [/^متوسط التقييم\s+([\d.]+)\s+من\s+٥$/, 'Average rating $1 of 5'],
   [/^تقييمك للطالب:\s*(.+)$/, 'Your rating of the student: $1'],
   [/^تقييم\s+([\d.]+)\s+·\s+تعليق$/, 'Rating $1 · comment'],
+  [/^المبلغ لا يطابق سعر الباقة: المطلوب (.+)$/, 'The amount does not match the plan price: expected $1'],
 ];
 
 /**

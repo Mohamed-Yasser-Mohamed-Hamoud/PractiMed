@@ -608,6 +608,81 @@ namespace PractiMed.Api.Migrations
                     b.ToTable("Governorates", (string)null);
                 });
 
+            modelBuilder.Entity("PractiMed.Api.Entities.PaymentRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("ActivatedUntil")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<int?>("FacilityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Plan")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int?>("ReceiptImageId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReviewedByEmail")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("ReviewedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("SubmittedByUserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FacilityId");
+
+                    b.HasIndex("Status", "SubmittedAt");
+
+                    b.ToTable("PaymentRequests", (string)null);
+                });
+
             modelBuilder.Entity("PractiMed.Api.Entities.PlanChangeLog", b =>
                 {
                     b.Property<long>("Id")
@@ -654,6 +729,29 @@ namespace PractiMed.Api.Migrations
                     b.HasIndex("FacilityId", "CreatedAt");
 
                     b.ToTable("PlanChangeLogs", (string)null);
+                });
+
+            modelBuilder.Entity("PractiMed.Api.Entities.PlatformSetting", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedByEmail")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("PlatformSettings", (string)null);
                 });
 
             modelBuilder.Entity("PractiMed.Api.Entities.Report", b =>
@@ -1192,6 +1290,16 @@ namespace PractiMed.Api.Migrations
                     b.Navigation("Specialty");
                 });
 
+            modelBuilder.Entity("PractiMed.Api.Entities.PaymentRequest", b =>
+                {
+                    b.HasOne("PractiMed.Api.Entities.Facility", "Facility")
+                        .WithMany()
+                        .HasForeignKey("FacilityId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Facility");
+                });
+
             modelBuilder.Entity("PractiMed.Api.Entities.PlanChangeLog", b =>
                 {
                     b.HasOne("PractiMed.Api.Entities.Facility", "Facility")
@@ -1202,6 +1310,7 @@ namespace PractiMed.Api.Migrations
 
                     b.Navigation("Facility");
                 });
+
             modelBuilder.Entity("PractiMed.Api.Entities.Review", b =>
                 {
                     b.HasOne("PractiMed.Api.Entities.User", "Author")

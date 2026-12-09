@@ -217,3 +217,31 @@ export interface ProviderAnalytics {
   toDate: string;
   metrics: ProviderMetric[];
 }
+
+/** One submitted wallet transfer, as the provider sees it. */
+export interface ProviderPaymentRequest {
+  id: number;
+  status: 'Pending' | 'Approved' | 'Rejected';
+  amount: number;
+  currency: string;
+  reference: string;
+  hasReceipt: boolean;
+  submittedAt: string;
+  reviewedAt: string | null;
+  rejectionReason: string | null;
+  activatedUntil: string | null;
+}
+
+/** Everything the plan page needs to offer the manual transfer, or to say why it cannot. */
+export interface ProviderPaymentInfo {
+  price: number | null;
+  currency: string;
+  durationDays: number;
+  walletNumber: string | null;
+  walletHolder: string | null;
+  isConfigured: boolean;
+  isGoldActive: boolean;
+  goldExpiresAt: string | null;
+  hasPending: boolean;
+  latest: ProviderPaymentRequest | null;
+}

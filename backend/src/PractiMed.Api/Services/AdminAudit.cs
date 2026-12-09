@@ -21,6 +21,9 @@ public static class AdminAudit
     public const string AdminPermissionsChanged = "admin.permissions";
     public const string AdminStatusChanged = "admin.status";
     public const string SuperAdminBootstrapped = "admin.bootstrapped";
+    public const string PaymentApproved = "payment.approved";
+    public const string PaymentRejected = "payment.rejected";
+    public const string PaymentSettingsChanged = "payment.settings";
 
     public static void Record(
         PractiMedDbContext db,

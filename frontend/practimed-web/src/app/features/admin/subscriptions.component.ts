@@ -14,7 +14,7 @@ import { uiDateLocale } from '../../core/services/language.service';
   template: `
     <div class="pm-page-head">
       <h1 class="pm-page-title">الاشتراكات</h1>
-      <span class="pm-badge pm-badge--neutral">تفعيل يدوي — لا توجد مدفوعات في هذه المرحلة</span>
+      <a routerLink="/admin/payments" class="pm-badge pm-badge--neutral">تفعيل يدوي بعد مراجعة التحويل</a>
     </div>
 
     <form class="pm-card pm-card--pad pm-admin-filters" [formGroup]="form" (ngSubmit)="load(1)">

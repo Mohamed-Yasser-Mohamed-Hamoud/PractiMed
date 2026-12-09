@@ -46,6 +46,10 @@ import { LangSwitchComponent } from '../../shared/components/lang-switch/lang-sw
           <a routerLink="/admin/subscriptions" routerLinkActive="is-active">
             <span class="material-symbols-outlined" aria-hidden="true">workspace_premium</span> الاشتراكات
           </a>          }
+          @if (auth.can('subscriptions.manage')) {
+          <a routerLink="/admin/payments" routerLinkActive="is-active">
+            <span class="material-symbols-outlined" aria-hidden="true">payments</span> المدفوعات
+          </a>          }
           @if (auth.can('articles.review')) {
           <a routerLink="/admin/articles" routerLinkActive="is-active">
             <span class="material-symbols-outlined" aria-hidden="true">article</span> المقالات والمراجعة

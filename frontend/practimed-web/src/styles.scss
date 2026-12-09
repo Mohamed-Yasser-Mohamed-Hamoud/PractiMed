@@ -1556,3 +1556,38 @@ textarea:focus-visible,
   line-height: 1.7;
   color: var(--pm-on-surface-variant);
 }
+
+/* The manual wallet transfer: an info panel, a stacked form, and the inline reject field. */
+.pm-alert--info {
+  background: var(--pm-secondary-container);
+  color: var(--pm-on-secondary-container);
+
+  p {
+    margin: 0 0 6px;
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.pm-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pm-gutter-md);
+  margin-top: var(--pm-gutter-md);
+  max-width: 460px;
+
+  > .pm-btn {
+    align-self: flex-start;
+  }
+}
+
+.pm-form--inline {
+  flex-direction: row;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--pm-gutter-sm);
+  margin: 0;
+  max-width: none;
+}

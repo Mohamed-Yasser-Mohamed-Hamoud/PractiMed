@@ -185,6 +185,7 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+builder.Services.AddScoped<PractiMed.Api.Services.PaymentSettingsService>();
 
 // Image storage: filesystem by default (a folder outside the deployed content root), database as the
 // fallback the host switches to with Uploads:Store=Database, no rebuild needed.
