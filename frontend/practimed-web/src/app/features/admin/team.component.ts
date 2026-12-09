@@ -1,6 +1,8 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { AdminApiService } from '../../core/admin/admin-api.service';
+import { AdminAuthService } from '../../core/admin/admin-auth.service';
 import { ADMIN_PERMISSIONS, AdminTeamMember } from '../../core/admin/admin.models';
 import { describeHttpError } from '../../core/http-error';
 
@@ -90,6 +92,8 @@ import { describeHttpError } from '../../core/http-error';
 export class AdminTeamComponent implements OnInit {
   private readonly api = inject(AdminApiService);
   private readonly fb = inject(FormBuilder);
+  private readonly auth = inject(AdminAuthService);
+  private readonly router = inject(Router);
 
   readonly permissions = ADMIN_PERMISSIONS;
   readonly members = signal<AdminTeamMember[]>([]);
@@ -107,6 +111,13 @@ export class AdminTeamComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    // The API refuses this screen for anyone who is not a Super Admin; without this the page
+    // still rendered a form that could never submit and answered with a generic error instead.
+    if (!this.auth.isSuperAdmin()) {
+      this.router.navigate(['/admin']);
+      return;
+    }
+
     this.load();
   }
 
