@@ -1300,3 +1300,17 @@ textarea:focus-visible,
     padding: var(--pm-gutter-md);
   }
 }
+
+/* Gold-only premium section on a facility profile */
+.pm-gold-section {
+  border: 1px solid #E8C87A;
+  background: #FFFDF6;
+}
+
+.pm-gold-section__body {
+  margin: var(--pm-gutter-sm) 0 0;
+  white-space: pre-wrap;
+  font-size: 15px;
+  line-height: 28px;
+  color: var(--pm-on-surface);
+}
