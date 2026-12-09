@@ -12,6 +12,8 @@ import {
   Specialty
 } from '../../core/models/practimed.models';
 import { PractiMedApiService } from '../../core/services/practimed-api.service';
+import { ApiFailure, describeHttpError } from '../../core/http-error';
+import { SmartImageComponent } from '../../shared/components/smart-image/smart-image.component';
 import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback/state-feedback.component';
 import { TrustBannerComponent } from '../../shared/components/trust-banner/trust-banner.component';
@@ -24,7 +26,14 @@ interface ActiveChip {
 @Component({
   selector: 'app-search',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, PaginationComponent, StateFeedbackComponent, TrustBannerComponent],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    PaginationComponent,
+    StateFeedbackComponent,
+    TrustBannerComponent,
+    SmartImageComponent
+  ],
   templateUrl: './search.component.html',
   styleUrl: './search.component.scss'
 })
@@ -40,12 +49,12 @@ export class SearchComponent implements OnInit {
   readonly facilityTypes = signal<FacilityType[]>([]);
 
   readonly loading = signal(true);
-  readonly error = signal(false);
+  readonly error = signal<ApiFailure | null>(null);
   readonly results = signal<PagedResult<SearchResultItem> | null>(null);
   readonly currentPage = signal(1);
   readonly mobileSheetOpen = signal(false);
 
-  readonly pageSize = 6;
+  readonly pageSize = 12;
 
   readonly filterForm = this.fb.group({
     q: [''],
@@ -112,7 +121,7 @@ export class SearchComponent implements OnInit {
         this.categories.set(lookups.categories);
         this.facilityTypes.set(lookups.facilityTypes);
       },
-      error: () => {
+      error: (err: unknown) => {
         // Non-blocking: search results call will also report error if API is down
       }
     });
@@ -252,15 +261,15 @@ export class SearchComponent implements OnInit {
     };
 
     this.loading.set(true);
-    this.error.set(false);
+    this.error.set(null);
 
     this.api.search(filters).subscribe({
       next: (res) => {
         this.results.set(res);
         this.loading.set(false);
       },
-      error: () => {
-        this.error.set(true);
+      error: (err: unknown) => {
+        this.error.set(describeHttpError(err));
         this.loading.set(false);
       }
     });

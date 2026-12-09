@@ -7,8 +7,13 @@
       title="فرصة التدريب غير موجودة"
       message="لم يتم العثور على فرصة التدريب المطلوبة أو لم تعد متاحة حالياً."
     />
-  } @else if (error()) {
-    <app-state-feedback kind="error" (retry)="loadTraining()" />
+  } @else if (error(); as failure) {
+    <app-state-feedback
+      kind="error"
+      [title]="failure.title"
+      [message]="failure.message"
+      (retry)="loadTraining()"
+    />
   } @else if (item(); as tr) {
     <!-- Breadcrumb -->
     <nav aria-label="مسار التنقل" class="pm-breadcrumb">
@@ -23,9 +28,11 @@
       <!-- Main Content -->
       <div class="pm-detail-main">
         <div class="pm-card pm-training-hero">
-          <img
-            [src]="tr.images[0]?.imageUrl || '/images/training_molecular.jpg'"
+                    <app-smart-image
+            [src]="tr.images[0]?.imageUrl"
+            fallback="/images/placeholder_training.svg"
             [alt]="tr.titleAr"
+            loading="eager"
           />
         </div>
 
@@ -160,8 +167,9 @@
           @for (rel of tr.relatedTrainings; track rel.id) {
             <article class="pm-card pm-related-card">
               <div>
-                <img
-                  [src]="rel.primaryImageUrl || '/images/training_molecular.jpg'"
+                                <app-smart-image
+                  [src]="rel.primaryImageUrl"
+                  fallback="/images/placeholder_training.svg"
                   [alt]="rel.titleAr"
                 />
                 <div class="pm-related-card__body">

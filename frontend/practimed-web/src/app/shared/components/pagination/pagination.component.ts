@@ -1,5 +1,8 @@
 import { Component, computed, input, output } from '@angular/core';
 
+const ELLIPSIS_LEFT = -1;
+const ELLIPSIS_RIGHT = -2;
+
 @Component({
   selector: 'app-pagination',
   standalone: true,
@@ -17,15 +20,20 @@ import { Component, computed, input, output } from '@angular/core';
 
         <div class="pm-pagination__pages">
           @for (p of pages(); track p) {
-            <button
-              type="button"
-              class="pm-pagination__page tabular-nums"
-              [class.is-active]="p === currentPage()"
-              [attr.aria-current]="p === currentPage() ? 'page' : null"
-              (click)="pageChange.emit(p)"
-            >
-              {{ p }}
-            </button>
+            @if (p === ELLIPSIS_LEFT || p === ELLIPSIS_RIGHT) {
+              <span class="pm-pagination__gap" aria-hidden="true">…</span>
+            } @else {
+              <button
+                type="button"
+                class="pm-pagination__page tabular-nums"
+                [class.is-active]="p === currentPage()"
+                [attr.aria-current]="p === currentPage() ? 'page' : null"
+                [attr.aria-label]="'الصفحة ' + p"
+                (click)="pageChange.emit(p)"
+              >
+                {{ p }}
+              </button>
+            }
           }
         </div>
 
@@ -37,6 +45,10 @@ import { Component, computed, input, output } from '@angular/core';
         >
           التالي
         </button>
+
+        <p class="pm-pagination__summary text-body-sm tabular-nums">
+          صفحة {{ currentPage() }} من {{ totalPages() }}
+        </p>
       </nav>
     }
   `,
@@ -76,6 +88,19 @@ import { Component, computed, input, output } from '@angular/core';
         }
       }
 
+      &__gap {
+        min-width: 24px;
+        text-align: center;
+        color: var(--pm-on-surface-variant);
+      }
+
+      &__summary {
+        flex-basis: 100%;
+        margin: 0;
+        text-align: center;
+        color: var(--pm-on-surface-variant);
+      }
+
       button:disabled {
         opacity: 0.45;
         cursor: not-allowed;
@@ -88,8 +113,35 @@ export class PaginationComponent {
   readonly totalPages = input.required<number>();
   readonly pageChange = output<number>();
 
+  readonly ELLIPSIS_LEFT = ELLIPSIS_LEFT;
+  readonly ELLIPSIS_RIGHT = ELLIPSIS_RIGHT;
+
+  /** First, last and the pages around the current one; the rest collapse into an ellipsis. */
   readonly pages = computed(() => {
-    const total = this.totalPages();
-    return Array.from({ length: total }, (_, idx) => idx + 1);
+    const total = Math.max(0, Math.floor(this.totalPages()));
+    const current = Math.min(Math.max(1, this.currentPage()), Math.max(1, total));
+
+    if (total <= 7) {
+      return Array.from({ length: total }, (_, index) => index + 1);
+    }
+
+    const result: number[] = [1];
+    const start = Math.max(2, current - 1);
+    const end = Math.min(total - 1, current + 1);
+
+    if (start > 2) {
+      result.push(ELLIPSIS_LEFT);
+    }
+
+    for (let page = start; page <= end; page += 1) {
+      result.push(page);
+    }
+
+    if (end < total - 1) {
+      result.push(ELLIPSIS_RIGHT);
+    }
+
+    result.push(total);
+    return result;
   });
 }

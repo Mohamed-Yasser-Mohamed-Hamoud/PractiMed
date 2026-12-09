@@ -59,9 +59,14 @@
   <section class="pm-section pm-container">
     <app-state-feedback kind="loading" message="جاري تحميل التخصصات والفرص التدريبية والأجهزة..." />
   </section>
-} @else if (error()) {
+} @else if (error(); as failure) {
   <section class="pm-section pm-container">
-    <app-state-feedback kind="error" (retry)="loadOverview()" />
+    <app-state-feedback
+      kind="error"
+      [title]="failure.title"
+      [message]="failure.message"
+      (retry)="loadOverview()"
+    />
   </section>
 } @else if (overview(); as data) {
   <!-- Explore by Specialty -->
@@ -110,8 +115,9 @@
           <article class="pm-card pm-listing-card">
             <div class="pm-listing-card__top">
               <div class="pm-listing-card__media pm-listing-card__media--16x9">
-                <img
-                  [src]="tr.primaryImageUrl || '/images/training_molecular.jpg'"
+                                <app-smart-image
+                  [src]="tr.primaryImageUrl"
+                  fallback="/images/placeholder_training.svg"
                   [alt]="tr.titleAr"
                 />
               </div>
@@ -178,8 +184,9 @@
         <article class="pm-card pm-listing-card">
           <div class="pm-listing-card__top">
             <div class="pm-listing-card__media pm-listing-card__media--4x3">
-              <img
-                [src]="eq.primaryImageUrl || '/images/equip_chemistry_analyzer.jpg'"
+                            <app-smart-image
+                [src]="eq.primaryImageUrl"
+                fallback="/images/placeholder_equipment.svg"
                 [alt]="eq.nameAr"
               />
             </div>

@@ -3,13 +3,15 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HomeOverview } from '../../core/models/practimed.models';
 import { PractiMedApiService } from '../../core/services/practimed-api.service';
+import { ApiFailure, describeHttpError } from '../../core/http-error';
+import { SmartImageComponent } from '../../shared/components/smart-image/smart-image.component';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback/state-feedback.component';
 import { TrustBannerComponent } from '../../shared/components/trust-banner/trust-banner.component';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TrustBannerComponent, StateFeedbackComponent],
+  imports: [ReactiveFormsModule, RouterLink, TrustBannerComponent, StateFeedbackComponent, SmartImageComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })
@@ -19,7 +21,7 @@ export class HomeComponent implements OnInit {
   private readonly router = inject(Router);
 
   readonly loading = signal(true);
-  readonly error = signal(false);
+  readonly error = signal<ApiFailure | null>(null);
   readonly overview = signal<HomeOverview | null>(null);
   readonly providerInfoOpen = signal(false);
 
@@ -33,14 +35,14 @@ export class HomeComponent implements OnInit {
 
   loadOverview(): void {
     this.loading.set(true);
-    this.error.set(false);
+    this.error.set(null);
     this.api.getHomeOverview().subscribe({
       next: (data) => {
         this.overview.set(data);
         this.loading.set(false);
       },
-      error: () => {
-        this.error.set(true);
+      error: (err: unknown) => {
+        this.error.set(describeHttpError(err));
         this.loading.set(false);
       }
     });

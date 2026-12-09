@@ -4,6 +4,8 @@ import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { FacilitySummary, Governorate, PagedResult } from '../../core/models/practimed.models';
 import { PractiMedApiService } from '../../core/services/practimed-api.service';
+import { ApiFailure, describeHttpError } from '../../core/http-error';
+import { SmartImageComponent } from '../../shared/components/smart-image/smart-image.component';
 import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
 import { StateFeedbackComponent } from '../../shared/components/state-feedback/state-feedback.component';
 import { TrustBannerComponent } from '../../shared/components/trust-banner/trust-banner.component';
@@ -11,7 +13,14 @@ import { TrustBannerComponent } from '../../shared/components/trust-banner/trust
 @Component({
   selector: 'app-facilities-list',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, PaginationComponent, StateFeedbackComponent, TrustBannerComponent],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    PaginationComponent,
+    StateFeedbackComponent,
+    TrustBannerComponent,
+    SmartImageComponent
+  ],
   templateUrl: './facilities-list.component.html',
   styleUrl: './facilities-list.component.scss'
 })
@@ -20,7 +29,7 @@ export class FacilitiesListComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
 
   readonly loading = signal(true);
-  readonly error = signal(false);
+  readonly error = signal<ApiFailure | null>(null);
   readonly governorates = signal<Governorate[]>([]);
   readonly facilities = signal<PagedResult<FacilitySummary> | null>(null);
   readonly page = signal(1);
@@ -39,8 +48,8 @@ export class FacilitiesListComponent implements OnInit {
         this.facilities.set(facilities);
         this.loading.set(false);
       },
-      error: () => {
-        this.error.set(true);
+      error: (err: unknown) => {
+        this.error.set(describeHttpError(err));
         this.loading.set(false);
       }
     });
@@ -50,14 +59,14 @@ export class FacilitiesListComponent implements OnInit {
     const govId = this.filterForm.controls.governorateId.value;
     this.page.set(page);
     this.loading.set(true);
-    this.error.set(false);
+    this.error.set(null);
     this.api.getFacilities(page, 12, govId ? Number(govId) : null).subscribe({
       next: (res) => {
         this.facilities.set(res);
         this.loading.set(false);
       },
-      error: () => {
-        this.error.set(true);
+      error: (err: unknown) => {
+        this.error.set(describeHttpError(err));
         this.loading.set(false);
       }
     });

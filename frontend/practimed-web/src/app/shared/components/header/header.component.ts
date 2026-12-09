@@ -1,6 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { LanguageService } from '../../../core/services/language.service';
 
 @Component({
   selector: 'app-header',
@@ -10,7 +9,6 @@ import { LanguageService } from '../../../core/services/language.service';
   styleUrl: './header.component.scss'
 })
 export class HeaderComponent {
-  readonly langService = inject(LanguageService);
   readonly mobileMenuOpen = signal(false);
   readonly providerModalOpen = signal(false);
 

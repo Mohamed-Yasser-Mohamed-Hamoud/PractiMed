@@ -18,7 +18,7 @@ import { RouterLink } from '@angular/router';
         </span>
         <h2 class="text-headline-sm pm-state__title">{{ title() || 'تعذر تحميل البيانات' }}</h2>
         <p class="text-body-md pm-state__desc">
-          {{ message() || 'حدث خطأ أثناء الاتصال بالخادم. يرجى التأكد من تشغيل واجهة البرمجة ثم إعادة المحاولة.' }}
+          {{ message() || 'تعذر تحميل البيانات الآن. أعد المحاولة بعد قليل.' }}
         </p>
         <button type="button" (click)="retry.emit()" class="pm-btn pm-btn--primary">
           إعادة المحاولة

@@ -87,6 +87,7 @@
             <option [value]="cat.id">{{ cat.nameAr }}</option>
           }
         </select>
+        <p class="text-body-sm pm-text-muted">فلتر الفئة يُطبَّق على الأجهزة الطبية فقط.</p>
       </div>
 
       <div class="pm-field">
@@ -155,8 +156,13 @@
 
     @if (loading()) {
       <app-state-feedback kind="loading" message="جاري البحث في قاعدة البيانات..." />
-    } @else if (error()) {
-      <app-state-feedback kind="error" (retry)="retrySearch()" />
+    } @else if (error(); as failure) {
+      <app-state-feedback
+        kind="error"
+        [title]="failure.title"
+        [message]="failure.message"
+        (retry)="retrySearch()"
+      />
     } @else if (results(); as res) {
       @if (res.items.length === 0) {
         <app-state-feedback
@@ -170,8 +176,9 @@
             <article class="pm-card pm-result-card">
               <div>
                 <div class="pm-result-card__media">
-                  <img
-                    [src]="item.imageUrl || (item.itemType === 'training' ? '/images/training_molecular.jpg' : '/images/equip_chemistry_analyzer.jpg')"
+                                    <app-smart-image
+                    [src]="item.imageUrl"
+                    [fallback]="item.itemType === 'training' ? '/images/placeholder_training.svg' : '/images/placeholder_equipment.svg'"
                     [alt]="item.titleAr"
                   />
                 </div>
@@ -298,6 +305,11 @@
         <label class="pm-check-row">
           <input type="checkbox" formControlName="supervisedOnly" />
           <span class="text-body-md">متاح تحت إشراف عملي فقط</span>
+        </label>
+
+        <label class="pm-check-row">
+          <input type="checkbox" formControlName="availableOnly" />
+          <span class="text-body-md">المتاح حالياً فقط</span>
         </label>
       </form>
 

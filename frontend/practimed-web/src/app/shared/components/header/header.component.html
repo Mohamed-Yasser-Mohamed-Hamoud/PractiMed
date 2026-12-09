@@ -60,16 +60,6 @@
     <div class="pm-header__actions">
       <button
         type="button"
-        (click)="langService.toggleDirection()"
-        class="pm-btn pm-btn--outline pm-header__lang-btn"
-        aria-label="تبديل اتجاه اللغة"
-      >
-        <span class="material-symbols-outlined" aria-hidden="true">language</span>
-        <span>{{ langService.currentLang() === 'ar' ? 'EN' : 'AR' }}</span>
-      </button>
-
-      <button
-        type="button"
         (click)="openProviderModal()"
         class="pm-btn pm-btn--outline pm-header__desktop-only"
       >

@@ -7,8 +7,13 @@
       title="الجهاز الطبي غير موجود"
       message="لم يتم العثور على الجهاز المطلوب أو لم يعد متاحاً حالياً."
     />
-  } @else if (error()) {
-    <app-state-feedback kind="error" (retry)="loadEquipment()" />
+  } @else if (error(); as failure) {
+    <app-state-feedback
+      kind="error"
+      [title]="failure.title"
+      [message]="failure.message"
+      (retry)="loadEquipment()"
+    />
   } @else if (item(); as eq) {
     <!-- Breadcrumb -->
     <nav aria-label="مسار التنقل" class="pm-breadcrumb">
@@ -25,7 +30,12 @@
         <!-- Gallery -->
         <section class="pm-card pm-gallery">
           <div class="pm-gallery__stage">
-            <img [src]="selectedImageUrl()" [alt]="eq.nameAr" />
+                        <app-smart-image
+              [src]="selectedImageUrl()"
+              fallback="/images/placeholder_equipment.svg"
+              [alt]="eq.nameAr"
+              loading="eager"
+            />
           </div>
           @if (eq.images.length > 1) {
             <div class="pm-gallery__thumbs">
@@ -36,7 +46,11 @@
                   class="pm-gallery__thumb"
                   [class.is-selected]="selectedImageUrl() === img.imageUrl"
                 >
-                  <img [src]="img.imageUrl" [alt]="img.altText || eq.nameAr" />
+                                    <app-smart-image
+                    [src]="img.imageUrl"
+                    fallback="/images/placeholder_equipment.svg"
+                    [alt]="img.altText || eq.nameAr"
+                  />
                 </button>
               }
             </div>
@@ -157,8 +171,9 @@
           @for (rel of eq.relatedEquipment; track rel.id) {
             <article class="pm-card pm-related-card">
               <div>
-                <img
-                  [src]="rel.primaryImageUrl || '/images/equip_chemistry_analyzer.jpg'"
+                                <app-smart-image
+                  [src]="rel.primaryImageUrl"
+                  fallback="/images/placeholder_equipment.svg"
                   [alt]="rel.nameAr"
                 />
                 <div class="pm-related-card__body">

@@ -7,8 +7,13 @@
       title="ملف المنشأة غير موجود"
       message="لم يتم العثور على المعمل أو المستشفى المطلوب."
     />
-  } @else if (error()) {
-    <app-state-feedback kind="error" (retry)="loadFacility()" />
+  } @else if (error(); as failure) {
+    <app-state-feedback
+      kind="error"
+      [title]="failure.title"
+      [message]="failure.message"
+      (retry)="loadFacility()"
+    />
   } @else if (facility(); as fac) {
     <!-- Breadcrumb -->
     <nav aria-label="مسار التنقل" class="pm-breadcrumb">
@@ -22,9 +27,11 @@
     <!-- Facility Cover & Identity Card -->
     <section class="pm-card pm-facility-hero">
       <div class="pm-facility-hero__cover">
-        <img
-          [src]="fac.images[0]?.imageUrl || '/images/facility_cover.svg'"
+                <app-smart-image
+          [src]="fac.images[0]?.imageUrl"
+          fallback="/images/placeholder_facility.svg"
           [alt]="fac.nameAr"
+          loading="eager"
         />
       </div>
 
@@ -140,7 +147,11 @@
               <div class="pm-two-col">
                 @for (img of fac.images; track img.id) {
                   <div class="pm-facility-gallery__item">
-                    <img [src]="img.imageUrl" [alt]="img.altText || fac.nameAr" />
+                                        <app-smart-image
+                      [src]="img.imageUrl"
+                      fallback="/images/placeholder_facility.svg"
+                      [alt]="img.altText || fac.nameAr"
+                    />
                   </div>
                 }
               </div>
@@ -182,8 +193,9 @@
             @for (tr of fac.trainingOpportunities; track tr.id) {
               <article class="pm-card pm-fac-listing-card">
                 <div>
-                  <img
-                    [src]="tr.primaryImageUrl || '/images/training_molecular.jpg'"
+                                    <app-smart-image
+                    [src]="tr.primaryImageUrl"
+                    fallback="/images/placeholder_training.svg"
                     [alt]="tr.titleAr"
                     class="pm-fac-listing-card__img"
                   />
@@ -220,8 +232,9 @@
             @for (eq of fac.equipment; track eq.id) {
               <article class="pm-card pm-fac-listing-card">
                 <div>
-                  <img
-                    [src]="eq.primaryImageUrl || '/images/equip_chemistry_analyzer.jpg'"
+                                    <app-smart-image
+                    [src]="eq.primaryImageUrl"
+                    fallback="/images/placeholder_equipment.svg"
                     [alt]="eq.nameAr"
                     class="pm-fac-listing-card__img pm-fac-listing-card__img--4x3"
                   />
