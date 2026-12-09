@@ -32,7 +32,13 @@ import { describeHttpError } from '../../core/http-error';
 
         <label class="pm-field">
           <span>كلمة المرور</span>
-          <input type="password" formControlName="password" autocomplete="current-password" dir="ltr" />
+          <div class="pm-password">
+            <input [type]="showPw() ? 'text' : 'password'" formControlName="password" autocomplete="current-password" dir="ltr" />
+            <button type="button" class="pm-password__eye" (click)="showPw.set(!showPw())"
+              [attr.aria-label]="showPw() ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'">
+              <span class="material-symbols-outlined" aria-hidden="true">{{ showPw() ? 'visibility_off' : 'visibility' }}</span>
+            </button>
+          </div>
         </label>
 
         @if (error()) {
@@ -53,6 +59,7 @@ import { describeHttpError } from '../../core/http-error';
   `
 })
 export class AdminLoginComponent {
+  readonly showPw = signal(false);
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AdminAuthService);
   private readonly router = inject(Router);

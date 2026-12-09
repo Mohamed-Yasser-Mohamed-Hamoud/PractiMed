@@ -32,6 +32,12 @@ export class StudentAuthService {
       .pipe(tap((me) => this.accept(me)));
   }
 
+  changePassword(currentPassword: string, newPassword: string): Observable<void> {
+    return this.http
+      .post<void>(`${this.base}/change-password`, { currentPassword, newPassword }, { withCredentials: true })
+      .pipe(tap(() => this.csrf.invalidate()));
+  }
+
   logout(): Observable<void> {
     return this.http
       .post<void>(`${this.base}/logout`, {}, { withCredentials: true })

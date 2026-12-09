@@ -235,6 +235,38 @@ public class ProviderAuthController : ControllerBase
         return me is null ? Unauthorized() : Ok(me);
     }
 
+    /// <summary>Changes the signed-in account's password, then re-issues the session cookie.</summary>
+    [HttpPost("change-password")]
+    [EnableRateLimiting("provider-auth")]
+    [Authorize]
+    [RequireAntiforgery]
+    public async Task<ActionResult> ChangePassword(ChangePasswordRequest request, CancellationToken ct)
+    {
+        var id = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var user = await _db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == id, ct);
+        if (user?.Role is null)
+        {
+            return Unauthorized();
+        }
+
+        if (user.PasswordHash is null ||
+            _hasher.VerifyHashedPassword(user, user.PasswordHash, request.CurrentPassword) == PasswordVerificationResult.Failed)
+        {
+            return BadRequest(new ApiErrorResponse(
+                StatusCodes.Status400BadRequest,
+                "Bad Request",
+                "كلمة المرور الحالية غير صحيحة."));
+        }
+
+        user.PasswordHash = _hasher.HashPassword(user, request.NewPassword);
+        user.SecurityStamp = Guid.NewGuid().ToString("N");
+        await _db.SaveChangesAsync(ct);
+
+        // The rotated stamp invalidates the old cookie, so this browser gets a fresh one.
+        await SignInAsync(user, user.Role.Name);
+        return NoContent();
+    }
+
     private Task SignInAsync(User user, string roleName)
     {
         var claims = new List<Claim>

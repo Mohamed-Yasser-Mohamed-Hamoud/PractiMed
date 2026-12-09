@@ -12,8 +12,6 @@ export class HeaderComponent {
   private readonly router = inject(Router);
 
   readonly mobileMenuOpen = signal(false);
-  readonly accountModalOpen = signal(false);
-  readonly loginModalOpen = signal(false);
 
   toggleMobileMenu(): void {
     this.mobileMenuOpen.update((v) => !v);
@@ -21,24 +19,6 @@ export class HeaderComponent {
 
   closeMobileMenu(): void {
     this.mobileMenuOpen.set(false);
-  }
-
-  openAccountModal(): void {
-    this.mobileMenuOpen.set(false);
-    this.accountModalOpen.set(true);
-  }
-
-  closeAccountModal(): void {
-    this.accountModalOpen.set(false);
-  }
-
-  openLoginModal(): void {
-    this.mobileMenuOpen.set(false);
-    this.loginModalOpen.set(true);
-  }
-
-  closeLoginModal(): void {
-    this.loginModalOpen.set(false);
   }
 
   /**

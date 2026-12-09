@@ -1,13 +1,14 @@
 import { Component, inject } from '@angular/core';
 import { StudentAuthService } from '../../core/student/student-auth.service';
 import { academicYearLabel } from '../../core/student/student.models';
+import { ChangePasswordCardComponent } from '../../shared/components/change-password/change-password-card.component';
 import { ReviewsSectionComponent } from '../../shared/components/reviews/reviews-section.component';
 
 /** The student's own page: their details, their average score, and every comment they received. */
 @Component({
   selector: 'app-student-profile',
   standalone: true,
-  imports: [ReviewsSectionComponent],
+  imports: [ReviewsSectionComponent, ChangePasswordCardComponent],
   template: `
     <h1 class="pm-page-title">ملفي</h1>
 
@@ -52,6 +53,10 @@ import { ReviewsSectionComponent } from '../../shared/components/reviews/reviews
       </section>
 
       <div class="pm-mt">
+        <app-change-password [change]="changePassword" />
+      </div>
+
+      <div class="pm-mt">
         <app-reviews-section
           title="التقييمات والتعليقات التي وصلتك"
           targetType="Student"
@@ -64,6 +69,8 @@ import { ReviewsSectionComponent } from '../../shared/components/reviews/reviews
   `
 })
 export class StudentProfileComponent {
+  readonly changePassword = (current: string, next: string) => this.auth.changePassword(current, next);
+
   readonly auth = inject(StudentAuthService);
 
   yearLabel(year: number): string {

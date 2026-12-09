@@ -2,14 +2,16 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { StudentAuthService } from '../../core/student/student-auth.service';
+import { AuthTabsComponent } from '../../shared/components/auth-tabs/auth-tabs.component';
 
 @Component({
   selector: 'app-student-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AuthTabsComponent],
   template: `
     <div class="pm-auth">
       <form class="pm-card pm-auth__card" [formGroup]="form" (ngSubmit)="submit()">
+      <app-auth-tabs mode="login" active="student" />
                 <img
           src="/images/logo-mark.png"
           width="512"
@@ -30,7 +32,13 @@ import { StudentAuthService } from '../../core/student/student-auth.service';
 
         <label class="pm-field">
           <span>كلمة المرور</span>
-          <input type="password" formControlName="password" autocomplete="current-password" dir="ltr" />
+          <div class="pm-password">
+            <input [type]="showPw() ? 'text' : 'password'" formControlName="password" autocomplete="current-password" dir="ltr" />
+            <button type="button" class="pm-password__eye" (click)="showPw.set(!showPw())"
+              [attr.aria-label]="showPw() ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'">
+              <span class="material-symbols-outlined" aria-hidden="true">{{ showPw() ? 'visibility_off' : 'visibility' }}</span>
+            </button>
+          </div>
         </label>
 
         @if (error()) {
@@ -54,6 +62,7 @@ import { StudentAuthService } from '../../core/student/student-auth.service';
   `
 })
 export class StudentLoginComponent {
+  readonly showPw = signal(false);
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(StudentAuthService);
   private readonly router = inject(Router);

@@ -1,10 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { ProviderAuthService } from '../../core/provider/provider-auth.service';
+import { ChangePasswordCardComponent } from '../../shared/components/change-password/change-password-card.component';
 
 @Component({
   selector: 'app-provider-account',
   standalone: true,
+  imports: [ChangePasswordCardComponent],
   template: `
     <h1 class="pm-page-title">الحساب</h1>
 
@@ -30,9 +32,7 @@ import { ProviderAuthService } from '../../core/provider/provider-auth.service';
             </div>
           }
         </dl>
-        <p class="pm-muted pm-mt">
-          تغيير كلمة المرور غير متاح في هذه المرحلة. تواصل مع الدعم إذا احتجت إعادة تعيينها.
-        </p>
+        <app-change-password [change]="changePassword" />
         <button type="button" class="pm-btn pm-btn--ghost pm-mt" (click)="signOut()">تسجيل الخروج</button>
       </section>
     } @else {
@@ -41,6 +41,8 @@ import { ProviderAuthService } from '../../core/provider/provider-auth.service';
   `
 })
 export class ProviderAccountComponent {
+  readonly changePassword = (current: string, next: string) => this.auth.changePassword(current, next);
+
   readonly auth = inject(ProviderAuthService);
   private readonly router = inject(Router);
 

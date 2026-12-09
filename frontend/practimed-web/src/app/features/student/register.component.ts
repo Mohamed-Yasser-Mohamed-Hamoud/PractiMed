@@ -3,14 +3,16 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { StudentAuthService } from '../../core/student/student-auth.service';
 import { ACADEMIC_YEARS } from '../../core/student/student.models';
+import { AuthTabsComponent } from '../../shared/components/auth-tabs/auth-tabs.component';
 
 @Component({
   selector: 'app-student-register',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AuthTabsComponent],
   template: `
     <div class="pm-auth">
       <form class="pm-card pm-auth__card" [formGroup]="form" (ngSubmit)="submit()">
+      <app-auth-tabs mode="register" active="student" />
                 <img
           src="/images/logo-mark.png"
           width="512"
@@ -52,11 +54,23 @@ import { ACADEMIC_YEARS } from '../../core/student/student.models';
           </label>
           <label class="pm-field">
             <span>كلمة المرور</span>
-            <input type="password" formControlName="password" autocomplete="new-password" dir="ltr" />
+            <div class="pm-password">
+            <input [type]="showPw() ? 'text' : 'password'" formControlName="password" autocomplete="new-password" dir="ltr" />
+            <button type="button" class="pm-password__eye" (click)="showPw.set(!showPw())"
+              [attr.aria-label]="showPw() ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'">
+              <span class="material-symbols-outlined" aria-hidden="true">{{ showPw() ? 'visibility_off' : 'visibility' }}</span>
+            </button>
+          </div>
           </label>
           <label class="pm-field">
             <span>تأكيد كلمة المرور</span>
-            <input type="password" formControlName="confirmPassword" autocomplete="new-password" dir="ltr" />
+            <div class="pm-password">
+            <input [type]="showConfirm() ? 'text' : 'password'" formControlName="confirmPassword" autocomplete="new-password" dir="ltr" />
+            <button type="button" class="pm-password__eye" (click)="showConfirm.set(!showConfirm())"
+              [attr.aria-label]="showConfirm() ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'">
+              <span class="material-symbols-outlined" aria-hidden="true">{{ showConfirm() ? 'visibility_off' : 'visibility' }}</span>
+            </button>
+          </div>
           </label>
         </div>
 
@@ -77,6 +91,8 @@ import { ACADEMIC_YEARS } from '../../core/student/student.models';
   `
 })
 export class StudentRegisterComponent {
+  readonly showPw = signal(false);
+  readonly showConfirm = signal(false);
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(StudentAuthService);
   private readonly router = inject(Router);

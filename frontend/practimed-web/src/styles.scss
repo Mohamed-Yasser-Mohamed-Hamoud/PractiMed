@@ -1457,3 +1457,68 @@ textarea:focus-visible,
     text-decoration: underline;
   }
 }
+
+/* One page per purpose, with a switch between the two account types. */
+.pm-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 18px;
+  border-radius: var(--pm-radius);
+  background-color: var(--pm-surface-container-low);
+}
+
+.pm-auth-tabs__tab {
+  text-align: center;
+  padding: 10px 12px;
+  border-radius: calc(var(--pm-radius) - 4px);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--pm-on-surface-variant);
+  text-decoration: none;
+
+  &.is-active {
+    background-color: var(--pm-surface);
+    color: var(--pm-primary);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+  }
+}
+
+/* Show/hide control inside a password field. */
+.pm-password {
+  position: relative;
+  display: block;
+
+  input {
+    width: 100%;
+    padding-inline-end: 44px;
+  }
+}
+
+.pm-password__eye {
+  position: absolute;
+  inset-inline-end: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--pm-on-surface-variant);
+
+  .material-symbols-outlined {
+    font-size: 20px;
+  }
+}
+
+.pm-hero__oneline {
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--pm-on-surface-variant);
+}
