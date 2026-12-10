@@ -166,3 +166,69 @@
 .pm-contact-tab {
   max-width: 680px;
 }
+
+/* ---------------------------------------------------------------------------
+   Gold facility: the whole page carries the Gold accent instead of the brand
+   blue. The accent tokens are swapped on the page scope, so links, the active
+   tab and the buttons inside the page follow without per-element rules.
+--------------------------------------------------------------------------- */
+.pm-gold-page {
+  --pm-primary: #8A5A00;
+  --pm-primary-container: #B8860B;
+  --pm-on-primary: #FFFFFF;
+
+  .pm-facility-hero {
+    border: 1px solid #E8C87A;
+    box-shadow: 0 12px 32px rgba(184, 134, 11, 0.12);
+  }
+
+  .pm-facility-hero__cover {
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(184, 134, 11, 0) 45%, rgba(122, 74, 0, 0.32) 100%);
+      pointer-events: none;
+    }
+  }
+
+  .pm-facility-hero__avatar {
+    background: linear-gradient(135deg, #F6DE9B 0%, #B8860B 100%);
+    color: #4A2E00;
+    box-shadow: 0 0 0 3px #FDF1D6;
+  }
+
+  .pm-facility-hero__notice {
+    background: #FFFBF0;
+    border-top-color: #F0DCA8;
+
+    .material-symbols-outlined {
+      color: #8A5A00;
+    }
+  }
+
+  .pm-tab {
+    &:hover,
+    &.is-active {
+      color: #8A5A00;
+    }
+
+    &.is-active {
+      border-bottom-color: #B8860B;
+    }
+  }
+}
+
+.pm-gold-badge {
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 1px 0 rgba(232, 200, 122, 0.9);
+
+  .material-symbols-outlined {
+    font-size: 16px;
+  }
+}

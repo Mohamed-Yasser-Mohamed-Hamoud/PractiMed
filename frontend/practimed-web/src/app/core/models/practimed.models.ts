@@ -94,6 +94,7 @@ export interface MediaImage {
 export interface FacilitySummary {
   id: number;
   nameAr: string;
+  isGold?: boolean;
   nameEn: string | null;
   facilityTypeCode: string;
   facilityTypeNameAr: string;

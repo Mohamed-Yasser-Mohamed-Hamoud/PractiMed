@@ -204,6 +204,9 @@
                 </div>
                 <div class="pm-result-card__body">
                   <div class="pm-result-card__badges">
+                    @if (item.isGold) {
+                      <span class="pm-badge pm-badge--gold">Gold</span>
+                    }
                     <span
                       class="pm-badge"
                       [class.pm-badge--teal]="item.itemType === 'training'"

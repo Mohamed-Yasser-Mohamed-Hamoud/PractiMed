@@ -1,4 +1,4 @@
-<div class="pm-container pm-detail-page">
+<div class="pm-container pm-detail-page" [class.pm-gold-page]="facility()?.isGold">
   @if (loading()) {
     <app-state-feedback kind="loading" message="جاري تحميل ملف المنشأة..." />
   } @else if (notFound()) {
@@ -45,7 +45,10 @@
           <div>
             <div class="pm-badges-row">
               @if (fac.isGold) {
-                <span class="pm-badge pm-badge--gold">Gold</span>
+                <span class="pm-badge pm-badge--gold pm-gold-badge">
+                  <span class="material-symbols-outlined" aria-hidden="true">workspace_premium</span>
+                  Gold
+                </span>
               }
               <h1 class="text-headline-md">{{ fac.nameAr }}</h1>
               <span class="pm-badge pm-badge--blue">{{ fac.facilityTypeNameAr }}</span>

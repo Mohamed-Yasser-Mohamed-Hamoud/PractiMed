@@ -50,6 +50,9 @@
               </div>
               <div class="pm-facility-card__body">
                 <div class="pm-badges-row">
+                  @if (fac.isGold) {
+                    <span class="pm-badge pm-badge--gold">Gold</span>
+                  }
                   <span class="pm-badge pm-badge--blue">{{ fac.facilityTypeNameAr }}</span>
                   @if (fac.isDemoData) {
                     <span class="pm-badge pm-badge--neutral">نموذج تجريبي</span>
