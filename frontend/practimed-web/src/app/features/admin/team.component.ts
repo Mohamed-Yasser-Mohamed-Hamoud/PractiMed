@@ -52,7 +52,8 @@ import { fieldErrors, formFailureMessage } from '../../shared/form-errors';
               </label>
             }
           </fieldset>
-          <button type="submit" class="pm-btn pm-btn--primary" [disabled]="busy() || form.invalid">إنشاء الحساب</button>
+          <small class="pm-field__hint pm-field--full">اختر صلاحية واحدة على الأقل؛ الحساب بلا صلاحيات لا يستطيع فتح أي قسم.</small>
+          <button type="submit" class="pm-btn pm-btn--primary" [disabled]="busy() || form.invalid || selected().length === 0">إنشاء الحساب</button>
         </form>
         <p class="pm-text-muted pm-mt-sm">
           لا يمكن إنشاء حساب مدير أعلى من هنا، ولا يستطيع أي مدير منح نفسه صلاحية أو ترقية نفسه.

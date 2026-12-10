@@ -95,6 +95,15 @@ public class AdminTeamController : ControllerBase
         await _db.SaveChangesAsync(ct);
 
         var permissions = AdminPermissions.Normalize(request.Permissions);
+        // An admin without a single section can sign in and reach nothing but the dead no-access page.
+        // Sections are chosen at creation, so the account is useful from its first sign-in.
+        if (permissions.Count == 0)
+        {
+            return BadRequest(new ApiErrorResponse(
+                StatusCodes.Status400BadRequest, "Bad Request",
+                "اختر صلاحية واحدة على الأقل: حساب بلا صلاحيات يفتح لوحة الإدارة على صفحة «لا تملك صلاحية»."));
+        }
+
         foreach (var permission in permissions)
         {
             _db.AdminPermissions.Add(new AdminPermission { UserId = user.Id, Permission = permission });
@@ -125,6 +134,14 @@ public class AdminTeamController : ControllerBase
         }
 
         var permissions = AdminPermissions.Normalize(request.Permissions);
+        // The same rule as creation: an admin left with no sections can sign in and reach nothing.
+        if (permissions.Count == 0)
+        {
+            return BadRequest(new ApiErrorResponse(
+                StatusCodes.Status400BadRequest, "Bad Request",
+                "اختر صلاحية واحدة على الأقل: حساب بلا صلاحيات يفتح لوحة الإدارة على صفحة «لا تملك صلاحية»."));
+        }
+
         var existing = await _db.AdminPermissions.Where(p => p.UserId == id).ToListAsync(ct);
         _db.AdminPermissions.RemoveRange(existing);
         foreach (var permission in permissions)
