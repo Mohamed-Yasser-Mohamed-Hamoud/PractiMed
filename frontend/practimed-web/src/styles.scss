@@ -1613,13 +1613,16 @@ textarea:focus-visible,
 
   input {
     width: 100%;
-    padding-inline-end: 44px;
+    /* Room for the eye on the physical right, in Arabic and English alike. */
+    padding-right: 44px;
+    padding-left: 12px;
   }
 }
 
 .pm-password__eye {
   position: absolute;
-  inset-inline-end: 6px;
+  right: 6px;
+  left: auto;
   top: 50%;
   transform: translateY(-50%);
   display: inline-flex;
