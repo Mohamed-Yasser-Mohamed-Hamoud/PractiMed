@@ -78,7 +78,7 @@ import { uiDateLocale } from '../../core/services/language.service';
                     @if (row.facilityId) {
                       <a [routerLink]="['/admin/providers', row.facilityId]">{{ row.facilityName }}</a>
                     } @else {
-                      {{ row.facilityName || '—' }}
+                      <span class="pm-text-muted">{{ row.facilityName || 'حساب محذوف — سجل مالي' }}</span>
                     }
                   </td>
                   <td data-label="الحساب">{{ row.ownerEmail || '—' }}</td>

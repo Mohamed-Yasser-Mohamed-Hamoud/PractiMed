@@ -9,6 +9,7 @@ using PractiMed.Api.Data;
 using PractiMed.Api.DTOs;
 using PractiMed.Api.Entities;
 using PractiMed.Api.Filters;
+using PractiMed.Api.Payments;
 
 namespace PractiMed.Api.Controllers;
 
@@ -454,19 +455,33 @@ public class ProviderAuthController : ControllerBase
             .Select(f => f.Id)
             .ToListAsync(ct);
 
+        // A payment still under review is money in flight. Deleting the account out from under it
+        // would strand the transfer with nobody able to answer for it, so the account waits.
+        var openRequests = await _db.PaymentRequests
+            .CountAsync(
+                p => p.FacilityId != null && facilityIds.Contains(p.FacilityId.Value)
+                     && p.Status == PaymentStatus.Pending,
+                ct);
+        if (openRequests > 0)
+        {
+            return Conflict(new ApiErrorResponse(
+                StatusCodes.Status409Conflict,
+                "Conflict",
+                "لا يمكن حذف الحساب الآن: لديك طلب دفع قيد المراجعة. بعد أن يُحسم الطلب يمكنك حذف الحساب."));
+        }
+
         foreach (var facilityId in facilityIds)
         {
-            // A receipt image is his document, and the request it backed is the facility's record.
-            var receiptIds = await _db.PaymentRequests
-                .Where(p => p.FacilityId == facilityId && p.ReceiptImageId != null)
-                .Select(p => p.ReceiptImageId!.Value)
-                .ToListAsync(ct);
-
-            await _db.PaymentRequests.Where(p => p.FacilityId == facilityId).ExecuteDeleteAsync(ct);
-            if (receiptIds.Count > 0)
-            {
-                await _db.StoredImages.Where(image => receiptIds.Contains(image.Id)).ExecuteDeleteAsync(ct);
-            }
+            // Money records outlive the account: a refund or a dispute a year later needs the
+            // amount, the date and the receipt. They stay, with the facility link and the person
+            // cut out of them, so the admin payment list still shows the money and nothing about him.
+            await _db.PaymentRequests
+                .Where(p => p.FacilityId == facilityId)
+                .ExecuteUpdateAsync(
+                    setters => setters
+                        .SetProperty(p => p.FacilityId, (int?)null)
+                        .SetProperty(p => p.SubmittedByUserId, (int?)null),
+                    ct);
 
             await _db.FacilityMetricTotals.Where(m => m.FacilityId == facilityId).ExecuteDeleteAsync(ct);
 
