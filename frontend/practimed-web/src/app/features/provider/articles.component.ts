@@ -23,23 +23,22 @@ import { uiDateLocale } from '../../core/services/language.service';
 
     @if (!ready()) {
       <p class="pm-text-muted">جارٍ التحميل…</p>
-    } @else if (locked()) {
-      <section class="pm-card pm-card--pad pm-mt">
-        <h2 class="pm-card__title">المقالات متاحة في باقة Gold</h2>
-        <p class="pm-text-muted">
-          من هنا تكتب مقالات منشأتك، وتُنشر باسمها وتظهر للزوار والطلاب في قسم المقالات.
-          تُفتح الكتابة مع باقة Gold، ولا يوجد محرر ولا زر «مقال جديد» قبل الاشتراك.
-        </p>
-        <p class="pm-mt-sm">
-          <a href="/provider/plan" class="pm-btn pm-btn--primary">اعرف باقة Gold واشترك</a>
-        </p>
-      </section>
     } @else {
       @if (!isGold()) {
-        <p class="pm-alert">
-          سجل للقراءة فقط: انتهت باقة Gold، ومقالاتك المنشورة تبقى ظاهرة للزوار والطلاب كما هي.
-          لا يمكن كتابة مقال جديد أو تعديل مقال أو حذفه حتى تجديد الاشتراك.
-        </p>
+        <div class="pm-alert pm-articles-gold">
+          <p>
+            @if (hadGold()) {
+              سجل للقراءة فقط: انتهت باقة Gold، ومقالاتك المنشورة تبقى ظاهرة للزوار والطلاب كما هي.
+              لا يمكن كتابة مقال جديد أو تعديل مقال أو حذفه حتى تجديد الاشتراك.
+            } @else {
+              الكتابة متاحة في باقة Gold: مقالات منشأتك المنشورة تظهر هنا وفي قسم المقالات للزوار.
+              كتابة مقال جديد أو تعديل مقال تحتاج باقة Gold.
+            }
+          </p>
+          <p class="pm-mt-sm">
+            <a href="/provider/plan" class="pm-btn pm-btn--primary">اعرف باقة Gold واشترك</a>
+          </p>
+        </div>
       }
 
       @if (editing() && isGold()) {
@@ -141,11 +140,6 @@ export class ProviderArticlesComponent implements OnInit {
     summaryAr: ['', [Validators.required, Validators.minLength(20)]],
     bodyAr: ['', [Validators.required, Validators.minLength(100)]]
   });
-
-  /** Never had Gold: no editor, no button, no list, just the lock card with the upgrade path. */
-  locked(): boolean {
-    return !this.isGold() && !this.hadGold();
-  }
 
   ngOnInit(): void {
     this.api.getPlan().subscribe({

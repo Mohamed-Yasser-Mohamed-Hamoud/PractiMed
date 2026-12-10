@@ -33,12 +33,12 @@ public class PublicArticlesController : ControllerBase
         var now = DateTime.UtcNow;
 
         var query = _db.Articles.AsNoTracking()
-            // A lapsed plan hides its articles from visitors; the rows stay untouched, so renewing
-            // brings them back exactly as they were. Only the public read is gated, never the data.
+            // Reading is never gated by the plan: a facility that lapsed keeps every published article
+            // on the public list and its page. Only writing needs Gold, and that is enforced on the
+            // provider endpoints. The isGold flag travels with each row for the label on the card.
             .Where(a => a.Status == ArticleStatus.Published
                 && a.Facility.IsActive
-                && a.Facility.ApprovalStatus == "Approved"
-                && a.Facility.Plan == PlanPolicy.Gold && (a.Facility.PlanExpiresAt == null || a.Facility.PlanExpiresAt > now));
+                && a.Facility.ApprovalStatus == "Approved");
 
         if (!string.IsNullOrWhiteSpace(q))
         {
@@ -83,8 +83,7 @@ public class PublicArticlesController : ControllerBase
             .Where(a => a.Slug == slug
                 && a.Status == ArticleStatus.Published
                 && a.Facility.IsActive
-                && a.Facility.ApprovalStatus == "Approved"
-                && a.Facility.Plan == PlanPolicy.Gold && (a.Facility.PlanExpiresAt == null || a.Facility.PlanExpiresAt > now))
+                && a.Facility.ApprovalStatus == "Approved")
             .Select(a => new PublicArticleDetailDto(
                 a.Id,
                 a.TitleAr,

@@ -28,6 +28,9 @@
         >
           الرئيسية
         </a>
+        @if (account()?.role !== 'Provider') {
+          <a routerLink="/articles" routerLinkActive="is-active" class="pm-header__nav-link">المقالات</a>
+        }
         @if (account(); as acc) {
           @if (acc.role === 'Provider') {
             <a
@@ -41,9 +44,7 @@
               class="pm-header__nav-link"
             >إضافة أجهزة</a>
             <a routerLink="/provider/posts" routerLinkActive="is-active" class="pm-header__nav-link">المنشورات</a>
-            @if (isGold()) {
-              <a routerLink="/provider/articles" routerLinkActive="is-active" class="pm-header__nav-link">المقالات</a>
-            }
+            <a routerLink="/provider/articles" routerLinkActive="is-active" class="pm-header__nav-link">المقالات</a>
             <a routerLink="/feedback" routerLinkActive="is-active" class="pm-header__nav-link">التعليقات</a>
             <a routerLink="/provider/analytics" routerLinkActive="is-active" class="pm-header__nav-link">الإحصائيات</a>
           } @else {
@@ -114,6 +115,9 @@
   @if (mobileMenuOpen()) {
     <nav aria-label="قائمة الهاتف" class="pm-header__mobile-drawer">
       <a routerLink="/" class="pm-header__drawer-link" (click)="closeMobileMenu()">الرئيسية</a>
+      @if (account()?.role !== 'Provider') {
+        <a routerLink="/articles" class="pm-header__drawer-link" (click)="closeMobileMenu()">المقالات</a>
+      }
       @if (account(); as acc) {
         @if (acc.role === 'Provider') {
           <a
@@ -130,9 +134,7 @@
           >إضافة أجهزة</a>
           <a routerLink="/provider/posts" class="pm-header__drawer-link" (click)="closeMobileMenu()">المنشورات</a>
           <a routerLink="/provider/analytics" class="pm-header__drawer-link" (click)="closeMobileMenu()">الإحصائيات</a>
-          @if (isGold()) {
-            <a routerLink="/provider/articles" class="pm-header__drawer-link" (click)="closeMobileMenu()">المقالات</a>
-          }
+          <a routerLink="/provider/articles" class="pm-header__drawer-link" (click)="closeMobileMenu()">المقالات</a>
           @if (planChip(); as chip) {
             <a routerLink="/provider/plan" class="pm-header__drawer-link" (click)="closeMobileMenu()">
               <span>الباقة</span>

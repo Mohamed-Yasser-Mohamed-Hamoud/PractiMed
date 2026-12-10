@@ -162,8 +162,9 @@ export const routes: Routes = [
     title: 'مقالات المنشآت — PractiMed'
   },
   {
+    // Reading an article is public: students, providers and visitors all read the same page.
+    // Writing is the only thing behind Gold, and that lives on the provider side.
     path: 'articles/:slug',
-    canActivate: [visitorGateGuard],
     loadComponent: () =>
       import('./features/articles/article-detail.component').then((m) => m.ArticleDetailComponent),
     title: 'مقال — PractiMed'
