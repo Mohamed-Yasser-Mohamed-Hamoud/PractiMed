@@ -220,7 +220,9 @@ export class AdminProvidersComponent implements OnInit {
     this.notice.set(null);
     this.planForm.reset({
       plan: row.isGoldActive ? 'Free' : 'Gold',
-      expiresAt: row.planExpiresAt ? row.planExpiresAt.slice(0, 10) : inDays(30),
+      // Gold needs a date after the start: reuse the row's expiry only while it is still ahead,
+      // otherwise the lapsed date would be submitted back and the change would be rejected.
+      expiresAt: row.isGoldActive && row.planExpiresAt ? row.planExpiresAt.slice(0, 10) : inDays(30),
       note: ''
     });
     this.planRow.set(row);

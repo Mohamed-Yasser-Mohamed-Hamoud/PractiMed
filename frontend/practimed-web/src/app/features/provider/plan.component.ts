@@ -112,7 +112,7 @@ import { uiDateLocale } from '../../core/services/language.service';
               </p>
 
               <dl class="pm-admin-dl">
-                <dt>السعر</dt><dd class="tabular-nums">{{ money(pay.price) }} {{ pay.currency }} — {{ pay.durationDays }} <span>يوم</span></dd>
+                <dt>السعر</dt><dd class="tabular-nums">{{ money(pay.price) }} جنيه</dd>
                 <dt>محفظة التحويل</dt><dd class="tabular-nums">{{ pay.walletNumber }}</dd>
                 @if (pay.walletHolder) {
                   <dt>اسم المحفظة</dt><dd>{{ pay.walletHolder }}</dd>
