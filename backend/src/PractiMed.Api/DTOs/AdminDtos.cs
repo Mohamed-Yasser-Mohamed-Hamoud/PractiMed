@@ -125,6 +125,11 @@ public record SubscriptionStepDto(string Label, DateTime At, string? Detail);
 /// <summary>One subscription as a history: what was asked for, and what happened to it.</summary>
 public record SubscriptionGroupDto(
     string Plan,
+    string FromPlan,
+    string? ToPlan,
+    DateTime? RequestedAt,
+    DateTime? StartsAt,
+    DateTime? ExpiresAt,
     decimal? Amount,
     string? Currency,
     string? Reference,

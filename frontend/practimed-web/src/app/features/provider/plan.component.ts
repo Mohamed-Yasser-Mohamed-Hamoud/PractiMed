@@ -4,7 +4,7 @@ import { ProviderApiService } from '../../core/provider/provider-api.service';
 import { ProviderPaymentInfo, ProviderPlan } from '../../core/provider/provider.models';
 import { describeHttpError } from '../../core/http-error';
 import { uiDateLocale } from '../../core/services/language.service';
-import { serverMomentText } from '../../core/services/server-time';
+import { serverMoment, serverMomentText } from '../../core/services/server-time';
 
 /**
  * The provider's own plan: read-only, because only an admin can change it. A provider who is not on
@@ -99,14 +99,6 @@ import { serverMomentText } from '../../core/services/server-time';
                 </p>
               </div>
             } @else {
-              @if (pay.latest && pay.latest.status === 'Rejected') {
-                <div class="pm-alert pm-alert--error">
-                  <p><strong>تم رفض الطلب</strong></p>
-                  <p>سبب الرفض: {{ pay.latest.rejectionReason || '—' }}</p>
-                  <p class="pm-text-muted">يمكنك إرسال طلب جديد بعد تصحيح البيانات.</p>
-                </div>
-              }
-
               <p class="pm-text-muted">
                 حوّل المبلغ إلى محفظة المنصة من تطبيق المحفظة على هاتفك، ثم أرسل بيانات التحويل هنا.
                 لا نطلب أي بيانات بطاقة، والتفعيل يتم بعد مراجعة الإدارة للتحويل.
@@ -162,7 +154,9 @@ import { serverMomentText } from '../../core/services/server-time';
             @for (g of p.subscriptions; track $index) {
               <article class="pm-subhistory__item">
                 <header class="pm-subhistory__head">
-                  <span class="pm-subhistory__plan">{{ g.plan }}</span>
+                  <span class="pm-subhistory__plan">{{ g.requestedAt ? when(g.requestedAt) : '—' }}</span>
+                  <span class="pm-subhistory__meta">من {{ g.fromPlan }} إلى {{ g.toPlan || g.plan }}</span>
+                  <span class="pm-subhistory__meta">تبدأ من {{ g.startsAt ? day(g.startsAt) : '—' }}</span>
                   @if (g.amount !== null) {
                     <span class="pm-subhistory__meta">
                       {{ g.amount }} {{ currencyWord(g.currency) }}
@@ -282,7 +276,7 @@ export class ProviderPlanComponent implements OnInit {
   statusWord(status: string): string {
     const words: Record<string, string> = {
       Pending: 'قيد المراجعة',
-      Approved: 'تمت الموافقة',
+      Approved: 'مقبول',
       Rejected: 'مرفوض',
       Admin: 'تغيير إداري'
     };
@@ -295,6 +289,10 @@ export class ProviderPlanComponent implements OnInit {
 
   when(value: string): string {
     return serverMomentText(value);
+  }
+
+  day(value: string): string {
+    return serverMoment(value).toLocaleDateString(uiDateLocale());
   }
 
   fmt(value: string): string {

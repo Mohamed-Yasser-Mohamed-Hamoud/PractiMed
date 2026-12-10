@@ -71,6 +71,11 @@ export interface SubscriptionStep {
 
 export interface SubscriptionGroup {
   plan: string;
+  fromPlan: string;
+  toPlan: string | null;
+  requestedAt: string | null;
+  startsAt: string | null;
+  expiresAt: string | null;
   amount: number | null;
   currency: string | null;
   reference: string | null;

@@ -6,7 +6,7 @@ import { AdminProviderDetail } from '../../core/admin/admin.models';
 import { AdminAuthService } from '../../core/admin/admin-auth.service';
 import { describeHttpError } from '../../core/http-error';
 import { uiDateLocale } from '../../core/services/language.service';
-import { serverMomentText } from '../../core/services/server-time';
+import { serverMoment, serverMomentText } from '../../core/services/server-time';
 
 /** One provider in full: approval, suspension, the manual plan change and its history. */
 @Component({
@@ -145,7 +145,9 @@ import { serverMomentText } from '../../core/services/server-time';
               @for (g of d.subscriptions; track $index) {
                 <article class="pm-subhistory__item">
                   <header class="pm-subhistory__head">
-                    <span class="pm-subhistory__plan">{{ g.plan }}</span>
+                    <span class="pm-subhistory__plan">{{ g.requestedAt ? when(g.requestedAt) : '—' }}</span>
+                    <span class="pm-subhistory__meta">من {{ g.fromPlan }} إلى {{ g.toPlan || g.plan }}</span>
+                    <span class="pm-subhistory__meta">تبدأ من {{ g.startsAt ? day(g.startsAt) : '—' }}</span>
                     @if (g.amount !== null) {
                       <span class="pm-subhistory__meta">
                         {{ g.amount }} {{ currencyWord(g.currency) }}
@@ -326,7 +328,7 @@ export class AdminProviderDetailComponent implements OnInit {
   statusWord(status: string): string {
     const words: Record<string, string> = {
       Pending: 'قيد المراجعة',
-      Approved: 'تمت الموافقة',
+      Approved: 'مقبول',
       Rejected: 'مرفوض',
       Admin: 'تغيير إداري'
     };
@@ -339,6 +341,10 @@ export class AdminProviderDetailComponent implements OnInit {
 
   when(value: string): string {
     return serverMomentText(value);
+  }
+
+  day(value: string): string {
+    return serverMoment(value).toLocaleDateString(uiDateLocale());
   }
 
   fmt(value: string): string {

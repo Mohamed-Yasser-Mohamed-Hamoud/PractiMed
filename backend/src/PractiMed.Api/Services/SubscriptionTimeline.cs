@@ -7,12 +7,15 @@ using PractiMed.Api.Payments;
 namespace PractiMed.Api.Services;
 
 /// <summary>
-/// Reads one facility's subscription as a history instead of a single line: each transfer the provider
-/// sent, the decision on it, and the activation that followed, with the date of every step. It only
-/// reads rows that already exist (the payment requests and the plan-change log), so nothing new is stored.
+/// Reads one facility's subscription as a history instead of a single line: one row per transfer the
+/// provider sent (the date, the plan it moved, the period it covers, the decision) with the steps that
+/// led there underneath. It only reads rows that already exist, the payment requests and the plan-change
+/// log, so nothing new is stored and the plan before each row is replayed from the log itself.
 /// </summary>
 public static partial class SubscriptionTimeline
 {
+    private const string FreePlan = "Free";
+
     /// <summary>Approval writes this note into the plan log; the number is the payment it came from.</summary>
     [GeneratedRegex(@"دفعة تحويل يدوي #(?<id>\d+)")]
     private static partial Regex ApprovalNotePattern();
@@ -29,6 +32,29 @@ public static partial class SubscriptionTimeline
             if (match.Success && int.TryParse(match.Groups["id"].Value, out var paymentId))
             {
                 byPayment[paymentId] = log;
+            }
+        }
+
+        // The plan a facility was on at each moment, replayed from the log: a request made while the
+        // account was Free moved it from Free, one made while it was Gold renewed Gold.
+        var timeline = logList
+            .Select(l => (At: l.CreatedAt, Log: (PlanChangeLog?)l, Payment: (PaymentRequest?)null))
+            .Concat(payments.Select(p => (At: p.SubmittedAt, Log: (PlanChangeLog?)null, Payment: (PaymentRequest?)p)))
+            .OrderBy(e => e.At)
+            .ToList();
+
+        var planAt = logList.Count > 0 ? logList[0].FromPlan : FreePlan;
+        var planBeforePayment = new Dictionary<int, string>();
+
+        foreach (var entry in timeline)
+        {
+            if (entry.Log is PlanChangeLog change)
+            {
+                planAt = change.ToPlan;
+            }
+            else if (entry.Payment is PaymentRequest payment)
+            {
+                planBeforePayment[payment.Id] = planAt;
             }
         }
 
@@ -60,14 +86,21 @@ public static partial class SubscriptionTimeline
                     string.IsNullOrWhiteSpace(payment.RejectionReason) ? null : $"السبب: {payment.RejectionReason}"));
             }
 
-            if (byPayment.TryGetValue(payment.Id, out var activation))
+            PlanChangeLog? activation = null;
+            if (byPayment.TryGetValue(payment.Id, out var found))
             {
-                usedLogs.Add(activation.Id);
-                steps.Add(new SubscriptionStepDto("اشتراك اتفتح", activation.CreatedAt, Period(activation)));
+                activation = found;
+                usedLogs.Add(found.Id);
+                steps.Add(new SubscriptionStepDto("اشتراك اتفتح", found.CreatedAt, Period(found)));
             }
 
             groups.Add(new SubscriptionGroupDto(
                 payment.Plan,
+                planBeforePayment.TryGetValue(payment.Id, out var from) ? from : FreePlan,
+                payment.Plan,
+                payment.SubmittedAt,
+                activation?.StartsAt ?? payment.ActivatedUntil,
+                activation?.ExpiresAt ?? payment.ActivatedUntil,
                 payment.Amount,
                 payment.Currency,
                 payment.Reference,
@@ -80,6 +113,11 @@ public static partial class SubscriptionTimeline
         {
             groups.Add(new SubscriptionGroupDto(
                 log.ToPlan,
+                log.FromPlan,
+                log.ToPlan,
+                log.CreatedAt,
+                log.StartsAt,
+                log.ExpiresAt,
                 null,
                 null,
                 null,

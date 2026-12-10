@@ -187,6 +187,11 @@ export interface SubscriptionStep {
 /** One subscription read as a history. */
 export interface SubscriptionGroup {
   plan: string;
+  fromPlan: string;
+  toPlan: string | null;
+  requestedAt: string | null;
+  startsAt: string | null;
+  expiresAt: string | null;
   amount: number | null;
   currency: string | null;
   reference: string | null;
