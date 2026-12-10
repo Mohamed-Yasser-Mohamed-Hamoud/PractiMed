@@ -114,10 +114,13 @@
         <div class="pm-card pm-detail-card">
           <div>
             <span class="text-body-sm pm-text-muted">مقدم التدريب</span>
-            <div>
+            <div class="pm-name-row">
               <a [routerLink]="['/facilities', tr.facilityId]" class="text-title-lg pm-facility-link">
                 {{ tr.facilityNameAr }}
               </a>
+              @if (tr.facilityIsGold) {
+                <span class="pm-badge pm-badge--gold">Gold</span>
+              }
             </div>
             <div class="pm-meta-line">
               <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
@@ -152,7 +155,11 @@
             buttonLabel="تواصل مع مقدم التدريب"
           />
 
-          <a [routerLink]="['/facilities', tr.facilityId]" class="pm-btn pm-btn--outline pm-btn--full">
+          <a
+            [routerLink]="['/facilities', tr.facilityId]"
+            class="pm-btn pm-btn--outline pm-btn--full"
+            [class.pm-btn--gold-text]="tr.facilityIsGold"
+          >
             زيارة ملف المنشأة
           </a>
         </div>

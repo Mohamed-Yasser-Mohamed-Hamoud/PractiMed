@@ -13,9 +13,11 @@ using PractiMed.Api.Plans;
 namespace PractiMed.Api.Controllers;
 
 /// <summary>
-/// Articles under the provider's own facility name. Creating, editing and submitting need an active
-/// Gold plan; a lapsed plan keeps every row and every published article readable, it only stops new
-/// work. Each query is scoped by OwnerUserId, so another provider's article answers 404.
+/// Articles under the provider's own facility name. Creating and editing need an active Gold plan;
+/// a lapsed plan keeps every row and every published article readable, it only stops new work.
+/// A provider's article goes public as soon as it is written, and an edit republishes it, so there
+/// is no review queue in front of it. Each query is scoped by OwnerUserId, so another provider's
+/// article answers 404.
 /// </summary>
 [ApiController]
 [Route("api/provider/articles")]
@@ -76,7 +78,9 @@ public class ProviderArticlesController : ProviderControllerBase
             TitleAr = request.TitleAr.Trim(),
             SummaryAr = request.SummaryAr.Trim(),
             BodyAr = request.BodyAr.Trim(),
-            Status = ArticleStatus.Draft,
+            Status = ArticleStatus.Published,
+            SubmittedAt = now,
+            PublishedAt = now,
             CreatedAt = now,
             UpdatedAt = now
         };
@@ -109,27 +113,17 @@ public class ProviderArticlesController : ProviderControllerBase
             return NotFoundArabic("هذا المقال غير موجود أو لا يخص منشأتك.");
         }
 
-        // A pending article is locked while the reviewer reads it. A published one is not: an
-        // active Gold provider may revise it, and the edit returns it to draft so the new text
-        // goes back through review before it is public again.
-        if (article.Status == ArticleStatus.PendingReview)
-        {
-            return Conflict(new ApiErrorResponse(
-                StatusCodes.Status409Conflict, "Conflict",
-                "المقال قيد المراجعة، لا يمكن تعديله حتى تُحسم المراجعة."));
-        }
-
+        // Editing republishes: the provider's new text is public as soon as it is saved, and any
+        // earlier rejection note stops applying.
+        var now = DateTime.UtcNow;
         article.TitleAr = request.TitleAr.Trim();
         article.SummaryAr = request.SummaryAr.Trim();
         article.BodyAr = request.BodyAr.Trim();
-        article.UpdatedAt = DateTime.UtcNow;
-        if (article.Status is ArticleStatus.Rejected or ArticleStatus.Published)
-        {
-            // A rejected or published article goes back to draft so the provider can resubmit it
-            // and the reviewer sees the new text before it is public again.
-            article.Status = ArticleStatus.Draft;
-            article.RejectionReason = null;
-        }
+        article.UpdatedAt = now;
+        article.Status = ArticleStatus.Published;
+        article.SubmittedAt ??= now;
+        article.PublishedAt ??= now;
+        article.RejectionReason = null;
 
         article.Slug = await BuildUniqueSlugAsync(article.TitleAr, article.Id, ct);
         await _db.SaveChangesAsync(ct);

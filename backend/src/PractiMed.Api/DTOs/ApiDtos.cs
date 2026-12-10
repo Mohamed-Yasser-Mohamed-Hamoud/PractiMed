@@ -121,7 +121,8 @@ public record EquipmentDetailDto(
     FacilityContactDto? Contact,
     IReadOnlyList<MediaImageDto> Images,
     IReadOnlyList<EquipmentSummaryDto> RelatedEquipment,
-    bool IsDemoData
+    bool IsDemoData,
+    bool FacilityIsGold = false
 );
 
 public record TrainingSummaryDto(
@@ -174,7 +175,8 @@ public record TrainingDetailDto(
     FacilityContactDto? Contact,
     IReadOnlyList<MediaImageDto> Images,
     IReadOnlyList<TrainingSummaryDto> RelatedTrainings,
-    bool IsDemoData
+    bool IsDemoData,
+    bool FacilityIsGold = false
 );
 
 public record SearchResultItemDto(

@@ -156,6 +156,8 @@ export interface EquipmentDetail {
   images: MediaImage[];
   relatedEquipment: EquipmentSummary[];
   isDemoData: boolean;
+  /** The facility behind this page is on the Gold plan. */
+  facilityIsGold: boolean;
 }
 
 export interface TrainingSummary {
@@ -207,6 +209,8 @@ export interface TrainingDetail {
   images: MediaImage[];
   relatedTrainings: TrainingSummary[];
   isDemoData: boolean;
+  /** The facility behind this page is on the Gold plan. */
+  facilityIsGold: boolean;
 }
 
 export interface FacilityDetail {

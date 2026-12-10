@@ -39,7 +39,7 @@
     } @else {
       <div class="pm-facilities-grid">
         @for (fac of res.items; track fac.id) {
-          <article class="pm-card pm-facility-card">
+          <article class="pm-card pm-facility-card" [class.pm-facility-card--gold]="fac.isGold">
             <div>
               <div class="pm-facility-card__media">
                                 <app-smart-image

@@ -124,10 +124,13 @@
         <div class="pm-card pm-detail-card">
           <div>
             <span class="text-body-sm pm-text-muted">المنشأة المقدمة</span>
-            <div>
+            <div class="pm-name-row">
               <a [routerLink]="['/facilities', eq.facilityId]" class="text-title-lg pm-facility-link">
                 {{ eq.facilityNameAr }}
               </a>
+              @if (eq.facilityIsGold) {
+                <span class="pm-badge pm-badge--gold">Gold</span>
+              }
             </div>
             <div class="pm-meta-line">
               <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
@@ -156,7 +159,11 @@
             buttonLabel="تواصل مع المنشأة"
           />
 
-          <a [routerLink]="['/facilities', eq.facilityId]" class="pm-btn pm-btn--outline pm-btn--full">
+          <a
+            [routerLink]="['/facilities', eq.facilityId]"
+            class="pm-btn pm-btn--outline pm-btn--full"
+            [class.pm-btn--gold-text]="eq.facilityIsGold"
+          >
             عرض ملف المنشأة الكامل
           </a>
         </div>

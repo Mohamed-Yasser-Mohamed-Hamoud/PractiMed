@@ -78,3 +78,17 @@
   flex-wrap: wrap;
   gap: var(--pm-gutter-xs);
 }
+
+/* A Gold facility's card keeps its own backgrounds: the accent sits in the text,
+   the CTA label and the category pill, in the same Gold family the profile page
+   uses. The CTA label is the light Gold because it sits on the navy pill, and the
+   pill text is the deeper Gold on its pale background. Free cards are untouched. */
+.pm-facility-card--gold {
+  .pm-btn--primary {
+    color: #E8C87A;
+  }
+
+  .pm-badge--blue {
+    color: #8A5A00;
+  }
+}

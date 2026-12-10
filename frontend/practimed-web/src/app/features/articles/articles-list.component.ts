@@ -13,7 +13,7 @@ import { describeHttpError } from '../../core/http-error';
     <section class="pm-container pm-articles">
       <div class="pm-page-head">
         <h1 class="pm-page-title">مقالات المنشآت</h1>
-        <span class="pm-badge pm-badge--neutral">محتوى منشور بعد مراجعة الإدارة</span>
+        <span class="pm-badge pm-badge--neutral">مقالات منشورة من المنشآت</span>
       </div>
 
       @if (error()) { <p class="pm-alert pm-alert--error">{{ error() }}</p> }
@@ -21,15 +21,19 @@ import { describeHttpError } from '../../core/http-error';
       @if (items().length === 0) {
         <div class="pm-card pm-card--pad"><p class="pm-text-muted">لا توجد مقالات منشورة بعد.</p></div>
       } @else {
-        <div class="pm-admin-cards">
+        <div class="pm-card-grid">
           @for (item of items(); track item.id) {
-            <article class="pm-card pm-card--pad">
-              <h2 class="pm-card__title">
-                <a [routerLink]="['/articles', item.slug]">{{ item.titleAr }}</a>
-              </h2>
-              <p class="pm-text-muted">{{ item.facilityNameAr }} · {{ item.governorateNameAr }}</p>
-              <p>{{ item.summaryAr }}</p>
-              <a [routerLink]="['/articles', item.slug]" class="pm-link-btn">قراءة المقال</a>
+            <article class="pm-card pm-article-card">
+              <div class="pm-article-card__body">
+                <h2 class="pm-article-card__title text-title-lg">
+                  <a [routerLink]="['/articles', item.slug]">{{ item.titleAr }}</a>
+                </h2>
+                <p class="pm-article-card__meta text-body-sm">{{ item.facilityNameAr }} — {{ item.governorateNameAr }}</p>
+                <p class="text-body-sm">{{ item.summaryAr }}</p>
+              </div>
+              <footer class="pm-article-card__footer">
+                <a [routerLink]="['/articles', item.slug]" class="pm-btn pm-btn--primary">قراءة المقال</a>
+              </footer>
             </article>
           }
         </div>

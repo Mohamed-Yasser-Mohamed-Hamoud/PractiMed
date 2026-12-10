@@ -1926,3 +1926,74 @@ html[dir='ltr'] .pm-sample-card__cta .material-symbols-outlined {
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* ---------------------------------------------------------------------------
+   Cards that share the facility card's shape: a fixed three-up grid, a body that
+   leads with the title and a footer that carries the action. Articles have no
+   cover image, so their title is the lead of the card.
+--------------------------------------------------------------------------- */
+.pm-card-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--pm-gutter-lg);
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.pm-article-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  &__body {
+    padding: var(--pm-gutter-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--pm-gutter-sm);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.45;
+
+    a {
+      color: inherit;
+      text-decoration: none;
+
+      &:hover {
+        color: var(--pm-primary);
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__meta {
+    margin: 0;
+    color: var(--pm-on-surface-variant);
+  }
+
+  &__footer {
+    padding: var(--pm-gutter-md) var(--pm-gutter-lg);
+    border-top: 1px solid var(--pm-outline-variant);
+
+    .pm-btn {
+      width: 100%;
+    }
+  }
+}
+
+/* The Gold facility's name row on a detail page: the name and its Gold badge sit on
+   one line, and the page's action keeps the Gold text accent. */
+.pm-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--pm-gutter-xs);
+}
+
+.pm-btn--gold-text {
+  color: #8A5A00;
+}

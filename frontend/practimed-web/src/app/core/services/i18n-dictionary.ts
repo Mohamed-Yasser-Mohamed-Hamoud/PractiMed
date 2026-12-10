@@ -945,4 +945,11 @@ export const EN: Record<string, string> = {
   "مطلوب · ١٠٠ حرف على الأقل": "Required · at least 100 characters",
   "المسودة تُحفظ بعد إكمال العنوان والملخص والنص.": "A draft is saved once the title, summary and text are filled in.",
   "جاري الحفظ...": "Saving...",
+  "مقالات منشورة من المنشآت": "Articles published by facilities",
+  "لا توجد مقالات بعد. أي مقال تكتبه يظهر للزوار فورًا.": "No articles yet. Anything you write appears to visitors right away.",
+  "نشر المقال": "Publish article",
+  "جاري النشر...": "Publishing...",
+  "النشر يحتاج إكمال العنوان والملخص والنص.": "Publishing needs a title, a summary and the text.",
+  "تم تحديث المقال.": "Article updated.",
+  "تم حذف المقال.": "Article deleted.",
 };

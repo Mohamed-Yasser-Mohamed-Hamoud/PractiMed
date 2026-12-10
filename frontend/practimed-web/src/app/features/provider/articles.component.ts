@@ -5,7 +5,7 @@ import { ProviderArticle } from '../../core/provider/provider.models';
 import { describeHttpError } from '../../core/http-error';
 import { uiDateLocale } from '../../core/services/language.service';
 
-/** Gold articles: draft, submit for review, and read the admin's answer. */
+/** Gold articles: writing one publishes it at once, and an edit republishes it. */
 @Component({
   selector: 'app-provider-articles',
   standalone: true,
@@ -55,12 +55,12 @@ import { uiDateLocale } from '../../core/services/language.service';
         </div>
         <div class="pm-actions">
           <button type="submit" class="pm-btn pm-btn--primary" [disabled]="busy() || form.invalid || !isGold()">
-            {{ busy() ? 'جاري الحفظ...' : 'حفظ كمسودة' }}
+            {{ busy() ? 'جاري النشر...' : 'نشر المقال' }}
           </button>
           <button type="button" class="pm-btn pm-btn--ghost" (click)="cancel()">إلغاء</button>
         </div>
         @if (form.invalid) {
-          <p class="pm-field__hint pm-mt-sm">المسودة تُحفظ بعد إكمال العنوان والملخص والنص.</p>
+          <p class="pm-field__hint pm-mt-sm">النشر يحتاج إكمال العنوان والملخص والنص.</p>
         }
       </form>
     }
@@ -69,45 +69,39 @@ import { uiDateLocale } from '../../core/services/language.service';
       <div class="pm-card pm-card--pad pm-mt-sm">
         <p class="pm-text-muted">
           @if (isGold()) {
-            لا توجد مقالات بعد. المقالات تُنشر بعد مراجعة الإدارة.
+            لا توجد مقالات بعد. أي مقال تكتبه يظهر للزوار فورًا.
           } @else {
             لا توجد مقالات بعد. المقالات متاحة في باقة Gold.
           }
         </p>
       </div>
     } @else {
-      <div class="pm-table-wrap">
-        <table class="pm-table">
-          <thead><tr><th>العنوان</th><th>الحالة</th><th>آخر تحديث</th><th></th></tr></thead>
-          <tbody>
-            @for (item of items(); track item.id) {
-              <tr>
-                <td data-label="العنوان">
-                  {{ item.titleAr }}
-                  @if (item.rejectionReason) { <span class="pm-table__sub">سبب الرفض: {{ item.rejectionReason }}</span> }
-                </td>
-                <td data-label="الحالة">
-                  <span class="pm-badge" [class.pm-badge--pending]="item.status !== 'Published'">{{ statusLabel(item.status) }}</span>
-                </td>
-                <td data-label="آخر تحديث" class="tabular-nums">{{ fmt(item.updatedAt) }}</td>
-                <td class="pm-table__actions" data-label="">
-                  @if (!isGold()) {
-                    <span class="pm-text-muted">التعديل متاح في باقة Gold</span>
-                  } @else if (item.status === 'Draft' || item.status === 'Rejected') {
-                    <button type="button" class="pm-btn pm-btn--ghost" (click)="startEdit(item)">تعديل</button>
-                    <button type="button" class="pm-btn pm-btn--outline" (click)="submit(item)">إرسال للمراجعة</button>
-                    <button type="button" class="pm-btn pm-btn--danger" (click)="remove(item)">حذف</button>
-                  } @else if (item.status === 'Published') {
-                    <button type="button" class="pm-btn pm-btn--ghost" (click)="startEdit(item)">تعديل</button>
-                    <span class="pm-text-muted">التعديل يعيد المقال إلى المراجعة</span>
-                  } @else {
-                    <span class="pm-text-muted">بانتظار المراجعة</span>
-                  }
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+      <div class="pm-card-grid">
+        @for (item of items(); track item.id) {
+          <article class="pm-card pm-article-card">
+            <div class="pm-article-card__body">
+              <div class="pm-article-card__head">
+                <span class="pm-badge" [class.pm-badge--pending]="item.status !== 'Published'">{{ statusLabel(item.status) }}</span>
+                <span class="pm-article-card__meta text-body-sm tabular-nums">{{ fmt(item.updatedAt) }}</span>
+              </div>
+              <h2 class="pm-article-card__title text-title-lg">{{ item.titleAr }}</h2>
+              <p class="text-body-sm">{{ item.summaryAr }}</p>
+              @if (item.rejectionReason) {
+                <p class="pm-field__hint">سبب الرفض: {{ item.rejectionReason }}</p>
+              }
+            </div>
+            <footer class="pm-article-card__footer pm-actions">
+              @if (!isGold()) {
+                <span class="pm-text-muted">التعديل متاح في باقة Gold</span>
+              } @else {
+                <button type="button" class="pm-btn pm-btn--outline" (click)="startEdit(item)">تعديل</button>
+                @if (item.status !== 'Published') {
+                  <button type="button" class="pm-btn pm-btn--danger" (click)="remove(item)">حذف</button>
+                }
+              }
+            </footer>
+          </article>
+        }
       </div>
     }
   `
@@ -177,6 +171,7 @@ export class ProviderArticlesComponent implements OnInit {
 
     this.busy.set(true);
     const body = this.form.getRawValue() as { titleAr: string; summaryAr: string; bodyAr: string };
+    const isEdit = this.currentId() !== null;
     const request = this.currentId()
       ? this.api.updateArticle(this.currentId()!, body)
       : this.api.createArticle(body);
@@ -186,7 +181,7 @@ export class ProviderArticlesComponent implements OnInit {
         this.busy.set(false);
         this.editing.set(false);
         this.currentId.set(null);
-        this.notice.set('تم حفظ المسودة.');
+        this.notice.set(isEdit ? 'تم تحديث المقال.' : 'تم نشر المقال.');
         this.load();
       },
       error: (err: unknown) => {
@@ -196,20 +191,10 @@ export class ProviderArticlesComponent implements OnInit {
     });
   }
 
-  submit(item: ProviderArticle): void {
-    this.api.submitArticle(item.id).subscribe({
-      next: () => {
-        this.notice.set('تم إرسال المقال للمراجعة.');
-        this.load();
-      },
-      error: (err: unknown) => this.error.set(describeHttpError(err).message)
-    });
-  }
-
   remove(item: ProviderArticle): void {
     this.api.deleteArticle(item.id).subscribe({
       next: () => {
-        this.notice.set('تم حذف المسودة.');
+        this.notice.set('تم حذف المقال.');
         this.load();
       },
       error: (err: unknown) => this.error.set(describeHttpError(err).message)

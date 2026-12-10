@@ -452,7 +452,8 @@ public class CatalogService : ICatalogService
                 .Select(i => new MediaImageDto(i.Id, i.ImageUrl, i.AltText, i.IsPrimary))
                 .ToList(),
             related,
-            eq.IsDemoData
+            eq.IsDemoData,
+            PlanPolicy.IsGoldActive(eq.Facility.Plan, eq.Facility.PlanExpiresAt)
         );
     }
 
@@ -560,7 +561,8 @@ public class CatalogService : ICatalogService
                 .Select(i => new MediaImageDto(i.Id, i.ImageUrl, i.AltText, i.IsPrimary))
                 .ToList(),
             related,
-            tr.IsDemoData
+            tr.IsDemoData,
+            PlanPolicy.IsGoldActive(tr.Facility.Plan, tr.Facility.PlanExpiresAt)
         );
     }
 
