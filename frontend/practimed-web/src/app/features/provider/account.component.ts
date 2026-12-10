@@ -34,7 +34,10 @@ import { DeleteAccountComponent } from '../../shared/components/delete-account/d
           }
         </dl>
         <app-change-password [change]="changePassword" />
-        <button type="button" class="pm-btn pm-btn--ghost pm-mt" (click)="signOut()">تسجيل الخروج</button>
+        <div class="pm-actions pm-mt">
+          <button type="button" class="pm-btn pm-btn--ghost" (click)="signOut()">تسجيل الخروج</button>
+          <app-delete-account role="provider" />
+        </div>
       </section>
     } @else {
       <p class="pm-muted">جارٍ التحميل…</p>

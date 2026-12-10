@@ -11,6 +11,8 @@ using PractiMed.Api.Entities;
 using PractiMed.Api.Filters;
 using PractiMed.Api.Payments;
 
+using PractiMed.Api.Services;
+
 namespace PractiMed.Api.Controllers;
 
 /// <summary>
@@ -422,21 +424,14 @@ public class ProviderAuthController : ControllerBase
             return Unauthorized();
         }
 
-        if (!string.Equals(request.ConfirmText.Trim(), "حذف", StringComparison.Ordinal))
+        // The typed phrase is the whole lock: a Google account has no password to confirm with, and
+        // the phrase cannot be produced by one stray click.
+        if (!DeleteConfirmation.Matches(request.ConfirmText))
         {
             return BadRequest(new ApiErrorResponse(
                 StatusCodes.Status400BadRequest,
                 "Bad Request",
-                "اكتب كلمة «حذف» في خانة التأكيد لتأكيد الحذف."));
-        }
-
-        if (user.PasswordHash is null ||
-            _hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password) == PasswordVerificationResult.Failed)
-        {
-            return BadRequest(new ApiErrorResponse(
-                StatusCodes.Status400BadRequest,
-                "Bad Request",
-                "كلمة المرور غير صحيحة. لم يُحذف الحساب."));
+                "اكتب كلمة «حذف» في خانة التأكيد (أو DELETE بالإنكليزية) لتأكيد الحذف."));
         }
 
         await using var transaction = _db.Database.IsRelational()

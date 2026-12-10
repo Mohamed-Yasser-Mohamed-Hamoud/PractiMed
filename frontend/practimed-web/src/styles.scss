@@ -1799,3 +1799,23 @@ html[dir='ltr'] .pm-sides__link .material-symbols-outlined,
 html[dir='ltr'] .pm-sample-card__cta .material-symbols-outlined {
   transform: scaleX(-1);
 }
+
+/* The delete confirmation: a small dialog over the page, opened from the button beside sign-out. */
+.pm-confirm {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--pm-gutter-sm);
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.pm-confirm__panel {
+  width: 100%;
+  max-width: 34rem;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--pm-surface, #fff);
+}

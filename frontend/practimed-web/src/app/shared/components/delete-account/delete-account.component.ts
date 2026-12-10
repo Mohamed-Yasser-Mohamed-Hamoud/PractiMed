@@ -6,54 +6,57 @@ import { ProviderAuthService } from '../../../core/provider/provider-auth.servic
 import { fieldErrors } from '../../form-errors';
 
 /**
- * Closing an account, on purpose. Two locks: the current password, and the word حذف typed by hand.
- * The list above the fields says exactly what goes, so nobody deletes a facility to find out.
+ * Closing an account, on purpose, from a button that sits next to sign-out. One click opens the
+ * confirmation; the account goes only when the word حذف is typed in the box. No password is asked for,
+ * because an account that signed in with Google has none.
  */
 @Component({
   selector: 'app-delete-account',
   standalone: true,
   imports: [ReactiveFormsModule],
   template: `
-    <section class="pm-card pm-card--pad pm-danger-zone">
-      <h2 class="pm-card__title">حذف الحساب</h2>
-      <p class="pm-text-muted">
-        هذا الإجراء نهائي ولا يمكن التراجع عنه. لن نستطيع استرجاع الحساب بعد الحذف.
-      </p>
+    <button type="button" class="pm-btn pm-btn--ghost" [disabled]="busy()" (click)="openConfirm()">
+      حذف الحساب
+    </button>
 
-      <ul class="pm-danger-zone__list">
-        @for (line of lines(); track line) {
-          <li>{{ line }}</li>
-        }
-      </ul>
+    @if (confirming()) {
+      <div class="pm-confirm" role="dialog" aria-modal="true" aria-labelledby="pm-confirm-title">
+        <div class="pm-confirm__panel pm-card pm-card--pad">
+          <h2 class="pm-card__title" id="pm-confirm-title">حذف الحساب</h2>
+          <p class="pm-text-muted">
+            هذا الإجراء نهائي ولا يمكن التراجع عنه. لن نستطيع استرجاع الحساب بعد الحذف.
+          </p>
 
-      <form [formGroup]="form" (ngSubmit)="submit()" class="pm-danger-zone__form">
-        <label class="pm-field">
-          <span>كلمة المرور الحالية <span class="pm-field__req" aria-hidden="true">*</span></span>
-          <input type="password" formControlName="password" dir="ltr" autocomplete="current-password" />
-          <small class="pm-field__hint">مطلوب · للتأكد من أنك صاحب الحساب</small>
-          @if (error('password'); as msg) {
-            <small class="pm-field__error">{{ msg }}</small>
-          }
-        </label>
+          <ul class="pm-danger-zone__list">
+            @for (line of lines(); track line) {
+              <li>{{ line }}</li>
+            }
+          </ul>
 
-        <label class="pm-field">
-          <span>اكتب كلمة «حذف» للتأكيد <span class="pm-field__req" aria-hidden="true">*</span></span>
-          <input type="text" formControlName="confirmText" />
-          <small class="pm-field__hint">مطلوب · اكتب حذف بالعربية</small>
-          @if (error('confirmText'); as msg) {
-            <small class="pm-field__error">{{ msg }}</small>
-          }
-        </label>
+          <form [formGroup]="form" (ngSubmit)="submit()">
+            <label class="pm-field">
+              <span>اكتب كلمة «حذف» لتأكيد الحذف <span class="pm-field__req" aria-hidden="true">*</span></span>
+              <input type="text" formControlName="confirmText" autocomplete="off" />
+              <small class="pm-field__hint">مطلوب · اكتب حذف بالعربية</small>
+              @if (error('confirmText'); as msg) {
+                <small class="pm-field__error">{{ msg }}</small>
+              }
+            </label>
 
-        @if (failure()) {
-          <p class="pm-alert pm-alert--error" role="alert">{{ failure() }}</p>
-        }
+            @if (failure()) {
+              <p class="pm-alert pm-alert--error" role="alert">{{ failure() }}</p>
+            }
 
-        <button type="submit" class="pm-btn pm-btn--danger" [disabled]="busy()">
-          {{ busy() ? 'جارٍ الحذف…' : 'احذف حسابي نهائياً' }}
-        </button>
-      </form>
-    </section>
+            <div class="pm-actions">
+              <button type="submit" class="pm-btn pm-btn--danger" [disabled]="busy()">
+                {{ busy() ? 'جارٍ الحذف…' : 'تأكيد الحذف' }}
+              </button>
+              <button type="button" class="pm-btn pm-btn--ghost" [disabled]="busy()" (click)="cancel()">إلغاء</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    }
   `
 })
 export class DeleteAccountComponent {
@@ -66,11 +69,11 @@ export class DeleteAccountComponent {
   private readonly router = inject(Router);
 
   readonly busy = signal(false);
+  readonly confirming = signal(false);
   readonly failure = signal<string | null>(null);
   readonly serverErrors = signal<Record<string, string>>({});
 
   readonly form = this.fb.nonNullable.group({
-    password: ['', Validators.required],
     confirmText: ['', Validators.required]
   });
 
@@ -96,7 +99,24 @@ export class DeleteAccountComponent {
     ];
   }
 
-  error(name: 'password' | 'confirmText'): string | null {
+  openConfirm(): void {
+    this.failure.set(null);
+    this.serverErrors.set({});
+    this.form.reset({ confirmText: '' });
+    this.confirming.set(true);
+  }
+
+  cancel(): void {
+    if (this.busy()) {
+      return;
+    }
+    this.confirming.set(false);
+    this.failure.set(null);
+    this.serverErrors.set({});
+    this.form.reset({ confirmText: '' });
+  }
+
+  error(name: 'confirmText'): string | null {
     const fromServer = this.serverErrors()[name];
     if (fromServer) {
       return fromServer;
@@ -105,7 +125,7 @@ export class DeleteAccountComponent {
     if (!control.invalid || !control.touched) {
       return null;
     }
-    return name === 'password' ? 'اكتب كلمة المرور.' : 'اكتب كلمة «حذف».';
+    return 'اكتب كلمة «حذف».';
   }
 
   submit(): void {
@@ -113,7 +133,9 @@ export class DeleteAccountComponent {
       return;
     }
     if (this.form.invalid) {
+      // Never let the button look dead: say what is missing.
       this.form.markAllAsTouched();
+      this.failure.set('اكتب كلمة «حذف» في الخانة قبل الضغط على تأكيد الحذف.');
       return;
     }
 
@@ -121,10 +143,10 @@ export class DeleteAccountComponent {
     this.failure.set(null);
     this.serverErrors.set({});
 
-    const { password, confirmText } = this.form.getRawValue();
+    const { confirmText } = this.form.getRawValue();
     const call = this.role === 'provider'
-      ? this.provider.deleteAccount(password, confirmText)
-      : this.student.deleteAccount(password, confirmText);
+      ? this.provider.deleteAccount(confirmText)
+      : this.student.deleteAccount(confirmText);
 
     call.subscribe({
       next: () => {
@@ -140,7 +162,7 @@ export class DeleteAccountComponent {
         }
         this.failure.set(
           response?.error?.detail ??
-            'تعذّر حذف الحساب الآن. تأكد من كلمة المرور وكلمة التأكيد وحاول مرة أخرى.'
+            'تعذّر حذف الحساب الآن. تأكد من كلمة «حذف» في الخانة وحاول مرة أخرى.'
         );
       }
     });

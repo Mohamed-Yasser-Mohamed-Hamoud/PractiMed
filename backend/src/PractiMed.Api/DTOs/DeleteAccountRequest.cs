@@ -3,13 +3,14 @@ using System.ComponentModel.DataAnnotations;
 namespace PractiMed.Api.DTOs;
 
 /// <summary>
-/// Closing an account on purpose. The current password proves it is the owner asking, and the typed
-/// word proves it was meant; one stray click cannot delete an account.
+/// Closing an account on purpose. The typed words are the lock: an account signed in with Google has
+/// no password to ask for, so the confirmation is a phrase the person has to write out, and one stray
+/// click still cannot delete an account.
 /// </summary>
 public class DeleteAccountRequest
 {
-    [Required(ErrorMessage = "كلمة المرور مطلوبة.")]
-    public string Password { get; set; } = string.Empty;
+    /// <summary>Kept for older clients; no longer checked, because a Google account has no password.</summary>
+    public string? Password { get; set; }
 
     [Required(ErrorMessage = "اكتب كلمة «حذف» في خانة التأكيد.")]
     public string ConfirmText { get; set; } = string.Empty;
