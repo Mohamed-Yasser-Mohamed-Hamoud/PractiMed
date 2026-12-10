@@ -60,11 +60,14 @@
         <!-- Title & Description -->
         <section class="pm-card pm-detail-card">
           <div class="pm-badges-row">
-            <span class="pm-badge pm-badge--teal">{{ eq.availabilityLabelAr }}</span>
-            <span class="pm-badge pm-badge--blue">{{ eq.specialtyNameAr }}</span>
-            <span class="pm-badge pm-badge--neutral">{{ eq.categoryNameAr }}</span>
+            @if (eq.facilityIsGold) {
+              <span class="pm-badge pm-badge--gold">Gold</span>
+            }
+            <span class="pm-badge" [class.pm-badge--gold]="eq.facilityIsGold" [class.pm-badge--teal]="!eq.facilityIsGold">{{ eq.availabilityLabelAr }}</span>
+            <span class="pm-badge" [class.pm-badge--gold]="eq.facilityIsGold" [class.pm-badge--blue]="!eq.facilityIsGold">{{ eq.specialtyNameAr }}</span>
+            <span class="pm-badge" [class.pm-badge--gold]="eq.facilityIsGold" [class.pm-badge--neutral]="!eq.facilityIsGold">{{ eq.categoryNameAr }}</span>
             @if (eq.isDemoData) {
-              <span class="pm-badge pm-badge--neutral">نموذج تجريبي</span>
+              <span class="pm-badge" [class.pm-badge--gold]="eq.facilityIsGold" [class.pm-badge--neutral]="!eq.facilityIsGold">نموذج تجريبي</span>
             }
           </div>
 
@@ -145,7 +148,7 @@
             </div>
             <div class="pm-sidebar-meta__row">
               <span class="pm-text-muted">إتاحة الاستخدام:</span>
-              <span class="pm-text-teal">{{ eq.isSupervised ? 'متاح بإشراف' : 'تواصل للتأكيد' }}</span>
+              <span [class.pm-text-teal]="!eq.facilityIsGold" [class.pm-text-gold]="eq.facilityIsGold">{{ eq.isSupervised ? 'متاح بإشراف' : 'تواصل للتأكيد' }}</span>
             </div>
             <div class="pm-sidebar-meta__row">
               <span class="pm-text-muted">التفاصيل والترتيب:</span>
@@ -184,7 +187,7 @@
                   [alt]="rel.nameAr"
                 />
                 <div class="pm-related-card__body">
-                  <span class="pm-badge pm-badge--blue">{{ rel.specialtyNameAr }}</span>
+                  <span class="pm-badge" [class.pm-badge--gold]="rel.isGold" [class.pm-badge--blue]="!rel.isGold">{{ rel.specialtyNameAr }}</span>
                   <h3 class="text-title-md">{{ rel.nameAr }}</h3>
                   <p class="text-body-sm pm-text-muted">{{ rel.facilityNameAr }} — {{ rel.governorateNameAr }}</p>
                 </div>

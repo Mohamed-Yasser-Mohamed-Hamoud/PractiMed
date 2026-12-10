@@ -232,7 +232,7 @@
                       <span class="text-body-sm pm-text-muted">المدة: {{ duration(item.durationAr) }}</span>
                     }
                     @if (item.badgeTextAr) {
-                      <span class="text-body-sm pm-text-teal">{{ item.badgeTextAr }}</span>
+                      <span class="text-body-sm" [class.pm-text-teal]="!item.isGold" [class.pm-text-gold]="item.isGold">{{ item.badgeTextAr }}</span>
                     }
                   </div>
                 </div>

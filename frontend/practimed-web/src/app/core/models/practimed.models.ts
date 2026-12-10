@@ -128,6 +128,8 @@ export interface EquipmentSummary {
   isSupervised: boolean;
   primaryImageUrl: string | null;
   isDemoData: boolean;
+  /** The facility behind this item is on the Gold plan. */
+  isGold?: boolean;
 }
 
 export interface EquipmentDetail {
@@ -180,6 +182,8 @@ export interface TrainingSummary {
   isSupervised: boolean;
   primaryImageUrl: string | null;
   isDemoData: boolean;
+  /** The facility behind this item is on the Gold plan. */
+  isGold?: boolean;
 }
 
 export interface TrainingDetail {
