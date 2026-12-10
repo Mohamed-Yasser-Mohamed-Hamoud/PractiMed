@@ -663,7 +663,7 @@ export const EN: Record<string, string> = {
   "منصة تواصل مباشر لطلاب التخصصات الطبية في مصر": "A direct-connection platform for medical students in Egypt",
   "منفصلة تماماً عن شارة الاعتماد؛ الدفع لا يعني التوثيق.": "Completely separate from the approval badge; paying does not mean verification.",
   "موضعان فقط في أول صفحة نتائج، بعلامة «إعلان»، وبتدوير عادل.": "Only two positions on the first results page, marked \"Ad\", and rotated fairly.",
-  "موضعان مدفوعان في أول صفحة فقط، بترتيب متغيّر، ولا يؤثران على ترتيب النتائج العضوية.": "Two paid positions on the first page only, in rotating order, and they do not affect the order of organic results.",
+  "كل منشآت Gold المدفوعة في أول صفحة فقط، بترتيب متغيّر، ولا يؤثر ظهورها هنا على ترتيب النتائج العضوية.": "Every paid Gold facility on the first page only, in rotating order, and their presence here does not affect the order of organic results.",
   "موقوفة": "Suspended",
   "نبذة عن المنشأة": "About the facility",
   "نتائج البحث": "Search results",

@@ -829,12 +829,14 @@ public class CatalogService : ICatalogService
                 f.TrainingOpportunities.Any(t => t.SpecialtyId == specialtyId));
         }
 
+        // Every paid Gold facility that matches the filters appears here, not a fixed pair: the rail
+        // grows with the number of Gold accounts. The daily seed only changes the order, so no
+        // facility sits first every day.
         var seed = DateOnly.FromDateTime(now).DayNumber % 997;
 
         return await promoted
             .OrderBy(f => (f.Id + seed) % 997)
             .ThenBy(f => f.Id)
-            .Take(2)
             .Select(f => new PromotedFacilityDto(
                 f.Id,
                 f.NameAr,
