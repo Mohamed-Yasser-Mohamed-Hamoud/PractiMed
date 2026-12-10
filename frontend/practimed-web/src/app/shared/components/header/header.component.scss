@@ -466,3 +466,46 @@
     padding: 6px;
   }
 }
+
+/* The package a facility is on: one small pill in the bar, opening the packages page. */
+.pm-header {
+  &__plan {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--pm-outline-variant);
+    background: var(--pm-surface-container-low);
+    color: var(--pm-on-surface-variant);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+
+    .material-symbols-outlined {
+      font-size: 18px;
+    }
+
+    &.is-gold {
+      border-color: #d8b45a;
+      background: #fdf5e0;
+      color: #7a5a12;
+    }
+
+    &.is-expired {
+      border-color: #e3b4b4;
+      background: #fdeeee;
+      color: #8a2f2f;
+    }
+
+    @media (max-width: 767px) {
+      display: none;
+    }
+  }
+}
+
+.pm-header__drawer-plan {
+  margin-inline-start: 6px;
+  font-weight: 700;
+}

@@ -1,8 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { StudentAuthService } from '../../../core/student/student-auth.service';
 import { ProviderAuthService } from '../../../core/provider/provider-auth.service';
+import { ProviderApiService } from '../../../core/provider/provider-api.service';
+import { ProviderPlan } from '../../../core/provider/provider.models';
 import { AdminAuthService } from '../../../core/admin/admin-auth.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { SessionService } from '../../../core/session/session.service';
@@ -19,11 +21,32 @@ export class HeaderComponent {
   private readonly router = inject(Router);
   private readonly student = inject(StudentAuthService);
   private readonly provider = inject(ProviderAuthService);
+  private readonly providerApi = inject(ProviderApiService);
   private readonly admin = inject(AdminAuthService);
   private readonly i18n = inject(LanguageService);
   private readonly session = inject(SessionService);
 
   readonly mobileMenuOpen = signal(false);
+  readonly plan = signal<ProviderPlan | null>(null);
+  private planRequested = false;
+
+  /**
+   * The package a facility is on, so it never has to open the package page to find out. It shows
+   * nothing until the plan is known, and nothing at all for a student or an admin.
+   */
+  readonly planChip = computed<{ label: string; tone: 'free' | 'gold' | 'expired' } | null>(() => {
+    if (this.account()?.role !== 'Provider') {
+      return null;
+    }
+    const plan = this.plan();
+    if (!plan) {
+      return null;
+    }
+    if (plan.isGold) {
+      return { label: 'Gold نشطة', tone: 'gold' };
+    }
+    return plan.plan === 'Gold' ? { label: 'Gold منتهية', tone: 'expired' } : { label: 'Free', tone: 'free' };
+  });
   readonly lang = this.i18n.lang;
 
   /**
@@ -75,6 +98,25 @@ export class HeaderComponent {
   constructor() {
     this.student.loadMe().pipe(catchError(() => of(null))).subscribe();
     this.provider.loadMe().pipe(catchError(() => of(null))).subscribe();
+
+    // The plan is asked for once the session has actually settled on a facility, not in parallel
+    // with the first sign-in, so the pill is there on the very first page after signing in.
+    effect(() => {
+      if (this.account()?.role !== 'Provider' || this.planRequested) {
+        return;
+      }
+      this.planRequested = true;
+      this.providerApi
+        .getPlan()
+        .pipe(catchError(() => of(null)))
+        .subscribe((plan) => {
+          if (plan) {
+            this.plan.set(plan);
+          } else {
+            this.planRequested = false;
+          }
+        });
+    });
     this.admin.loadMe().pipe(catchError(() => of(null))).subscribe();
   }
 

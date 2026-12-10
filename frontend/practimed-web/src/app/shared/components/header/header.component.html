@@ -65,6 +65,19 @@
     <div class="pm-header__actions">
       <app-lang-switch />
 
+      @if (planChip(); as chip) {
+        <a
+          routerLink="/provider/plan"
+          class="pm-header__plan"
+          [class.is-gold]="chip.tone === 'gold'"
+          [class.is-expired]="chip.tone === 'expired'"
+          title="الباقة الحالية — افتح الباقات"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">workspace_premium</span>
+          {{ chip.label }}
+        </a>
+      }
+
       @if (account(); as acc) {
         <a [routerLink]="acc.home" class="pm-header__account-name" [title]="acc.name || acc.label">{{
           acc.name || acc.label
@@ -112,6 +125,12 @@
             (click)="closeMobileMenu()"
           >إضافة أجهزة</a>
           <a routerLink="/provider/posts" class="pm-header__drawer-link" (click)="closeMobileMenu()">المنشورات</a>
+          @if (planChip(); as chip) {
+            <a routerLink="/provider/plan" class="pm-header__drawer-link" (click)="closeMobileMenu()">
+              <span>الباقة</span>
+              <span class="pm-header__drawer-plan">{{ chip.label }}</span>
+            </a>
+          }
           <a routerLink="/feedback" class="pm-header__drawer-link" (click)="closeMobileMenu()">التعليقات</a>
         } @else {
           <a routerLink="/search" class="pm-header__drawer-link" (click)="closeMobileMenu()">البحث والاستكشاف</a>
