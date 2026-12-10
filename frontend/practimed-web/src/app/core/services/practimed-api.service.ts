@@ -92,9 +92,17 @@ export class PractiMedApiService {
   }
 
   /** Published articles from Gold providers. They stay readable after a plan lapses. */
-  getArticles(q = ''): Observable<PagedResult<PublicArticle>> {
-    const params = q ? { q } : undefined;
-    return this.http.get<PagedResult<PublicArticle>>(`${this.baseUrl}/articles`, { params });
+  getArticles(q = '', page = 1): Observable<PagedResult<PublicArticle>> {
+    const params: Record<string, string> = {};
+    if (q) {
+      params['q'] = q;
+    }
+    if (page > 1) {
+      params['page'] = String(page);
+    }
+    return this.http.get<PagedResult<PublicArticle>>(`${this.baseUrl}/articles`, {
+      params: Object.keys(params).length > 0 ? params : undefined
+    });
   }
 
   getArticle(slug: string): Observable<PublicArticleDetail> {

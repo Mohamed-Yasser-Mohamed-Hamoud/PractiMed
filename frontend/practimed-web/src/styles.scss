@@ -168,7 +168,7 @@ textarea {
     background-color: var(--pm-primary);
     color: var(--pm-on-primary);
 
-    &:hover {
+    &:hover:not(:disabled) {
       background-color: var(--pm-primary-container);
     }
   }
@@ -177,7 +177,7 @@ textarea {
     background-color: var(--pm-secondary);
     color: var(--pm-on-secondary);
 
-    &:hover {
+    &:hover:not(:disabled) {
       opacity: 0.94;
     }
   }
@@ -187,7 +187,7 @@ textarea {
     color: var(--pm-primary);
     border-color: var(--pm-outline-variant);
 
-    &:hover {
+    &:hover:not(:disabled) {
       background-color: var(--pm-surface-container-low);
     }
   }
@@ -197,7 +197,7 @@ textarea {
     color: var(--pm-secondary);
     border-color: var(--pm-secondary);
 
-    &:hover {
+    &:hover:not(:disabled) {
       background-color: var(--pm-surface-container-low);
     }
   }
@@ -543,9 +543,12 @@ textarea:focus-visible,
   cursor: pointer;
   background: transparent;
 
-  &:disabled {
-    opacity: 0.6;
-    cursor: progress;
+  &:disabled,
+  &[disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+    pointer-events: auto;
   }
 }
 
@@ -903,6 +906,52 @@ textarea:focus-visible,
   text-overflow: ellipsis;
   white-space: nowrap;
   padding-inline-end: var(--pm-gutter-sm);
+}
+
+/* ---------------------------------------------------------------------------
+   A Gold facility's own portal. The accent tokens are swapped on the shell so
+   every tool inside it (dashboard, tables, buttons, the active nav) follows in
+   one place, the same way the public Gold profile does. Free accounts never get
+   this class, so nothing changes for them.
+--------------------------------------------------------------------------- */
+.pm-gold-portal {
+  --pm-primary: #8A5A00;
+  --pm-primary-container: #B8860B;
+  --pm-on-primary: #FFFFFF;
+
+  .pm-card {
+    border-color: #EFDFB4;
+  }
+
+  .pm-btn--primary {
+    background-color: #8A5A00;
+    border-color: #8A5A00;
+    color: #FFFFFF;
+
+    &:hover:not(:disabled) {
+      background-color: #6F4900;
+      border-color: #6F4900;
+    }
+  }
+
+  .pm-btn--outline {
+    color: #8A5A00;
+    border-color: #E8C87A;
+
+    &:hover:not(:disabled) {
+      background-color: #FFFBF0;
+    }
+  }
+
+  .pm-table thead th {
+    background-color: #FDF7E6;
+  }
+
+  .pm-badge--blue {
+    background-color: #FDF1D6;
+    color: #7A4A00;
+  }
+
 }
 
 /* ---------------------------------------------------------------------------

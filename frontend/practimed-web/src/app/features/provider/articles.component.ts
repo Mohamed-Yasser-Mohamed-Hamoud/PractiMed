@@ -37,14 +37,31 @@ import { uiDateLocale } from '../../core/services/language.service';
       <form class="pm-card pm-card--pad" [formGroup]="form" (ngSubmit)="save()">
         <h2 class="pm-card__title">{{ currentId() ? 'تعديل مقال' : 'مقال جديد' }}</h2>
         <div class="pm-admin-form">
-          <label class="pm-field pm-field--full"><span>العنوان</span><input type="text" formControlName="titleAr" maxlength="200" /></label>
-          <label class="pm-field pm-field--full"><span>الملخص</span><textarea rows="2" formControlName="summaryAr" maxlength="400"></textarea></label>
-          <label class="pm-field pm-field--full"><span>النص (بدون HTML)</span><textarea rows="10" formControlName="bodyAr" maxlength="20000"></textarea></label>
+          <label class="pm-field pm-field--full">
+            <span>العنوان</span>
+            <input type="text" formControlName="titleAr" maxlength="200" />
+            <small class="pm-field__hint">مطلوب · من ٥ إلى ٢٠٠ حرف</small>
+          </label>
+          <label class="pm-field pm-field--full">
+            <span>الملخص</span>
+            <textarea rows="2" formControlName="summaryAr" maxlength="400"></textarea>
+            <small class="pm-field__hint">مطلوب · من ٢٠ إلى ٤٠٠ حرف</small>
+          </label>
+          <label class="pm-field pm-field--full">
+            <span>النص (بدون HTML)</span>
+            <textarea rows="10" formControlName="bodyAr" maxlength="20000"></textarea>
+            <small class="pm-field__hint">مطلوب · ١٠٠ حرف على الأقل</small>
+          </label>
         </div>
         <div class="pm-actions">
-          <button type="submit" class="pm-btn pm-btn--primary" [disabled]="busy() || form.invalid || !isGold()">حفظ كمسودة</button>
+          <button type="submit" class="pm-btn pm-btn--primary" [disabled]="busy() || form.invalid || !isGold()">
+            {{ busy() ? 'جاري الحفظ...' : 'حفظ كمسودة' }}
+          </button>
           <button type="button" class="pm-btn pm-btn--ghost" (click)="cancel()">إلغاء</button>
         </div>
+        @if (form.invalid) {
+          <p class="pm-field__hint pm-mt-sm">المسودة تُحفظ بعد إكمال العنوان والملخص والنص.</p>
+        }
       </form>
     }
 

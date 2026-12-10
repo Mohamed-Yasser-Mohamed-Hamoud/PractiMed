@@ -19,7 +19,7 @@ type FeedbackTab = 'received' | 'written';
   standalone: true,
   imports: [RouterLink],
   template: `
-    <section class="pm-container pm-section">
+    <section class="pm-container pm-section" [class.pm-gold-portal]="goldAccent()">
       <h1 class="pm-page-title">التعليقات</h1>
       <p class="pm-muted">
         تعليقاتك في تبويبين: اللي جاتلك على ملفك، واللي كتبتها على ملفات غيرك. كل تبويب بيحمّل لوحده.
@@ -224,6 +224,19 @@ type FeedbackTab = 'received' | 'written';
         padding-top: 0;
       }
 
+      /* A Gold facility's own comment boxes carry the Gold accent. */
+      .pm-gold-portal .pm-fb-item {
+        background-color: #FFFCF3;
+        border-top-color: #F0DCA8;
+        border-inline-start: 3px solid #E8C87A;
+        padding: var(--pm-gutter-md);
+        border-radius: var(--pm-radius-md);
+      }
+
+      .pm-gold-portal .pm-fb-item:first-child {
+        padding-top: var(--pm-gutter-md);
+      }
+
       .pm-fb-item__head {
         display: flex;
         align-items: flex-start;
@@ -274,6 +287,8 @@ export class FeedbackComponent {
   private static readonly pageSize = 10;
 
   readonly tab = signal<FeedbackTab>('received');
+  /** The facility is on Gold, so its own feedback page carries the same accent as its portal. */
+  readonly goldAccent = signal(false);
 
   readonly received = signal<Review[]>([]);
   readonly written = signal<Review[]>([]);
@@ -310,6 +325,7 @@ export class FeedbackComponent {
           this.providerApi.getFacility().subscribe({
             next: (facility) => {
               this.target.set({ type: 'Facility', id: facility.id });
+              this.goldAccent.set(facility.isGold === true);
               this.loadReceived();
             },
             error: () => {

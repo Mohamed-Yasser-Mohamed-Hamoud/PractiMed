@@ -18,6 +18,16 @@ import { fieldErrors, formFailureMessage } from '../../shared/form-errors';
       <button type="button" class="pm-btn pm-btn--primary" (click)="startCreate()">إضافة فرصة</button>
     </div>
 
+    @if (isGold()) {
+      <p class="pm-muted">حتى ٣ تدريبات مروّجة، وتظهر أولاً في نتائج البحث.</p>
+    } @else {
+      <p class="pm-muted">ترويج التدريبات متاح في باقة Gold.</p>
+    }
+
+    @if (promoMessage(); as promo) {
+      <p class="pm-alert" [class.pm-alert--error]="promoFailed()" [class.pm-alert--info]="!promoFailed()">{{ promo }}</p>
+    }
+
     @if (items().length === 0 && !loading()) {
       <p class="pm-muted">لا توجد فرص تدريب مسجّلة بعد.</p>
     }
@@ -31,6 +41,9 @@ import { fieldErrors, formFailureMessage } from '../../shared/form-errors';
             <th>المدة</th>
             <th>الحالة</th>
             <th>صور</th>
+            @if (isGold()) {
+              <th>ترويج</th>
+            }
             <th></th>
           </tr>
         </thead>
@@ -42,6 +55,20 @@ import { fieldErrors, formFailureMessage } from '../../shared/form-errors';
               <td data-label="المدة">{{ item.durationAr || '—' }}</td>
               <td data-label="الحالة">{{ item.isAvailable ? 'متاحة' : 'غير متاحة' }}</td>
               <td data-label="الصور" class="tabular-nums">{{ item.imageCount }}</td>
+              @if (isGold()) {
+                <td data-label="ترويج">
+                  <button
+                    type="button"
+                    class="pm-btn"
+                    [class.pm-btn--primary]="isPromoted(item.id)"
+                    [class.pm-btn--outline]="!isPromoted(item.id)"
+                    [disabled]="promoBusy() === item.id"
+                    (click)="togglePromotion(item)"
+                  >
+                    {{ isPromoted(item.id) ? 'إلغاء الترويج' : 'ترويج' }}
+                  </button>
+                </td>
+              }
               <td class="pm-table__actions" data-label="">
                 <button type="button" class="pm-btn pm-btn--ghost" (click)="startEdit(item.id)">تعديل</button>
                 <button type="button" class="pm-btn pm-btn--danger" (click)="remove(item)">حذف</button>
@@ -189,6 +216,11 @@ export class ProviderTrainingComponent {
   readonly uploadFailed = signal(false);
   readonly pendingFile = signal<File | null>(null);
   readonly pendingPreview = signal<string | null>(null);
+  readonly isGold = signal(false);
+  readonly promotedIds = signal<ReadonlySet<number>>(new Set<number>());
+  readonly promoBusy = signal<number | null>(null);
+  readonly promoMessage = signal<string | null>(null);
+  readonly promoFailed = signal(false);
 
   /** The rules, written on the form instead of hidden on the server. */
   private readonly rules: Record<string, { hint: string; error: string }> = {
@@ -258,6 +290,69 @@ export class ProviderTrainingComponent {
       });
     });
     this.reload();
+    this.api.getFacility().subscribe({
+      next: (facility) => {
+        const gold = facility.isGold === true;
+        this.isGold.set(gold);
+        if (gold) {
+          this.loadPromotions(facility.id, facility.nameAr);
+        }
+      },
+      error: () => this.isGold.set(false)
+    });
+  }
+
+  /**
+   * The portal's own list does not carry the promotion flag, so the current state comes from the
+   * public search, which reports it per training. Anything it does not return reads as not promoted;
+   * toggling then asks the server, which owns the truth and the three-training cap.
+   */
+  private loadPromotions(facilityId: number, facilityName: string): void {
+    this.publicApi.search({ q: facilityName, type: 'training', pageSize: 50 }).subscribe({
+      next: (page) => {
+        const ids = page.items
+          .filter((item) => item.itemType === 'training' && item.facilityId === facilityId && item.isPromoted)
+          .map((item) => item.id);
+        this.promotedIds.set(new Set(ids));
+      },
+      error: () => undefined
+    });
+  }
+
+  isPromoted(id: number): boolean {
+    return this.promotedIds().has(id);
+  }
+
+  togglePromotion(item: TrainingListItem): void {
+    if (this.promoBusy() !== null) {
+      return;
+    }
+    const next = !this.isPromoted(item.id);
+    this.promoBusy.set(item.id);
+    this.promoMessage.set(null);
+    this.api.setPromotion(item.id, next).subscribe({
+      next: (result) => {
+        this.promoBusy.set(null);
+        this.promoFailed.set(false);
+        this.promotedIds.update((current) => {
+          const updated = new Set(current);
+          if (result.isPromoted) {
+            updated.add(item.id);
+          } else {
+            updated.delete(item.id);
+          }
+          return updated;
+        });
+        this.promoMessage.set(result.isPromoted ? 'تم ترويج الفرصة.' : 'تم إلغاء الترويج.');
+      },
+      error: (response) => {
+        this.promoBusy.set(null);
+        this.promoFailed.set(true);
+        this.promoMessage.set(
+          formFailureMessage(response, 'تعذّر تغيير الترويج. حاول مرة أخرى.')
+        );
+      }
+    });
   }
 
   reload(): void {

@@ -16,7 +16,7 @@ import { ProviderApiService } from '../../core/provider/provider-api.service';
   standalone: true,
   imports: [RouterOutlet],
   template: `
-    <div class="pm-container pm-portal__main">
+    <div class="pm-container pm-portal__main" [class.pm-gold-portal]="isGold()">
       @if (banner(); as b) {
         <div class="pm-approval" [class.pm-approval--bad]="b.tone === 'bad'" role="status">
           <span class="material-symbols-outlined" aria-hidden="true">{{ b.icon }}</span>
@@ -33,6 +33,8 @@ import { ProviderApiService } from '../../core/provider/provider-api.service';
 export class ProviderShellComponent {
   private readonly api = inject(ProviderApiService);
   private readonly status = signal<string | null>(null);
+  /** A Gold facility's tools carry the Gold accent; a Free one stays exactly as it was. */
+  readonly isGold = signal(false);
 
   readonly banner = computed<{ tone: 'pending' | 'bad'; icon: string; title: string; text: string } | null>(() => {
     const status = this.status();
@@ -57,7 +59,10 @@ export class ProviderShellComponent {
 
   constructor() {
     this.api.getFacility().subscribe({
-      next: (facility) => this.status.set(facility.approvalStatus),
+      next: (facility) => {
+        this.status.set(facility.approvalStatus);
+        this.isGold.set(facility.isGold === true);
+      },
       error: () => undefined
     });
   }

@@ -38,6 +38,8 @@ export interface ProviderFacilityDetail {
   images: ProviderImage[];
   equipmentCount: number;
   trainingCount: number;
+  isGold?: boolean;
+  highlightsAr?: string | null;
 }
 
 export interface ProviderFacilityUpdate {
@@ -53,6 +55,8 @@ export interface ProviderFacilityUpdate {
   email: string | null;
   website: string | null;
   specialtyIds: number[];
+  /** Gold only: the extra profile section. Sent only by a Gold facility. */
+  highlightsAr?: string | null;
 }
 
 export interface ProviderMe {

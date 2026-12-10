@@ -63,6 +63,20 @@ import { fieldErrors, formFailureMessage } from '../../shared/form-errors';
               <small class="pm-field__error">{{ msg }}</small>
             }
           </label>
+          @if (f.isGold) {
+            <label class="pm-field pm-field--full">
+              <span>القسم الإضافي (Gold)</span>
+              <textarea rows="4" formControlName="highlightsAr"></textarea>
+              <small class="pm-field__hint">{{ hint('highlightsAr') }}</small>
+              @if (fieldError('highlightsAr'); as msg) {
+                <small class="pm-field__error">{{ msg }}</small>
+              }
+            </label>
+          } @else {
+            <p class="pm-field pm-field--full pm-muted">
+              القسم الإضافي في الملف التعريفي («ما يميز هذه المنشأة») متاح في باقة Gold، ويظهر للطلاب في صفحة ملفك.
+            </p>
+          }
           <label class="pm-field">
             <span>ساعات العمل</span>
             <input type="text" formControlName="workingHours" />
@@ -196,7 +210,11 @@ export class ProviderFacilityComponent {
     phoneNumber: { hint: 'اختياري · حتى ٣٠ رقماً', error: 'رقم الهاتف حتى ٣٠ رقماً.' },
     whatsAppNumber: { hint: 'اختياري · حتى ٣٠ رقماً', error: 'رقم واتساب حتى ٣٠ رقماً.' },
     email: { hint: 'اختياري · مثل name@example.com', error: 'صيغة البريد الإلكتروني غير صحيحة.' },
-    website: { hint: 'اختياري · رابط الموقع إن وُجد', error: 'الموقع الإلكتروني حتى ٢٠٠ حرف.' }
+    website: { hint: 'اختياري · رابط الموقع إن وُجد', error: 'الموقع الإلكتروني حتى ٢٠٠ حرف.' },
+    highlightsAr: {
+      hint: 'اختياري · حتى ٢٠٠٠ حرف · يظهر في قسم «ما يميز هذه المنشأة»',
+      error: 'نص القسم الإضافي حتى ٢٠٠٠ حرف.'
+    }
   };
 
   /** What the field is called when the banner has to name it. */
@@ -212,6 +230,7 @@ export class ProviderFacilityComponent {
     whatsAppNumber: 'واتساب',
     email: 'البريد الإلكتروني',
     website: 'الموقع الإلكتروني',
+    highlightsAr: 'القسم الإضافي (Gold)',
     specialtyIds: 'التخصصات'
   };
 
@@ -226,7 +245,8 @@ export class ProviderFacilityComponent {
     phoneNumber: ['', Validators.maxLength(30)],
     whatsAppNumber: ['', Validators.maxLength(30)],
     email: ['', [Validators.email, Validators.maxLength(200)]],
-    website: ['', Validators.maxLength(200)]
+    website: ['', Validators.maxLength(200)],
+    highlightsAr: ['', Validators.maxLength(2000)]
   });
 
   constructor() {
@@ -247,7 +267,8 @@ export class ProviderFacilityComponent {
           phoneNumber: facility.contact?.phoneNumber ?? '',
           whatsAppNumber: facility.contact?.whatsAppNumber ?? '',
           email: facility.contact?.email ?? '',
-          website: facility.contact?.website ?? ''
+          website: facility.contact?.website ?? '',
+          highlightsAr: facility.highlightsAr ?? ''
         });
       },
       error: () => this.facility.set(null)
@@ -297,8 +318,11 @@ export class ProviderFacilityComponent {
 
     this.busy.set(true);
     this.message.set(null);
+    // The server only accepts this field from a Gold facility, so a Free account never sends it.
+    const gold = this.facility()?.isGold === true;
     this.api
       .updateFacility({
+        ...(gold ? { highlightsAr: value.highlightsAr || null } : {}),
         nameAr: value.nameAr!,
         descriptionAr: value.descriptionAr!,
         governorateId: value.governorateId!,

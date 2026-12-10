@@ -133,6 +133,18 @@
       >
         التعليقات والتقييمات
       </button>
+      @if (articles().length > 0) {
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeTab() === 'articles'"
+          (click)="setTab('articles')"
+          class="pm-tab"
+          [class.is-active]="activeTab() === 'articles'"
+        >
+          المقالات (<span class="tabular-nums">{{ articles().length }}</span>)
+        </button>
+      }
     </div>
 
     <!-- Tab Panels -->
@@ -311,6 +323,23 @@
         targetType="Facility"
         [targetId]="fac.id"
       />
+    } @else if (activeTab() === 'articles') {
+      <section class="pm-facility-articles">
+        @for (article of articles(); track article.id) {
+          <article class="pm-card pm-facility-article">
+            <div class="pm-facility-article__body">
+              <h2 class="text-title-lg">{{ article.titleAr }}</h2>
+              <p class="text-body-sm pm-text-muted">{{ article.summaryAr }}</p>
+              @if (article.publishedAt) {
+                <p class="text-body-sm pm-text-muted tabular-nums">{{ dateLabel(article.publishedAt) }}</p>
+              }
+            </div>
+            <footer class="pm-facility-article__footer">
+              <a [routerLink]="['/articles', article.slug]" class="pm-btn pm-btn--primary">اقرأ المقال</a>
+            </footer>
+          </article>
+        }
+      </section>
     }
 
     <!-- Mobile Sticky CTA -->
