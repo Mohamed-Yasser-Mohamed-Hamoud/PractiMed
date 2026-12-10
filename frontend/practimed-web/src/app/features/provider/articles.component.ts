@@ -33,8 +33,8 @@ import { uiDateLocale } from '../../core/services/language.service';
               سجل للقراءة فقط: انتهت باقة Gold، ومقالاتك المنشورة تبقى ظاهرة للزوار والطلاب كما هي.
               لا يمكن كتابة مقال جديد أو تعديل مقال أو حذفه حتى تجديد الاشتراك.
             } @else {
-              الكتابة متاحة في باقة Gold: مقالات منشأتك المنشورة تظهر هنا وفي قسم المقالات للزوار.
-              كتابة مقال جديد أو تعديل مقال تحتاج باقة Gold.
+              الكتابة متاحة في باقة Gold: تقدر تقرأ مقالات منشأتك ومقالات المنشآت التانية هنا،
+              وكتابة مقال جديد أو تعديل مقال تحتاج باقة Gold.
             }
           </p>
           <p class="pm-mt-sm">
@@ -43,68 +43,57 @@ import { uiDateLocale } from '../../core/services/language.service';
         </div>
       }
 
-      @if (editing() && isGold()) {
-        <form class="pm-card pm-card--pad" [formGroup]="form" (ngSubmit)="save()">
-          <h2 class="pm-card__title">{{ currentId() ? 'تعديل مقال' : 'مقال جديد' }}</h2>
-          <div class="pm-admin-form">
-            <label class="pm-field pm-field--full">
-              <span>العنوان</span>
-              <input type="text" formControlName="titleAr" maxlength="200" />
-              <small class="pm-field__hint">مطلوب · من ٥ إلى ٢٠٠ حرف</small>
-            </label>
-            <label class="pm-field pm-field--full">
-              <span>الملخص</span>
-              <textarea rows="2" formControlName="summaryAr" maxlength="400"></textarea>
-              <small class="pm-field__hint">مطلوب · من ٢٠ إلى ٤٠٠ حرف</small>
-            </label>
-            <label class="pm-field pm-field--full">
-              <span>النص (بدون HTML)</span>
-              <textarea rows="10" formControlName="bodyAr" maxlength="20000"></textarea>
-              <small class="pm-field__hint">مطلوب · ١٠٠ حرف على الأقل</small>
-            </label>
-          </div>
-          <div class="pm-actions">
-            <button type="submit" class="pm-btn pm-btn--primary" [disabled]="busy() || form.invalid">
-              {{ busy() ? 'جاري النشر...' : 'نشر المقال' }}
-            </button>
-            <button type="button" class="pm-btn pm-btn--ghost" (click)="cancel()">إلغاء</button>
-          </div>
-          @if (form.invalid) {
-            <p class="pm-field__hint pm-mt-sm">النشر يحتاج إكمال العنوان والملخص والنص.</p>
-          }
-        </form>
-      }
+      <div class="pm-actions pm-mt-sm" role="tablist" aria-label="أقسام المقالات">
+        <button type="button" role="tab" class="pm-btn"
+          [class.pm-btn--primary]="tab() === 'own'" [class.pm-btn--outline]="tab() !== 'own'"
+          [attr.aria-selected]="tab() === 'own'" (click)="tab.set('own')">مقالاتي</button>
+        <button type="button" role="tab" class="pm-btn"
+          [class.pm-btn--primary]="tab() === 'others'" [class.pm-btn--outline]="tab() !== 'others'"
+          [attr.aria-selected]="tab() === 'others'" (click)="tab.set('others')">مقالات المنشآت التانية</button>
+      </div>
 
-      @if (!isGold()) {
-        @if (published().length === 0) {
-          <div class="pm-card pm-card--pad pm-mt-sm">
-            <p class="pm-text-muted">لا توجد مقالات منشورة بعد.</p>
-          </div>
-        } @else {
-          <div class="pm-card-grid">
-            @for (item of published(); track item.id) {
-              <article class="pm-card pm-article-card">
-                <div class="pm-article-card__body">
-                  <div class="pm-article-card__head">
-                    @if (item.facilityId === ownFacilityId()) {
-                      <span class="pm-badge">منشأتك</span>
-                    }
-                    <span class="pm-article-card__meta text-body-sm">{{ item.facilityNameAr }} — {{ item.governorateNameAr }}</span>
-                  </div>
-                  <h2 class="pm-article-card__title text-title-lg">{{ item.titleAr }}</h2>
-                  <p class="text-body-sm">{{ item.summaryAr }}</p>
-                </div>
-                <footer class="pm-article-card__footer pm-actions">
-                  <a class="pm-btn pm-btn--outline" [href]="'/articles/' + encode(item.slug)">قراءة المقال</a>
-                </footer>
-              </article>
+      @if (tab() === 'own') {
+        @if (editing() && isGold()) {
+          <form class="pm-card pm-card--pad" [formGroup]="form" (ngSubmit)="save()">
+            <h2 class="pm-card__title">{{ currentId() ? 'تعديل مقال' : 'مقال جديد' }}</h2>
+            <div class="pm-admin-form">
+              <label class="pm-field pm-field--full">
+                <span>العنوان</span>
+                <input type="text" formControlName="titleAr" maxlength="200" />
+                <small class="pm-field__hint">مطلوب · من ٥ إلى ٢٠٠ حرف</small>
+              </label>
+              <label class="pm-field pm-field--full">
+                <span>الملخص</span>
+                <textarea rows="2" formControlName="summaryAr" maxlength="400"></textarea>
+                <small class="pm-field__hint">مطلوب · من ٢٠ إلى ٤٠٠ حرف</small>
+              </label>
+              <label class="pm-field pm-field--full">
+                <span>النص (بدون HTML)</span>
+                <textarea rows="10" formControlName="bodyAr" maxlength="20000"></textarea>
+                <small class="pm-field__hint">مطلوب · ١٠٠ حرف على الأقل</small>
+              </label>
+            </div>
+            <div class="pm-actions">
+              <button type="submit" class="pm-btn pm-btn--primary" [disabled]="busy() || form.invalid">
+                {{ busy() ? 'جاري النشر...' : 'نشر المقال' }}
+              </button>
+              <button type="button" class="pm-btn pm-btn--ghost" (click)="cancel()">إلغاء</button>
+            </div>
+            @if (form.invalid) {
+              <p class="pm-field__hint pm-mt-sm">النشر يحتاج إكمال العنوان والملخص والنص.</p>
             }
-          </div>
+          </form>
         }
-      } @else {
+
         @if (items().length === 0) {
           <div class="pm-card pm-card--pad pm-mt-sm">
-            <p class="pm-text-muted">لا توجد مقالات بعد. أي مقال تكتبه يظهر للزوار فورًا.</p>
+            <p class="pm-text-muted">
+              @if (isGold()) {
+                لا توجد مقالات بعد. أي مقال تكتبه يظهر للزوار فورًا.
+              } @else {
+                لا توجد مقالات محفوظة لهذه المنشأة.
+              }
+            </p>
           </div>
         } @else {
           <div class="pm-card-grid">
@@ -121,14 +110,39 @@ import { uiDateLocale } from '../../core/services/language.service';
                     <p class="pm-field__hint">سبب الرفض: {{ item.rejectionReason }}</p>
                   }
                 </div>
+                @if (isGold()) {
+                  <footer class="pm-article-card__footer pm-actions">
+                    <button type="button" class="pm-btn pm-btn--outline" (click)="startEdit(item)">تعديل</button>
+                    @if (confirmingId() === item.id) {
+                      <button type="button" class="pm-btn pm-btn--danger" (click)="remove(item)">تأكيد الحذف</button>
+                      <button type="button" class="pm-btn pm-btn--ghost" (click)="confirmingId.set(null)">إلغاء</button>
+                    } @else {
+                      <button type="button" class="pm-btn pm-btn--danger" (click)="confirmingId.set(item.id)">حذف</button>
+                    }
+                  </footer>
+                }
+              </article>
+            }
+          </div>
+        }
+      } @else {
+        @if (others().length === 0) {
+          <div class="pm-card pm-card--pad pm-mt-sm">
+            <p class="pm-text-muted">لا توجد مقالات منشورة من منشآت أخرى بعد.</p>
+          </div>
+        } @else {
+          <div class="pm-card-grid">
+            @for (item of others(); track item.id) {
+              <article class="pm-card pm-article-card">
+                <div class="pm-article-card__body">
+                  <div class="pm-article-card__head">
+                    <span class="pm-article-card__meta text-body-sm">{{ item.facilityNameAr }} — {{ item.governorateNameAr }}</span>
+                  </div>
+                  <h2 class="pm-article-card__title text-title-lg">{{ item.titleAr }}</h2>
+                  <p class="text-body-sm">{{ item.summaryAr }}</p>
+                </div>
                 <footer class="pm-article-card__footer pm-actions">
-                  <button type="button" class="pm-btn pm-btn--outline" (click)="startEdit(item)">تعديل</button>
-                  @if (confirmingId() === item.id) {
-                    <button type="button" class="pm-btn pm-btn--danger" (click)="remove(item)">تأكيد الحذف</button>
-                    <button type="button" class="pm-btn pm-btn--ghost" (click)="confirmingId.set(null)">إلغاء</button>
-                  } @else {
-                    <button type="button" class="pm-btn pm-btn--danger" (click)="confirmingId.set(item.id)">حذف</button>
-                  }
+                  <a class="pm-btn pm-btn--outline" [href]="'/articles/' + encode(item.slug)">قراءة المقال</a>
                 </footer>
               </article>
             }
@@ -146,6 +160,14 @@ export class ProviderArticlesComponent implements OnInit {
   /** Every published article on the platform: what a facility without Gold reads instead of writing. */
   readonly published = signal<PublicArticle[]>([]);
   readonly ownFacilityId = signal<number | null>(null);
+  /** «مقالاتي» or «مقالات المنشآت التانية». The same two tabs for a Free and a Gold facility. */
+  readonly tab = signal<'own' | 'others'>('own');
+
+  /** Published articles from other facilities, the same set a visitor reads. */
+  others(): PublicArticle[] {
+    const own = this.ownFacilityId();
+    return this.published().filter((a) => a.facilityId !== own);
+  }
 
   readonly items = signal<ProviderArticle[]>([]);
   readonly editing = signal(false);
@@ -174,9 +196,7 @@ export class ProviderArticlesComponent implements OnInit {
         this.isGold.set(plan.isGold);
         this.hadGold.set(plan.isGold || plan.hadGold === true || plan.history.some((h) => h.toPlan === 'Gold'));
         this.ready.set(true);
-        if (!plan.isGold) {
-          this.loadPublished();
-        }
+        this.loadPublished();
       },
       // A plan that cannot be read must not unlock the editor: the server still refuses the save.
       error: () => {
