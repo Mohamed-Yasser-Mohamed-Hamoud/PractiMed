@@ -142,8 +142,18 @@ export const routes: Routes = [
         path: 'account',
         loadComponent: () => import('./features/provider/account.component').then((m) => m.ProviderAccountComponent),
         title: 'الحساب — PractiMed'
+      },
+      {
+        path: 'posts',
+        loadComponent: () => import('./features/provider/posts.component').then((m) => m.ProviderPostsComponent),
+        title: 'المنشورات — PractiMed'
       }
     ]
+  },
+  {
+    path: 'feedback',
+    loadComponent: () => import('./features/feedback/feedback.component').then((m) => m.FeedbackComponent),
+    title: 'التعليقات — PractiMed'
   },
   {
     path: 'articles',

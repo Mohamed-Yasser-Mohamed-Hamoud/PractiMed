@@ -40,6 +40,8 @@
               [queryParams]="{ new: '1' }"
               class="pm-header__nav-link"
             >إضافة أجهزة</a>
+            <a routerLink="/provider/posts" routerLinkActive="is-active" class="pm-header__nav-link">المنشورات</a>
+            <a routerLink="/feedback" routerLinkActive="is-active" class="pm-header__nav-link">التعليقات</a>
           } @else {
             <a routerLink="/search" routerLinkActive="is-active" class="pm-header__nav-link">البحث والاستكشاف</a>
             <a
@@ -54,6 +56,7 @@
               routerLinkActive="is-active"
               class="pm-header__nav-link"
             >الأجهزة الطبية</a>
+            <a routerLink="/feedback" routerLinkActive="is-active" class="pm-header__nav-link">التعليقات</a>
           }
         }
       </nav>
@@ -108,6 +111,8 @@
             class="pm-header__drawer-link"
             (click)="closeMobileMenu()"
           >إضافة أجهزة</a>
+          <a routerLink="/provider/posts" class="pm-header__drawer-link" (click)="closeMobileMenu()">المنشورات</a>
+          <a routerLink="/feedback" class="pm-header__drawer-link" (click)="closeMobileMenu()">التعليقات</a>
         } @else {
           <a routerLink="/search" class="pm-header__drawer-link" (click)="closeMobileMenu()">البحث والاستكشاف</a>
           <a
@@ -122,6 +127,7 @@
             class="pm-header__drawer-link"
             (click)="closeMobileMenu()"
           >الأجهزة الطبية</a>
+          <a routerLink="/feedback" class="pm-header__drawer-link" (click)="closeMobileMenu()">التعليقات</a>
         }
       }
       <a routerLink="/facilities" class="pm-header__drawer-link" (click)="closeMobileMenu()">ملفات المنشآت</a>

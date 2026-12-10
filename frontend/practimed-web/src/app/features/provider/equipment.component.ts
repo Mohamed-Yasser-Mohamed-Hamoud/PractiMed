@@ -136,30 +136,36 @@ import { fieldErrors, formFailureMessage } from '../../shared/form-errors';
           <button type="button" class="pm-btn pm-btn--ghost" (click)="cancel()">إلغاء</button>
         </div>
 
-        @if (currentId()) {
-          <div class="pm-mt">
-            <h3 class="pm-card__title">صور الجهاز</h3>
-            <p class="pm-muted">حد أقصى ٥ صور، ٥ ميجابايت للصورة.</p>
-            <label class="pm-file">
-              <input type="file" accept="image/jpeg,image/png,image/webp" (change)="upload($event)" />
-              <span class="pm-file__button">اختر صورة</span>
-              <span class="pm-file__name">{{ fileName() || 'لم يتم اختيار ملف' }}</span>
-            </label>
-            @if (images().length > 0) {
-              <ul class="pm-thumbs">
-                @for (image of images(); track image.id) {
-                  <li class="pm-thumb">
-                    <img [src]="image.imageUrl" alt="صورة الجهاز" loading="lazy" />
-                    <button type="button" class="pm-btn pm-btn--danger" (click)="removeImage(image.id)">حذف</button>
-                  </li>
-                }
-              </ul>
-            }
-            @if (uploadMessage()) {
-              <p class="pm-alert" [class.pm-alert--error]="uploadFailed()" role="status">{{ uploadMessage() }}</p>
-            }
-          </div>
-        }
+        <div class="pm-mt">
+          <h3 class="pm-card__title">صور الجهاز</h3>
+          <p class="pm-muted">حد أقصى ٥ صور، ٥ ميجابايت للصورة.</p>
+          @if (uploadMessage()) {
+            <p class="pm-alert" [class.pm-alert--error]="uploadFailed()" role="status">{{ uploadMessage() }}</p>
+          }
+          <label class="pm-file">
+            <input type="file" accept="image/jpeg,image/png,image/webp" (change)="upload($event)" />
+            <span class="pm-file__button">اختر صورة</span>
+            <span class="pm-file__name">{{ fileName() || 'لم يتم اختيار ملف' }}</span>
+          </label>
+          @if (!currentId() && pendingPreview()) {
+            <ul class="pm-thumbs">
+              <li class="pm-thumb">
+                <img [src]="pendingPreview()!" alt="الصورة المختارة" />
+                <span class="pm-muted">ستُرفع الصورة بعد حفظ الجهاز.</span>
+              </li>
+            </ul>
+          }
+          @if (images().length > 0) {
+            <ul class="pm-thumbs">
+              @for (image of images(); track image.id) {
+                <li class="pm-thumb">
+                  <img [src]="image.imageUrl" alt="صورة الجهاز" loading="lazy" />
+                  <button type="button" class="pm-btn pm-btn--danger" (click)="removeImage(image.id)">حذف</button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
       </form>
     }
   `
@@ -185,6 +191,8 @@ export class ProviderEquipmentComponent {
   readonly fileName = signal<string | null>(null);
   readonly uploadMessage = signal<string | null>(null);
   readonly uploadFailed = signal(false);
+  readonly pendingFile = signal<File | null>(null);
+  readonly pendingPreview = signal<string | null>(null);
 
   /** The rules, written on the form instead of hidden on the server. */
   private readonly rules: Record<string, { hint: string; error: string }> = {
@@ -228,6 +236,17 @@ export class ProviderEquipmentComponent {
     // The header's "add" link lands here with ?new=1; open the create form, then drop the flag
     // so the same link works again after the form is closed.
     this.route.queryParamMap.subscribe((params) => {
+      const edit = params.get('edit');
+      if (edit) {
+        this.startEdit(Number(edit));
+        void this.router.navigate([], {
+          relativeTo: this.route,
+          queryParams: { edit: null },
+          queryParamsHandling: 'merge',
+          replaceUrl: true
+        });
+        return;
+      }
       if (params.get('new') !== '1') {
         return;
       }
@@ -257,6 +276,9 @@ export class ProviderEquipmentComponent {
   startCreate(): void {
     this.currentId.set(null);
     this.images.set([]);
+    this.pendingFile.set(null);
+    this.pendingPreview.set(null);
+    this.uploadMessage.set(null);
     this.form.reset({ isAvailable: true, isSupervised: true, categoryId: null, specialtyId: null });
     this.serverErrors.set({});
     this.message.set(null);
@@ -279,6 +301,14 @@ export class ProviderEquipmentComponent {
       this.images.set(item.images);
       this.message.set(null);
       this.editing.set(true);
+    });
+  }
+
+  /** Re-read the item's pictures so a freshly uploaded one shows without leaving the form. */
+  private loadImages(id: number): void {
+    this.api.getEquipment(id).subscribe({
+      next: (item) => this.images.set(item.images),
+      error: () => undefined
     });
   }
 
@@ -351,12 +381,35 @@ export class ProviderEquipmentComponent {
     const id = this.currentId();
     const request$: Observable<unknown> = id ? this.api.updateEquipment(id, body) : this.api.createEquipment(body);
     request$.subscribe({
-      next: () => {
+      next: (response) => {
         this.busy.set(false);
         this.failed.set(false);
         this.serverErrors.set({});
         this.message.set('تم الحفظ.');
         this.reload();
+        const createdId = id ?? (response as { id?: number } | null)?.id ?? null;
+        const held = this.pendingFile();
+        if (!id && createdId && held) {
+          // The form stays open so the person sees the picture arrive instead of it vanishing.
+          this.currentId.set(createdId);
+          this.uploadMessage.set('جارٍ رفع الصورة بعد الحفظ…');
+          this.api.uploadEquipmentImage(createdId, held, '').subscribe({
+            next: () => {
+              this.pendingFile.set(null);
+              this.pendingPreview.set(null);
+              this.uploadMessage.set('تم حفظ الجهاز ورفع الصورة.');
+              this.reload();
+              this.loadImages(createdId);
+            },
+            error: (failure) => {
+              this.uploadFailed.set(true);
+              this.uploadMessage.set(
+                failure?.error?.detail ?? 'حُفظت الجهاز لكن تعذّر رفع الصورة. افتحه من القائمة وأضف الصورة.'
+              );
+            }
+          });
+          return;
+        }
         if (!id) {
           this.editing.set(false);
         }
@@ -400,24 +453,46 @@ export class ProviderEquipmentComponent {
   upload(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
-    const id = this.currentId();
-    if (!file || !id) {
+    input.value = '';
+    if (!file) {
+      return;
+    }
+
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      this.uploadFailed.set(true);
+      this.uploadMessage.set('الصورة يجب أن تكون بصيغة JPG أو PNG أو WebP.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      this.uploadFailed.set(true);
+      this.uploadMessage.set('حجم الصورة أكبر من ٥ ميجابايت. اختر صورة أصغر.');
       return;
     }
 
     this.fileName.set(file.name);
+    const id = this.currentId();
+    if (!id) {
+      // A brand-new item has no id yet, so the picture waits here and goes up right after the save.
+      this.pendingFile.set(file);
+      this.pendingPreview.set(URL.createObjectURL(file));
+      this.uploadFailed.set(false);
+      this.uploadMessage.set('ستُرفع الصورة بعد حفظ الجهاز.');
+      return;
+    }
+
     this.uploadFailed.set(false);
     this.uploadMessage.set('جارٍ رفع الصورة…');
     this.api.uploadEquipmentImage(id, file, '').subscribe({
       next: () => {
         this.uploadMessage.set('تم رفع الصورة.');
         this.reload();
+        this.loadImages(id);
       },
       error: (response) => {
         this.uploadFailed.set(true);
         this.uploadMessage.set(response?.error?.detail ?? 'تعذّر رفع الصورة. تأكد من الصيغة والحجم.');
       }
     });
-    input.value = '';
   }
+
 }
