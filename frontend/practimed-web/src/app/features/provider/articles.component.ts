@@ -2,6 +2,8 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProviderApiService } from '../../core/provider/provider-api.service';
 import { ProviderArticle } from '../../core/provider/provider.models';
+import { PractiMedApiService } from '../../core/services/practimed-api.service';
+import { PublicArticle } from '../../core/models/practimed.models';
 import { describeHttpError } from '../../core/http-error';
 import { uiDateLocale } from '../../core/services/language.service';
 
@@ -73,32 +75,52 @@ import { uiDateLocale } from '../../core/services/language.service';
         </form>
       }
 
-      @if (items().length === 0) {
-        <div class="pm-card pm-card--pad pm-mt-sm">
-          <p class="pm-text-muted">
-            @if (isGold()) {
-              لا توجد مقالات بعد. أي مقال تكتبه يظهر للزوار فورًا.
-            } @else {
-              لا توجد مقالات محفوظة لهذه المنشأة.
-            }
-          </p>
-        </div>
-      } @else {
-        <div class="pm-card-grid">
-          @for (item of items(); track item.id) {
-            <article class="pm-card pm-article-card">
-              <div class="pm-article-card__body">
-                <div class="pm-article-card__head">
-                  <span class="pm-badge" [class.pm-badge--pending]="item.status !== 'Published'">{{ statusLabel(item.status) }}</span>
-                  <span class="pm-article-card__meta text-body-sm tabular-nums">{{ fmt(item.updatedAt) }}</span>
+      @if (!isGold()) {
+        @if (published().length === 0) {
+          <div class="pm-card pm-card--pad pm-mt-sm">
+            <p class="pm-text-muted">لا توجد مقالات منشورة بعد.</p>
+          </div>
+        } @else {
+          <div class="pm-card-grid">
+            @for (item of published(); track item.id) {
+              <article class="pm-card pm-article-card">
+                <div class="pm-article-card__body">
+                  <div class="pm-article-card__head">
+                    @if (item.facilityId === ownFacilityId()) {
+                      <span class="pm-badge">منشأتك</span>
+                    }
+                    <span class="pm-article-card__meta text-body-sm">{{ item.facilityNameAr }} — {{ item.governorateNameAr }}</span>
+                  </div>
+                  <h2 class="pm-article-card__title text-title-lg">{{ item.titleAr }}</h2>
+                  <p class="text-body-sm">{{ item.summaryAr }}</p>
                 </div>
-                <h2 class="pm-article-card__title text-title-lg">{{ item.titleAr }}</h2>
-                <p class="text-body-sm">{{ item.summaryAr }}</p>
-                @if (item.rejectionReason) {
-                  <p class="pm-field__hint">سبب الرفض: {{ item.rejectionReason }}</p>
-                }
-              </div>
-              @if (isGold()) {
+                <footer class="pm-article-card__footer pm-actions">
+                  <a class="pm-btn pm-btn--outline" [href]="'/articles/' + encode(item.slug)">قراءة المقال</a>
+                </footer>
+              </article>
+            }
+          </div>
+        }
+      } @else {
+        @if (items().length === 0) {
+          <div class="pm-card pm-card--pad pm-mt-sm">
+            <p class="pm-text-muted">لا توجد مقالات بعد. أي مقال تكتبه يظهر للزوار فورًا.</p>
+          </div>
+        } @else {
+          <div class="pm-card-grid">
+            @for (item of items(); track item.id) {
+              <article class="pm-card pm-article-card">
+                <div class="pm-article-card__body">
+                  <div class="pm-article-card__head">
+                    <span class="pm-badge" [class.pm-badge--pending]="item.status !== 'Published'">{{ statusLabel(item.status) }}</span>
+                    <span class="pm-article-card__meta text-body-sm tabular-nums">{{ fmt(item.updatedAt) }}</span>
+                  </div>
+                  <h2 class="pm-article-card__title text-title-lg">{{ item.titleAr }}</h2>
+                  <p class="text-body-sm">{{ item.summaryAr }}</p>
+                  @if (item.rejectionReason) {
+                    <p class="pm-field__hint">سبب الرفض: {{ item.rejectionReason }}</p>
+                  }
+                </div>
                 <footer class="pm-article-card__footer pm-actions">
                   <button type="button" class="pm-btn pm-btn--outline" (click)="startEdit(item)">تعديل</button>
                   @if (confirmingId() === item.id) {
@@ -108,17 +130,22 @@ import { uiDateLocale } from '../../core/services/language.service';
                     <button type="button" class="pm-btn pm-btn--danger" (click)="confirmingId.set(item.id)">حذف</button>
                   }
                 </footer>
-              }
-            </article>
-          }
-        </div>
+              </article>
+            }
+          </div>
+        }
       }
     }
   `
 })
 export class ProviderArticlesComponent implements OnInit {
   private readonly api = inject(ProviderApiService);
+  private readonly publicApi = inject(PractiMedApiService);
   private readonly fb = inject(FormBuilder);
+
+  /** Every published article on the platform: what a facility without Gold reads instead of writing. */
+  readonly published = signal<PublicArticle[]>([]);
+  readonly ownFacilityId = signal<number | null>(null);
 
   readonly items = signal<ProviderArticle[]>([]);
   readonly editing = signal(false);
@@ -147,6 +174,9 @@ export class ProviderArticlesComponent implements OnInit {
         this.isGold.set(plan.isGold);
         this.hadGold.set(plan.isGold || plan.hadGold === true || plan.history.some((h) => h.toPlan === 'Gold'));
         this.ready.set(true);
+        if (!plan.isGold) {
+          this.loadPublished();
+        }
       },
       // A plan that cannot be read must not unlock the editor: the server still refuses the save.
       error: () => {
@@ -156,6 +186,22 @@ export class ProviderArticlesComponent implements OnInit {
       }
     });
     this.load();
+  }
+
+  /** The reading surface for a facility that cannot write: the same articles visitors see. */
+  loadPublished(): void {
+    this.publicApi.getArticles().subscribe({
+      next: (page) => this.published.set(page.items),
+      error: () => this.published.set([])
+    });
+    this.api.getFacility().subscribe({
+      next: (facility) => this.ownFacilityId.set(facility.id),
+      error: () => this.ownFacilityId.set(null)
+    });
+  }
+
+  encode(slug: string): string {
+    return encodeURIComponent(slug);
   }
 
   load(): void {
