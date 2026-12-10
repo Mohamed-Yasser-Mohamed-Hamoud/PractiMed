@@ -25,7 +25,6 @@ public record ProviderPaymentRequestDto(
     DateTime? ReviewedAt,
     string? RejectionReason,
     DateTime? ActivatedUntil);
-
 /// <summary>A row in the admin queue.</summary>
 public record AdminPaymentRowDto(
     int Id,
@@ -42,7 +41,8 @@ public record AdminPaymentRowDto(
     DateTime? ReviewedAt,
     string? ReviewedByEmail,
     string? RejectionReason,
-    DateTime? ActivatedUntil);
+    DateTime? ActivatedUntil,
+    bool IsDemoData = false);
 
 public record AdminPaymentsDto(
     int PendingCount,

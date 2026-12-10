@@ -275,3 +275,17 @@ public class AdminRecoveryRequest
     [Required(ErrorMessage = "تأكيد كلمة المرور مطلوب.")]
     public string ConfirmPassword { get; set; } = string.Empty;
 }
+
+
+/// <summary>Changing your own password while signed in. The current password is the proof of identity.</summary>
+public class AdminChangePasswordRequest
+{
+    [Required(ErrorMessage = "كلمة المرور الحالية مطلوبة.")]
+    public string CurrentPassword { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "كلمة المرور الجديدة مطلوبة.")]
+    public string NewPassword { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "تأكيد كلمة المرور مطلوب.")]
+    public string ConfirmPassword { get; set; } = string.Empty;
+}

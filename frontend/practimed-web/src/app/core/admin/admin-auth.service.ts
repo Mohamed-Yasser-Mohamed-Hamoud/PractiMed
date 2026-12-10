@@ -85,6 +85,28 @@ export class AdminAuthService {
       .pipe(tap(() => this.invalidateCsrf()));
   }
 
+  /**
+   * Changes the signed-in admin's own password. The server rotates the security stamp, which ends
+   * every existing session, so the local identity is cleared and the panel sends you to the door.
+   */
+  changePassword(
+    currentPassword: string,
+    newPassword: string,
+    confirmPassword: string
+  ): Observable<{ changed: boolean }> {
+    return this.http
+      .post<{ changed: boolean }>(
+        `${this.base}/change-password`,
+        { currentPassword, newPassword, confirmPassword },
+        { withCredentials: true }
+      )
+      .pipe(tap(() => {
+        this.me.set(null);
+        this.session.clear();
+        this.invalidateCsrf();
+      }));
+  }
+
   logout(): Observable<void> {
     return this.http
       .post<void>(`${this.base}/logout`, {}, { withCredentials: true })

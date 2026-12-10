@@ -62,6 +62,9 @@ import { adminRoleLabel } from '../../core/admin/admin-capabilities';
               <span class="material-symbols-outlined" aria-hidden="true">group</span> فريق الإدارة
             </a>
           }
+          <a routerLink="/admin/account" routerLinkActive="is-active">
+            <span class="material-symbols-outlined" aria-hidden="true">lock</span> كلمة المرور
+          </a>
           @if (auth.can('statistics.view')) {
           <a routerLink="/admin/audit" routerLinkActive="is-active">
             <span class="material-symbols-outlined" aria-hidden="true">history</span> سجل العمليات

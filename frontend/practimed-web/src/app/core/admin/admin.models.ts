@@ -189,6 +189,7 @@ export interface AdminPaymentRow {
   reviewedByEmail: string | null;
   rejectionReason: string | null;
   activatedUntil: string | null;
+  isDemoData?: boolean;
 }
 
 /** Counts behind the sidebar badges. Zero means no badge is drawn at all. */

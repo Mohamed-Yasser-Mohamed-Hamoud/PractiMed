@@ -246,6 +246,11 @@ export const routes: Routes = [
         title: 'فريق الإدارة — PractiMed'
       },
       {
+        path: 'account',
+        loadComponent: () => import('./features/admin/account.component').then((m) => m.AdminAccountComponent),
+        title: 'كلمة المرور — PractiMed'
+      },
+      {
         path: 'audit',
         loadComponent: () => import('./features/admin/audit.component').then((m) => m.AdminAuditComponent),
         canActivate: [adminPermissionGuard('statistics.view')],

@@ -77,6 +77,9 @@ import { uiDateLocale } from '../../core/services/language.service';
                   <td data-label="المنشأة">
                     @if (row.facilityId) {
                       <a [routerLink]="['/admin/providers', row.facilityId]">{{ row.facilityName }}</a>
+                      @if (row.isDemoData) {
+                        <span class="pm-badge pm-badge--demo">منشأة تجريبية</span>
+                      }
                     } @else {
                       <span class="pm-text-muted">{{ row.facilityName || 'حساب محذوف — سجل مالي' }}</span>
                     }

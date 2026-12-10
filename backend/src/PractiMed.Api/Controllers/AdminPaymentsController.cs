@@ -75,7 +75,8 @@ public class AdminPaymentsController : ControllerBase
                 p.ReviewedAt,
                 p.ReviewedByEmail,
                 p.RejectionReason,
-                p.ActivatedUntil))
+                p.ActivatedUntil,
+                p.Facility != null && p.Facility.IsDemoData))
             .ToListAsync(ct);
 
         return Ok(new AdminPaymentsDto(
@@ -274,7 +275,8 @@ public class AdminPaymentsController : ControllerBase
                 p.ReviewedAt,
                 p.ReviewedByEmail,
                 p.RejectionReason,
-                p.ActivatedUntil))
+                p.ActivatedUntil,
+                p.Facility != null && p.Facility.IsDemoData))
             .ToListAsync(ct);
 
         return new AdminPaymentsDto(

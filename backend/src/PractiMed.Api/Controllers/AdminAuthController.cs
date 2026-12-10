@@ -207,6 +207,70 @@ public class AdminAuthController : ControllerBase
         return left.Length == right.Length && CryptographicOperations.FixedTimeEquals(left, right);
     }
 
+    /// <summary>
+    /// Changes the signed-in admin's own password. The current password is required, the new one must
+    /// pass the same strength rules as recovery, and the security stamp is rotated so every session
+    /// issued with the old password stops working, including this one.
+    /// </summary>
+    [HttpPost("change-password")]
+    [EnableRateLimiting("provider-auth")]
+    [Authorize(Policy = "AdminOnly")]
+    [RequireAntiforgery]
+    public async Task<IActionResult> ChangePassword(AdminChangePasswordRequest request, CancellationToken ct)
+    {
+        var idText = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!int.TryParse(idText, out var id))
+        {
+            return Unauthorized();
+        }
+
+        var user = await _db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == id, ct);
+        if (user is null || !user.IsActive || user.Role is null || string.IsNullOrEmpty(user.PasswordHash))
+        {
+            return Unauthorized();
+        }
+
+        if (_hasher.VerifyHashedPassword(user, user.PasswordHash, request.CurrentPassword)
+            == PasswordVerificationResult.Failed)
+        {
+            return BadRequest(new ApiErrorResponse(
+                StatusCodes.Status400BadRequest, "Bad Request", "كلمة المرور الحالية غير صحيحة."));
+        }
+
+        if (!string.Equals(request.NewPassword, request.ConfirmPassword, StringComparison.Ordinal))
+        {
+            ModelState.AddModelError(nameof(request.ConfirmPassword), "كلمتا المرور غير متطابقتين.");
+            return ValidationProblem(ModelState);
+        }
+
+        if (!IsStrongPassword(request.NewPassword))
+        {
+            ModelState.AddModelError(nameof(request.NewPassword),
+                "كلمة المرور يجب أن تحتوي على حرف كبير وحرف صغير ورقم ورمز، و١٢ حرفاً على الأقل.");
+            return ValidationProblem(ModelState);
+        }
+
+        if (string.Equals(request.CurrentPassword, request.NewPassword, StringComparison.Ordinal))
+        {
+            return BadRequest(new ApiErrorResponse(
+                StatusCodes.Status400BadRequest, "Bad Request", "كلمة المرور الجديدة يجب أن تختلف عن الحالية."));
+        }
+
+        user.PasswordHash = _hasher.HashPassword(user, request.NewPassword);
+        user.SecurityStamp = Guid.NewGuid().ToString("N");
+
+        AdminAudit.Record(_db, HttpContext, AdminAudit.PasswordChanged, "user", user.Id,
+            "Password changed by the account owner.", actorUserId: user.Id,
+            actorEmail: user.Email, actorRole: user.Role.Name);
+
+        await _db.SaveChangesAsync(ct);
+        _log.LogInformation("Admin {Email} changed its own password.", user.Email);
+
+        await HttpContext.SignOutAsync();
+
+        return Ok(new { changed = true });
+    }
+
     private static bool IsStrongPassword(string password) =>
         password.Length >= 12
         && password.Any(char.IsUpper)
