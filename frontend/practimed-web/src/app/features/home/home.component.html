@@ -18,14 +18,9 @@
 
 
       <div class="pm-hero__cta-row">
-        @if (signedIn()) {
-          <a routerLink="/facilities" class="pm-btn pm-btn--primary pm-btn--lg">تصفح المعامل</a>
-        } @else if (session.loaded()) {
-          <a routerLink="/student/login" class="pm-btn pm-btn--primary pm-btn--lg">دخول</a>
-          <a routerLink="/student/register" class="pm-btn pm-btn--outline pm-btn--lg">اعمل حساب</a>
-        } @else {
-          <a routerLink="/facilities" class="pm-btn pm-btn--primary pm-btn--lg">تصفح المعامل</a>
-        }
+        <!-- One action on the first screen. Signing in and creating an account stay in the header,
+             so a visitor arriving for the first time is not asked to choose between three doors. -->
+        <a routerLink="/facilities" class="pm-btn pm-btn--primary pm-btn--lg">تصفح المعامل</a>
       </div>
 
     </div>
@@ -136,3 +131,29 @@
   </div>
 </section>
 
+<!-- The three catalogues, kept reachable as a quiet row of links below the main path. -->
+<section class="pm-section pm-container pm-entry-wrap">
+  <h2 class="text-title-md pm-entry-title">تصفح المنصة</h2>
+  <div class="pm-entry-grid">
+    <a routerLink="/search" class="pm-card pm-entry-card">
+      <span class="pm-entry-card__icon"><span class="material-symbols-outlined" aria-hidden="true">search</span></span>
+      <span class="text-title-sm">البحث والاستكشاف</span>
+      <span class="text-body-sm pm-text-muted">ابحث في المنشآت والتخصصات والأجهزة وفرص التدريب كلها من مكان واحد.</span>
+      <span class="pm-entry-card__link">افتح الصفحة <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></span>
+    </a>
+
+    <a routerLink="/search" [queryParams]="{ type: 'training' }" class="pm-card pm-entry-card">
+      <span class="pm-entry-card__icon"><span class="material-symbols-outlined" aria-hidden="true">school</span></span>
+      <span class="text-title-sm">التدريب العملي</span>
+      <span class="text-body-sm pm-text-muted">شوف فرص التدريب المتاحة في المعامل والمستشفيات واختار اللي يناسب تخصصك.</span>
+      <span class="pm-entry-card__link">افتح الصفحة <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></span>
+    </a>
+
+    <a routerLink="/search" [queryParams]="{ type: 'equipment' }" class="pm-card pm-entry-card">
+      <span class="pm-entry-card__icon"><span class="material-symbols-outlined" aria-hidden="true">biotech</span></span>
+      <span class="text-title-sm">الأجهزة الطبية</span>
+      <span class="text-body-sm pm-text-muted">اعرف الأجهزة المتاحة للاستخدام وإمكانياتها والمتطلبات قبل الزيارة.</span>
+      <span class="pm-entry-card__link">افتح الصفحة <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></span>
+    </a>
+  </div>
+</section>

@@ -1,6 +1,16 @@
 // English copy for the interface. Keys are the Arabic source strings exactly as they are written
 // in the templates, so a missing key shows the Arabic text instead of a broken label.
 export const EN: Record<string, string> = {
+  "شوف فرص التدريب المتاحة في المعامل والمستشفيات واختار اللي يناسب تخصصك.": "See the training opportunities available in labs and hospitals, and pick the one that fits your specialty.",
+  "اعرف الأجهزة المتاحة للاستخدام وإمكانياتها والمتطلبات قبل الزيارة.": "Find the equipment available for use, its capabilities and the requirements before you visit.",
+  "تصفح المنصة": "Browse the platform",
+  "افتح الصفحة": "Open the page",
+  "ابحث في المنشآت والتخصصات والأجهزة وفرص التدريب كلها من مكان واحد.": "Search facilities, specialties, equipment and training opportunities in one place.",
+  "شوف فرص التدريب المتاحة في المعامل والمستشفيات، واختار اللي يناسب تخصصك.": "See the training opportunities available in labs and hospitals, and pick the one that fits your specialty.",
+  "اعرف الأجهزة المتاحة للاستخدام وإمكانياتها والمتطلبات قبل ما تزور المنشأة.": "Find the equipment available for use, its capabilities and the requirements before you visit.",
+  "ابحث الآن": "Search now",
+  "تصفح فرص التدريب": "Browse training",
+  "تصفح الأجهزة": "Browse equipment",
   "(انتهت)": "(expired)",
   "/ ٥": "/ 5",
   "Gold المنتهية": "Gold expired",

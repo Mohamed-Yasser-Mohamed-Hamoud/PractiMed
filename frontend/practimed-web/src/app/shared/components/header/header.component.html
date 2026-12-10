@@ -28,29 +28,6 @@
         >
           الرئيسية
         </a>
-        <a
-          routerLink="/search"
-          [queryParams]="{}"
-          routerLinkActive="is-active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          class="pm-header__nav-link"
-        >
-          البحث والاستكشاف
-        </a>
-        <a
-          routerLink="/search"
-          [queryParams]="{ type: 'training' }"
-          class="pm-header__nav-link"
-        >
-          التدريب العملي
-        </a>
-        <a
-          routerLink="/search"
-          [queryParams]="{ type: 'equipment' }"
-          class="pm-header__nav-link"
-        >
-          الأجهزة الطبية
-        </a>
       </nav>
     </div>
 
@@ -87,9 +64,6 @@
   @if (mobileMenuOpen()) {
     <nav aria-label="قائمة الهاتف" class="pm-header__mobile-drawer">
       <a routerLink="/" class="pm-header__drawer-link" (click)="closeMobileMenu()">الرئيسية</a>
-      <a routerLink="/search" class="pm-header__drawer-link" (click)="closeMobileMenu()">البحث والاستكشاف</a>
-      <a routerLink="/search" [queryParams]="{ type: 'training' }" class="pm-header__drawer-link" (click)="closeMobileMenu()">التدريب العملي</a>
-      <a routerLink="/search" [queryParams]="{ type: 'equipment' }" class="pm-header__drawer-link" (click)="closeMobileMenu()">الأجهزة الطبية</a>
       <a routerLink="/facilities" class="pm-header__drawer-link" (click)="closeMobileMenu()">ملفات المنشآت</a>
       <button type="button" class="pm-header__drawer-link" (click)="toggleLanguage()">
         {{ lang() === 'ar' ? 'English' : 'العربية' }}
