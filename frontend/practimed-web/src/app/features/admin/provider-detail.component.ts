@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AdminApiService } from '../../core/admin/admin-api.service';
 import { AdminProviderDetail } from '../../core/admin/admin.models';
 import { AdminAuthService } from '../../core/admin/admin-auth.service';
@@ -72,6 +72,29 @@ import { uiDateLocale } from '../../core/services/language.service';
                 <button type="button" class="pm-btn pm-btn--outline" [disabled]="busy()" (click)="suspend(false)">إعادة التفعيل</button>
               }
             </div>
+          }
+
+          @if (auth.can('providers.manage')) {
+            <h2 class="pm-card__title pm-mt">حذف الحساب</h2>
+            @if (!confirmDelete()) {
+              <p class="pm-text-muted">
+                يحذف هذا الحساب نهائياً: المنشأة وملفها وتخصصاتها وصورها وأجهزتها وفرص التدريب ومقالاتها وتعليقاتها،
+                ويصبح بريده متاحاً للتسجيل من جديد. سجلّ المدفوعات وإيصالاتها يبقى لدى الإدارة كسجلّ مالي غير مرتبط بالشخص.
+              </p>
+              <button type="button" class="pm-btn pm-btn--danger" [disabled]="busy()" (click)="askDelete()">
+                حذف الحساب نهائياً
+              </button>
+            } @else {
+              <p class="pm-alert pm-alert--error" role="alert">
+                تأكيد أخير: سيُحذف هذا الحساب ومنشأته الآن، ولا يمكن التراجع عن الحذف.
+              </p>
+              <div class="pm-actions">
+                <button type="button" class="pm-btn pm-btn--danger" [disabled]="busy()" (click)="deleteAccount()">
+                  نعم، احذف الحساب
+                </button>
+                <button type="button" class="pm-btn pm-btn--ghost" [disabled]="busy()" (click)="cancelDelete()">إلغاء</button>
+              </div>
+            }
           }
 
           <h2 class="pm-card__title pm-mt">الباقة</h2>
@@ -177,12 +200,14 @@ export class AdminProviderDetailComponent implements OnInit {
   private readonly api = inject(AdminApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder);
+  private readonly router = inject(Router);
   readonly auth = inject(AdminAuthService);
 
   readonly detail = signal<AdminProviderDetail | null>(null);
   readonly error = signal<string | null>(null);
   readonly notice = signal<string | null>(null);
   readonly busy = signal(false);
+  readonly confirmDelete = signal(false);
 
   private facilityId = 0;
 
@@ -212,6 +237,34 @@ export class AdminProviderDetailComponent implements OnInit {
 
   decide(decision: 'Approved' | 'Rejected'): void {
     this.run(this.api.decide(this.facilityId, decision, null), decision === 'Approved' ? 'تم اعتماد المنشأة.' : 'تم رفض المنشأة.');
+  }
+
+  askDelete(): void {
+    this.confirmDelete.set(true);
+  }
+
+  cancelDelete(): void {
+    this.confirmDelete.set(false);
+  }
+
+  /** Deleting takes the whole account, so it leaves this page for the provider list. */
+  deleteAccount(): void {
+    if (this.busy()) {
+      return;
+    }
+    this.busy.set(true);
+    this.error.set(null);
+    this.api.deleteProvider(this.facilityId).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.router.navigate(['/admin/providers']);
+      },
+      error: (response) => {
+        this.busy.set(false);
+        this.confirmDelete.set(false);
+        this.error.set(describeHttpError(response).message);
+      }
+    });
   }
 
   suspend(suspend: boolean): void {

@@ -50,6 +50,11 @@ export class AdminApiService {
     return this.http.post<AdminProviderDetail>(`${this.base}/providers/${id}/approval`, { decision, note }, { withCredentials: true });
   }
 
+  /** Removes the account behind a facility, the same way the provider can do it himself. */
+  deleteProvider(id: number): Observable<void> {
+    return this.http.post<void>(`${this.base}/providers/${id}/deletion`, {}, { withCredentials: true });
+  }
+
   suspend(id: number, suspend: boolean, note: string | null): Observable<AdminProviderDetail> {
     return this.http.post<AdminProviderDetail>(`${this.base}/providers/${id}/suspension`, { suspend, note }, { withCredentials: true });
   }

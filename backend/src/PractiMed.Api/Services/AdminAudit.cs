@@ -14,6 +14,7 @@ public static class AdminAudit
     public const string ProviderRejected = "provider.rejected";
     public const string ProviderSuspended = "provider.suspended";
     public const string ProviderReactivated = "provider.reactivated";
+    public const string ProviderAccountDeleted = "provider.deleted";
     public const string PlanChanged = "plan.changed";
     public const string ArticlePublished = "article.published";
     public const string ArticleRejected = "article.rejected";

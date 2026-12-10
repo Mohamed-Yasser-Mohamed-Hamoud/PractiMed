@@ -7,6 +7,7 @@ using PractiMed.Api.Data;
 using PractiMed.Api.DTOs;
 using PractiMed.Api.Entities;
 using PractiMed.Api.Filters;
+using PractiMed.Api.Payments;
 using PractiMed.Api.Plans;
 using PractiMed.Api.Services;
 
@@ -185,6 +186,97 @@ public class AdminProvidersController : ControllerBase
 
         await _db.SaveChangesAsync(ct);
         return Ok(await BuildDetailAsync(id, ct));
+    }
+
+    /// <summary>
+    /// Deletes the account behind a facility: the same removal a provider can do for himself, run by an
+    /// admin instead, so a stale or junk provider does not need a hand-written SQL statement. Money
+    /// records survive it unlinked, exactly as they do on the self-service path, and an open payment
+    /// request blocks it.
+    /// </summary>
+    [HttpPost("{id:int}/deletion")]
+    [RequireAntiforgery]
+    [RequireAdminPermission(AdminPermissions.ProvidersManage)]
+    public async Task<ActionResult> DeleteAccount(int id, CancellationToken ct)
+    {
+        var facility = await _db.Facilities.AsNoTracking().FirstOrDefaultAsync(f => f.Id == id, ct);
+        if (facility is null)
+        {
+            return NotFound(new ApiErrorResponse(StatusCodes.Status404NotFound, "Not Found", "المنشأة غير موجودة."));
+        }
+
+        if (facility.OwnerUserId is not { } userId)
+        {
+            return BadRequest(new ApiErrorResponse(
+                StatusCodes.Status400BadRequest,
+                "Bad Request",
+                "هذه المنشأة غير مرتبطة بحساب، فلا يوجد حساب لحذفه."));
+        }
+
+        // An admin account is managed from the admin team page, where its permissions are handled.
+        if (await _db.AdminPermissions.AnyAsync(a => a.UserId == userId, ct))
+        {
+            return BadRequest(new ApiErrorResponse(
+                StatusCodes.Status400BadRequest,
+                "Bad Request",
+                "هذا الحساب حساب إدارة. احذفه من صفحة فريق الإدارة، لا من هنا."));
+        }
+
+        var facilityIds = await _db.Facilities
+            .Where(f => f.OwnerUserId == userId)
+            .Select(f => f.Id)
+            .ToListAsync(ct);
+
+        var openRequests = await _db.PaymentRequests
+            .CountAsync(
+                p => p.FacilityId != null && facilityIds.Contains(p.FacilityId.Value)
+                     && p.Status == PaymentStatus.Pending,
+                ct);
+        if (openRequests > 0)
+        {
+            return Conflict(new ApiErrorResponse(
+                StatusCodes.Status409Conflict,
+                "Conflict",
+                "لا يمكن حذف هذا الحساب الآن: لديه طلب دفع قيد المراجعة. بعد أن يُحسم الطلب يمكن حذفه."));
+        }
+
+        await using var transaction = _db.Database.IsRelational()
+            ? await _db.Database.BeginTransactionAsync(ct)
+            : null;
+
+        // Written before the rows go, while the facility still exists to name.
+        AdminAudit.Record(_db, HttpContext, AdminAudit.ProviderAccountDeleted, "facility", id,
+            $"Deleted account {userId} with {facilityIds.Count} facility row(s).");
+        await _db.SaveChangesAsync(ct);
+
+        await _db.Reviews.Where(r => r.AuthorUserId == userId).ExecuteDeleteAsync(ct);
+        await _db.Reviews
+            .Where(r => r.TargetType == Review.TargetStudent && r.StudentUserId == userId)
+            .ExecuteDeleteAsync(ct);
+
+        foreach (var facilityId in facilityIds)
+        {
+            await _db.PaymentRequests
+                .Where(p => p.FacilityId == facilityId)
+                .ExecuteUpdateAsync(
+                    setters => setters
+                        .SetProperty(p => p.FacilityId, (int?)null)
+                        .SetProperty(p => p.SubmittedByUserId, (int?)null),
+                    ct);
+
+            await _db.FacilityMetricTotals.Where(m => m.FacilityId == facilityId).ExecuteDeleteAsync(ct);
+            await _db.Facilities.Where(f => f.Id == facilityId).ExecuteDeleteAsync(ct);
+        }
+
+        await _db.StudentProfiles.Where(p => p.UserId == userId).ExecuteDeleteAsync(ct);
+        await _db.Users.Where(u => u.Id == userId).ExecuteDeleteAsync(ct);
+
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(ct);
+        }
+
+        return NoContent();
     }
 
     /// <summary>
