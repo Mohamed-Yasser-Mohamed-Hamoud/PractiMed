@@ -270,7 +270,7 @@ export class StudentRegisterComponent {
     this.auth.googleSignIn(idToken).subscribe({
       next: () => {
         this.busy.set(false);
-        this.router.navigateByUrl('/student');
+        this.router.navigateByUrl('/');
       },
       error: (response) => {
         this.busy.set(false);
