@@ -34,6 +34,9 @@ export class HeaderComponent {
    * The package a facility is on, so it never has to open the package page to find out. It shows
    * nothing until the plan is known, and nothing at all for a student or an admin.
    */
+  /** Articles are part of Gold, so the bar offers the articles page to a Gold facility only. */
+  readonly isGold = computed(() => this.plan()?.isGold === true);
+
   readonly planChip = computed<{ label: string; tone: 'free' | 'gold' | 'expired' } | null>(() => {
     if (this.account()?.role !== 'Provider') {
       return null;
