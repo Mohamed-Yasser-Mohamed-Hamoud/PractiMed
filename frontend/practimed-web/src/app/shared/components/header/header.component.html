@@ -28,20 +28,33 @@
         >
           الرئيسية
         </a>
-        @if (account()) {
-          <a routerLink="/search" routerLinkActive="is-active" class="pm-header__nav-link">البحث والاستكشاف</a>
-          <a
-            routerLink="/search"
-            [queryParams]="{ type: 'training' }"
-            routerLinkActive="is-active"
-            class="pm-header__nav-link"
-          >التدريب العملي</a>
-          <a
-            routerLink="/search"
-            [queryParams]="{ type: 'equipment' }"
-            routerLinkActive="is-active"
-            class="pm-header__nav-link"
-          >الأجهزة الطبية</a>
+        @if (account(); as acc) {
+          @if (acc.role === 'Provider') {
+            <a
+              routerLink="/provider/training"
+              [queryParams]="{ new: '1' }"
+              class="pm-header__nav-link"
+            >إضافة دورة</a>
+            <a
+              routerLink="/provider/equipment"
+              [queryParams]="{ new: '1' }"
+              class="pm-header__nav-link"
+            >إضافة أجهزة</a>
+          } @else {
+            <a routerLink="/search" routerLinkActive="is-active" class="pm-header__nav-link">البحث والاستكشاف</a>
+            <a
+              routerLink="/search"
+              [queryParams]="{ type: 'training' }"
+              routerLinkActive="is-active"
+              class="pm-header__nav-link"
+            >التدريب العملي</a>
+            <a
+              routerLink="/search"
+              [queryParams]="{ type: 'equipment' }"
+              routerLinkActive="is-active"
+              class="pm-header__nav-link"
+            >الأجهزة الطبية</a>
+          }
         }
       </nav>
     </div>
@@ -81,20 +94,35 @@
   @if (mobileMenuOpen()) {
     <nav aria-label="قائمة الهاتف" class="pm-header__mobile-drawer">
       <a routerLink="/" class="pm-header__drawer-link" (click)="closeMobileMenu()">الرئيسية</a>
-      @if (account()) {
-        <a routerLink="/search" class="pm-header__drawer-link" (click)="closeMobileMenu()">البحث والاستكشاف</a>
-        <a
-          routerLink="/search"
-          [queryParams]="{ type: 'training' }"
-          class="pm-header__drawer-link"
-          (click)="closeMobileMenu()"
-        >التدريب العملي</a>
-        <a
-          routerLink="/search"
-          [queryParams]="{ type: 'equipment' }"
-          class="pm-header__drawer-link"
-          (click)="closeMobileMenu()"
-        >الأجهزة الطبية</a>
+      @if (account(); as acc) {
+        @if (acc.role === 'Provider') {
+          <a
+            routerLink="/provider/training"
+            [queryParams]="{ new: '1' }"
+            class="pm-header__drawer-link"
+            (click)="closeMobileMenu()"
+          >إضافة دورة</a>
+          <a
+            routerLink="/provider/equipment"
+            [queryParams]="{ new: '1' }"
+            class="pm-header__drawer-link"
+            (click)="closeMobileMenu()"
+          >إضافة أجهزة</a>
+        } @else {
+          <a routerLink="/search" class="pm-header__drawer-link" (click)="closeMobileMenu()">البحث والاستكشاف</a>
+          <a
+            routerLink="/search"
+            [queryParams]="{ type: 'training' }"
+            class="pm-header__drawer-link"
+            (click)="closeMobileMenu()"
+          >التدريب العملي</a>
+          <a
+            routerLink="/search"
+            [queryParams]="{ type: 'equipment' }"
+            class="pm-header__drawer-link"
+            (click)="closeMobileMenu()"
+          >الأجهزة الطبية</a>
+        }
       }
       <a routerLink="/facilities" class="pm-header__drawer-link" (click)="closeMobileMenu()">ملفات المنشآت</a>
       <button type="button" class="pm-header__drawer-link" (click)="toggleLanguage()">

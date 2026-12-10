@@ -35,6 +35,7 @@ export class HeaderComponent {
     label: string;
     name: string;
     home: string;
+    role: string;
   } | null>(() => {
     // The three doors share one session cookie, so the identity comes from the session the server
     // confirmed last. Reading the per-portal signals directly showed the previous student to a
@@ -49,6 +50,7 @@ export class HeaderComponent {
         label: 'حسابي',
         name: named(who.facilityName) || named(who.fullName),
         home: '/provider',
+        role: 'Provider',
       };
     }
     if (who?.role === 'Student') {
@@ -56,6 +58,7 @@ export class HeaderComponent {
         label: 'حسابي',
         name: named(who.fullName),
         home: '/student',
+        role: 'Student',
       };
     }
     if (who?.role === 'Admin') {
@@ -63,7 +66,7 @@ export class HeaderComponent {
         label: 'حسابي',
         name: named(who.fullName),
         home: '/admin',
-        items: [{ label: 'لوحة الإدارة', link: '/admin' }]
+        role: 'Admin',
       };
     }
     return null;

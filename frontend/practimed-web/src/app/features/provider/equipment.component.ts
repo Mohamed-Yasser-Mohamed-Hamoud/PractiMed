@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { ProviderApiService } from '../../core/provider/provider-api.service';
@@ -167,6 +168,8 @@ export class ProviderEquipmentComponent {
   private readonly api = inject(ProviderApiService);
   private readonly publicApi = inject(PractiMedApiService);
   private readonly fb = inject(FormBuilder);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly items = signal<EquipmentListItem[]>([]);
   readonly categories = signal<EquipmentCategory[]>([]);
@@ -222,6 +225,20 @@ export class ProviderEquipmentComponent {
 
   constructor() {
     this.publicApi.getEquipmentCategories().subscribe((items) => this.categories.set(items));
+    // The header's "add" link lands here with ?new=1; open the create form, then drop the flag
+    // so the same link works again after the form is closed.
+    this.route.queryParamMap.subscribe((params) => {
+      if (params.get('new') !== '1') {
+        return;
+      }
+      this.startCreate();
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { new: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true
+      });
+    });
     this.publicApi.getSpecialties().subscribe((items) => this.specialties.set(items));
     this.reload();
   }

@@ -894,4 +894,6 @@ export const EN: Record<string, string> = {
   "تعذّر التحقق من حساب جوجل، أو أن الحساب غير مُفعّل. حاول مرة أخرى.": "Google sign-in could not be verified, or the account is not active. Try again.",
   "الدخول بجوجل لا ينشئ حساب منشأة: يحتاج حساباً موجوداً بنفس البريد.": "Google sign-in does not create a facility account: it needs an existing account with the same email.",
   "أنشئ حساب المنشأة الآن": "Create the facility account now",
+  "إضافة دورة": "Add a course",
+  "إضافة أجهزة": "Add equipment",
 };
