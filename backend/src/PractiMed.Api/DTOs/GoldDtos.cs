@@ -57,7 +57,11 @@ public record ProviderAnalyticsDto(
     IReadOnlyList<ProviderMetricDto> Metrics,
     int CommentsCount,
     int ArticlesCount,
-    int PromotedCount
+    int PromotedCount,
+    /// <summary>True for a facility that never had Gold: the payload carries no numbers at all.</summary>
+    bool Locked = false,
+    /// <summary>True when Gold expired: the numbers are saved history, not a live dashboard.</summary>
+    bool IsReadOnlyHistory = false
 );
 
 public class PromotedTrainingRequest

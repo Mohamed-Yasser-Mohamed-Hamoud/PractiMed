@@ -246,7 +246,10 @@ export interface ProviderAnalytics {
   metrics: ProviderMetric[];
   commentsCount: number;
   articlesCount: number;
-  promotedCount: number;
+  promotedCount: number;  /** Never-Gold facility: the API sends no numbers at all. */
+  locked?: boolean;
+  /** Gold expired: the numbers are saved history, not a live dashboard. */
+  isReadOnlyHistory?: boolean;
 }
 
 /** One submitted wallet transfer, as the provider sees it. */

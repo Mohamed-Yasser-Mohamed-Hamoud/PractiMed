@@ -12,21 +12,39 @@ import { uiDateLocale } from '../../core/services/language.service';
   template: `
     <div class="pm-page-head">
       <h1 class="pm-page-title">الإحصائيات</h1>
-      <div class="pm-actions">
-        <button type="button" class="pm-btn" [class.pm-btn--primary]="range() === '7'" [class.pm-btn--outline]="range() !== '7'" (click)="load('7')">٧ أيام</button>
-        <button type="button" class="pm-btn" [class.pm-btn--primary]="range() === '30'" [class.pm-btn--outline]="range() !== '30'" (click)="load('30')">٣٠ يوماً</button>
-        <button type="button" class="pm-btn" [class.pm-btn--primary]="range() === 'all'" [class.pm-btn--outline]="range() !== 'all'" (click)="load('all')">الكل</button>
-      </div>
+      @if (!data()?.locked) {
+        <div class="pm-actions">
+          <button type="button" class="pm-btn" [class.pm-btn--primary]="range() === '7'" [class.pm-btn--outline]="range() !== '7'" (click)="load('7')">٧ أيام</button>
+          <button type="button" class="pm-btn" [class.pm-btn--primary]="range() === '30'" [class.pm-btn--outline]="range() !== '30'" (click)="load('30')">٣٠ يوماً</button>
+          <button type="button" class="pm-btn" [class.pm-btn--primary]="range() === 'all'" [class.pm-btn--outline]="range() !== 'all'" (click)="load('all')">الكل</button>
+        </div>
+      }
     </div>
 
     @if (error()) { <p class="pm-alert pm-alert--error">{{ error() }}</p> }
 
     @if (data(); as d) {
+      @if (d.locked) {
+        <section class="pm-card pm-card--pad pm-mt">
+          <h2 class="pm-card__title">الإحصائيات متاحة في باقة Gold</h2>
+          <p class="pm-text-muted">
+            هذه الصفحة تعرض أرقام منشأتك: مشاهدات الملف والأجهزة والتدريب، ونقرات الاتصال وواتساب،
+            وظهورك في نتائج البحث، مع عدد تعليقات الطلاب ومقالاتك. تُفتح مع باقة Gold، ولا يظهر هنا
+            أي رقم قبل الاشتراك.
+          </p>
+          <p class="pm-mt-sm">
+            <a href="/provider/plan" class="pm-btn pm-btn--primary">اعرف باقة Gold واشترك</a>
+          </p>
+        </section>
+      } @else {
       <p class="pm-text-muted pm-mt-sm">
         الفترة: من {{ day(d.fromDate) }} إلى {{ day(d.toDate) }}
       </p>
-      @if (!d.isGold) {
-        <p class="pm-alert">الإحصائيات متاحة في باقة Gold. ما يظهر هنا تاريخ سابق محفوظ.</p>
+      @if (d.isReadOnlyHistory) {
+        <p class="pm-alert">
+          سجل للقراءة فقط: انتهت باقة Gold، وهذه الأرقام محفوظة من الفترة السابقة. لا تُحتسب إحصائيات جديدة
+          حتى تجديد الاشتراك.
+        </p>
       }
       <div class="pm-admin-stats pm-admin-stats--six">
         @for (metric of d.metrics; track metric.metric) {
@@ -61,6 +79,7 @@ import { uiDateLocale } from '../../core/services/language.service';
         نقرة الزر ليست دليلاً على مكالمة أو تعاقد، والزائر يُحسب مرة واحدة يومياً لكل مؤشر.
         تُحفظ التفاصيل اليومية حتى ١٢ شهراً، والإجمالي محفوظ دائماً.
       </p>
+      }
     } @else if (!error()) {
       <p class="pm-text-muted">جارٍ التحميل…</p>
     }

@@ -83,6 +83,27 @@ public class ProviderPlanController : ProviderControllerBase
         }
 
         var isGold = PlanPolicy.IsGoldActive(facility.Plan, facility.PlanExpiresAt);
+
+        // Gold is the only way into the numbers. A facility that never had it gets a locked answer with
+        // nothing in it: no counters, no dates, no history. A facility whose Gold expired keeps the
+        // history it already earned, marked read-only, so the panel never looks like a live dashboard.
+        var hadGold = facility.Plan == PlanPolicy.Gold || await _db.PlanChangeLogs.AsNoTracking()
+            .AnyAsync(p => p.FacilityId == facility.Id && p.ToPlan == PlanPolicy.Gold, ct);
+
+        if (!isGold && !hadGold)
+        {
+            return Ok(new ProviderAnalyticsDto(
+                string.IsNullOrWhiteSpace(range) ? "7" : range,
+                false,
+                DateOnly.MinValue,
+                DateOnly.MinValue,
+                Array.Empty<ProviderMetricDto>(),
+                0,
+                0,
+                0,
+                Locked: true));
+        }
+
         var result = await _analytics.ReadAsync(facility.Id, isGold, range, ct);
 
         // The counts he asked to see beside the views: comments students left, articles the facility
@@ -98,7 +119,8 @@ public class ProviderPlanController : ProviderControllerBase
         {
             CommentsCount = comments,
             ArticlesCount = articles,
-            PromotedCount = promoted
+            PromotedCount = promoted,
+            IsReadOnlyHistory = !isGold
         });
     }
 }
