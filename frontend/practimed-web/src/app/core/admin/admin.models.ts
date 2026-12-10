@@ -63,6 +63,21 @@ export interface AdminMetricRow {
   last30Days: number;
 }
 
+export interface SubscriptionStep {
+  label: string;
+  at: string;
+  detail: string | null;
+}
+
+export interface SubscriptionGroup {
+  plan: string;
+  amount: number | null;
+  currency: string | null;
+  reference: string | null;
+  status: string;
+  steps: SubscriptionStep[];
+}
+
 export interface AdminProviderDetail {
   summary: AdminProviderRow;
   descriptionAr: string;
@@ -74,6 +89,7 @@ export interface AdminProviderDetail {
   highlightsAr: string | null;
   specialties: string[];
   subscriptionHistory: PlanHistoryItem[];
+  subscriptions: SubscriptionGroup[];
   articles: AdminArticleRow[];
   metrics: AdminMetricRow[];
 }

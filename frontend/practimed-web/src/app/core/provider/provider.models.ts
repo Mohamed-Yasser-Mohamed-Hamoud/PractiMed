@@ -177,6 +177,23 @@ export interface PlanHistoryItem {
   createdAt: string;
 }
 
+/** One dated step of a subscription: the request, the decision, the activation. */
+export interface SubscriptionStep {
+  label: string;
+  at: string;
+  detail: string | null;
+}
+
+/** One subscription read as a history. */
+export interface SubscriptionGroup {
+  plan: string;
+  amount: number | null;
+  currency: string | null;
+  reference: string | null;
+  status: string;
+  steps: SubscriptionStep[];
+}
+
 export interface ProviderPlan {
   plan: string;
   isGold: boolean;
@@ -184,6 +201,7 @@ export interface ProviderPlan {
   expiresAt: string | null;
   note: string | null;
   history: PlanHistoryItem[];
+  subscriptions: SubscriptionGroup[];
 }
 
 export interface ProviderArticle {

@@ -114,9 +114,22 @@ public record AdminProviderDetailDto(
     string? HighlightsAr,
     IReadOnlyList<string> Specialties,
     IReadOnlyList<PlanHistoryItemDto> SubscriptionHistory,
+    IReadOnlyList<SubscriptionGroupDto> Subscriptions,
     IReadOnlyList<AdminArticleRowDto> Articles,
     IReadOnlyList<AdminMetricRowDto> Metrics
 );
+
+/// <summary>One step of a subscription, dated: the request, the decision, the activation.</summary>
+public record SubscriptionStepDto(string Label, DateTime At, string? Detail);
+
+/// <summary>One subscription as a history: what was asked for, and what happened to it.</summary>
+public record SubscriptionGroupDto(
+    string Plan,
+    decimal? Amount,
+    string? Currency,
+    string? Reference,
+    string Status,
+    IReadOnlyList<SubscriptionStepDto> Steps);
 
 public record PlanHistoryItemDto(
     long Id,

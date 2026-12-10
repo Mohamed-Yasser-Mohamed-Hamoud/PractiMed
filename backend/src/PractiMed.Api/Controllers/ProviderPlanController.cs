@@ -47,13 +47,25 @@ public class ProviderPlanController : ProviderControllerBase
             .Select(p => new PlanHistoryItemDto(p.Id, p.FromPlan, p.ToPlan, p.StartsAt, p.ExpiresAt, p.Note, null, p.CreatedAt))
             .ToListAsync(ct);
 
+        var payments = await _db.PaymentRequests.AsNoTracking()
+            .Where(p => p.FacilityId == facility.Id)
+            .OrderByDescending(p => p.SubmittedAt)
+            .ToListAsync(ct);
+
+        var planLogs = await _db.PlanChangeLogs.AsNoTracking()
+            .Where(p => p.FacilityId == facility.Id)
+            .ToListAsync(ct);
+
+        var subscriptions = SubscriptionTimeline.Build(payments, planLogs);
+
         return Ok(new ProviderPlanDto(
             facility.Plan,
             PlanPolicy.IsGoldActive(facility.Plan, facility.PlanExpiresAt),
             facility.PlanStartedAt,
             facility.PlanExpiresAt,
             facility.PlanNote,
-            history));
+            history,
+            subscriptions));
     }
 
     [HttpGet("analytics")]

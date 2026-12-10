@@ -2045,3 +2045,81 @@ html[dir='ltr'] .pm-sample-card__cta .material-symbols-outlined {
     color: #7A4A00;
   }
 }
+
+/* One subscription read as a history: its steps, in order, each with its date. */
+.pm-subhistory {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.pm-subhistory__item {
+  border: 1px solid var(--pm-line, #E4E8F0);
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+  background: var(--pm-surface, #fff);
+}
+
+.pm-subhistory__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px dashed var(--pm-line, #E4E8F0);
+}
+
+.pm-subhistory__plan {
+  font-weight: 700;
+}
+
+.pm-subhistory__meta {
+  color: var(--pm-muted, #5B6478);
+  font-size: 0.85rem;
+}
+
+.pm-subhistory__steps {
+  list-style: none;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.pm-subhistory__steps li {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.pm-subhistory__steps li::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--pm-gold, #B8860B);
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.pm-subhistory__steps li > * {
+  grid-row: 1;
+}
+
+.pm-subhistory__label {
+  font-weight: 600;
+  grid-column: 2 !important;
+}
+
+.pm-subhistory__date {
+  color: var(--pm-muted, #5B6478);
+  grid-column: 3 !important;
+}
+
+.pm-subhistory__detail {
+  grid-column: 2 / -1 !important;
+  grid-row: 2 !important;
+  color: var(--pm-muted, #5B6478);
+  font-size: 0.82rem;
+}

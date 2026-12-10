@@ -8,7 +8,8 @@ public record ProviderPlanDto(
     DateTime? StartedAt,
     DateTime? ExpiresAt,
     string? Note,
-    IReadOnlyList<PlanHistoryItemDto> History
+    IReadOnlyList<PlanHistoryItemDto> History,
+    IReadOnlyList<SubscriptionGroupDto> Subscriptions
 );
 
 public record ProviderArticleDto(

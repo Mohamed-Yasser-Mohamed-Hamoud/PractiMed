@@ -1,3 +1,4 @@
+import { serverMoment, serverMomentText } from '../services/server-time';
 import { uiDateLocale } from '../services/language.service';
 
 /**
@@ -70,22 +71,9 @@ export function auditActionLabel(action: string): string {
   return ACTION_LABELS[action] ?? action;
 }
 
-/**
- * Audit rows are written in UTC and arrive without an offset, so a bare date would be read as
- * local time and sit two hours off in Cairo. Anything without an explicit zone is taken as UTC.
- */
-export function auditMoment(value: string): Date {
-  const hasZone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(value);
-  return new Date(hasZone ? value : `${value}Z`);
-}
-
-/** The moment in the reader's own time: a short date and a short time. */
-export function auditMomentText(value: string): string {
-  const date = auditMoment(value);
-  return Number.isNaN(date.getTime())
-    ? value
-    : date.toLocaleString(uiDateLocale(), { dateStyle: 'short', timeStyle: 'short' });
-}
+/** Kept here for the audit pages; the rule lives in one place. */
+export const auditMoment = serverMoment;
+export const auditMomentText = serverMomentText;
 
 function dayText(value: string): string {
   const date = auditMoment(value);

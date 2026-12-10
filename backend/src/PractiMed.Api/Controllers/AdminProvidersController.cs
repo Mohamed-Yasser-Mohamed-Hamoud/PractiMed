@@ -404,6 +404,17 @@ public class AdminProvidersController : ControllerBase
             .Select(p => new PlanHistoryItemDto(p.Id, p.FromPlan, p.ToPlan, p.StartsAt, p.ExpiresAt, p.Note, p.ChangedByEmail, p.CreatedAt))
             .ToListAsync(ct);
 
+        var payments = await _db.PaymentRequests.AsNoTracking()
+            .Where(p => p.FacilityId == id)
+            .OrderByDescending(p => p.SubmittedAt)
+            .ToListAsync(ct);
+
+        var planLogs = await _db.PlanChangeLogs.AsNoTracking()
+            .Where(p => p.FacilityId == id)
+            .ToListAsync(ct);
+
+        var subscriptions = SubscriptionTimeline.Build(payments, planLogs);
+
         var articles = await _db.Articles.AsNoTracking()
             .Where(a => a.FacilityId == id)
             .OrderByDescending(a => a.UpdatedAt)
@@ -425,6 +436,7 @@ public class AdminProvidersController : ControllerBase
             facility.HighlightsAr,
             facility.Specialties.Select(s => s.Specialty.NameAr).OrderBy(n => n).ToList(),
             history,
+            subscriptions,
             articles,
             metrics);
     }

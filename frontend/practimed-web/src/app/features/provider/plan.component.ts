@@ -4,6 +4,7 @@ import { ProviderApiService } from '../../core/provider/provider-api.service';
 import { ProviderPaymentInfo, ProviderPlan } from '../../core/provider/provider.models';
 import { describeHttpError } from '../../core/http-error';
 import { uiDateLocale } from '../../core/services/language.service';
+import { serverMomentText } from '../../core/services/server-time';
 
 /**
  * The provider's own plan: read-only, because only an admin can change it. A provider who is not on
@@ -153,21 +154,36 @@ import { uiDateLocale } from '../../core/services/language.service';
       }
 
       <section class="pm-card pm-card--pad pm-mt">
-        <h2 class="pm-card__title">سجل الاشتراك</h2>
-        @if (p.history.length === 0) {
+        <h2 class="pm-card__title">سجل الاشتراكات</h2>
+        @if (p.subscriptions.length === 0) {
           <p class="pm-text-muted">لا يوجد سجل بعد.</p>
         } @else {
-          <ul class="pm-admin-feed">
-            @for (h of p.history; track h.id) {
-              <li>
-                <span class="pm-admin-feed__action">{{ h.fromPlan }} ← {{ h.toPlan }}</span>
-                <span class="pm-admin-feed__meta">{{ fmt(h.createdAt) }}</span>
-                <span class="pm-admin-feed__detail">
-                  {{ h.startsAt ? fmt(h.startsAt) : '—' }} إلى {{ h.expiresAt ? fmt(h.expiresAt) : '—' }}
-                </span>
-              </li>
+          <div class="pm-subhistory">
+            @for (g of p.subscriptions; track $index) {
+              <article class="pm-subhistory__item">
+                <header class="pm-subhistory__head">
+                  <span class="pm-subhistory__plan">{{ g.plan }}</span>
+                  @if (g.amount !== null) {
+                    <span class="pm-subhistory__meta">
+                      {{ g.amount }} {{ currencyWord(g.currency) }}
+                      @if (g.reference) { · المرجع <span dir="ltr">{{ g.reference }}</span> }
+                    </span>
+                  }
+                  <span class="pm-badge" [class.pm-badge--gold]="g.status === 'Approved'"
+                        [class.pm-badge--neutral]="g.status !== 'Approved'">{{ statusWord(g.status) }}</span>
+                </header>
+                <ol class="pm-subhistory__steps">
+                  @for (step of g.steps; track $index) {
+                    <li>
+                      <span class="pm-subhistory__label">{{ step.label }}</span>
+                      <span class="pm-subhistory__date tabular-nums">{{ when(step.at) }}</span>
+                      @if (step.detail) { <span class="pm-subhistory__detail">{{ step.detail }}</span> }
+                    </li>
+                  }
+                </ol>
+              </article>
             }
-          </ul>
+          </div>
         }
       </section>
     } @else if (!error()) {
@@ -261,6 +277,24 @@ export class ProviderPlanComponent implements OnInit {
     return new Intl.NumberFormat(uiDateLocale() === 'en-GB' ? 'en-GB' : 'ar-EG', {
       maximumFractionDigits: 2
     }).format(value);
+  }
+
+  statusWord(status: string): string {
+    const words: Record<string, string> = {
+      Pending: 'قيد المراجعة',
+      Approved: 'تمت الموافقة',
+      Rejected: 'مرفوض',
+      Admin: 'تغيير إداري'
+    };
+    return words[status] ?? status;
+  }
+
+  currencyWord(currency: string | null): string {
+    return !currency || currency === 'EGP' ? 'جنيه' : currency;
+  }
+
+  when(value: string): string {
+    return serverMomentText(value);
   }
 
   fmt(value: string): string {

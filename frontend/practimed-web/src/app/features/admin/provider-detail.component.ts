@@ -6,6 +6,7 @@ import { AdminProviderDetail } from '../../core/admin/admin.models';
 import { AdminAuthService } from '../../core/admin/admin-auth.service';
 import { describeHttpError } from '../../core/http-error';
 import { uiDateLocale } from '../../core/services/language.service';
+import { serverMomentText } from '../../core/services/server-time';
 
 /** One provider in full: approval, suspension, the manual plan change and its history. */
 @Component({
@@ -136,22 +137,36 @@ import { uiDateLocale } from '../../core/services/language.service';
             <p class="pm-text-muted">تحتاج صلاحية «إدارة الاشتراكات» لتغيير الباقة.</p>
           }
 
-          <h2 class="pm-card__title pm-mt">سجل الاشتراك</h2>
-          @if (d.subscriptionHistory.length === 0) {
+          <h2 class="pm-card__title pm-mt">سجل الاشتراكات</h2>
+          @if (d.subscriptions.length === 0) {
             <p class="pm-text-muted">لا يوجد سجل بعد.</p>
           } @else {
-            <ul class="pm-admin-feed">
-              @for (h of d.subscriptionHistory; track h.id) {
-                <li>
-                  <span class="pm-admin-feed__action">{{ h.fromPlan }} ← {{ h.toPlan }}</span>
-                  <span class="pm-admin-feed__meta">
-                    {{ h.startsAt ? fmt(h.startsAt) : '—' }} إلى {{ h.expiresAt ? fmt(h.expiresAt) : '—' }}
-                    · {{ h.changedByEmail || 'النظام' }}
-                  </span>
-                  @if (h.note) { <span class="pm-admin-feed__detail">{{ h.note }}</span> }
-                </li>
+            <div class="pm-subhistory">
+              @for (g of d.subscriptions; track $index) {
+                <article class="pm-subhistory__item">
+                  <header class="pm-subhistory__head">
+                    <span class="pm-subhistory__plan">{{ g.plan }}</span>
+                    @if (g.amount !== null) {
+                      <span class="pm-subhistory__meta">
+                        {{ g.amount }} {{ currencyWord(g.currency) }}
+                        @if (g.reference) { · المرجع <span dir="ltr">{{ g.reference }}</span> }
+                      </span>
+                    }
+                    <span class="pm-badge" [class.pm-badge--gold]="g.status === 'Approved'"
+                          [class.pm-badge--neutral]="g.status !== 'Approved'">{{ statusWord(g.status) }}</span>
+                  </header>
+                  <ol class="pm-subhistory__steps">
+                    @for (step of g.steps; track $index) {
+                      <li>
+                        <span class="pm-subhistory__label">{{ step.label }}</span>
+                        <span class="pm-subhistory__date tabular-nums">{{ when(step.at) }}</span>
+                        @if (step.detail) { <span class="pm-subhistory__detail">{{ step.detail }}</span> }
+                      </li>
+                    }
+                  </ol>
+                </article>
               }
-            </ul>
+            </div>
           }
         </section>
       </div>
@@ -306,6 +321,24 @@ export class AdminProviderDetailComponent implements OnInit {
         this.error.set(describeHttpError(err).message);
       }
     });
+  }
+
+  statusWord(status: string): string {
+    const words: Record<string, string> = {
+      Pending: 'قيد المراجعة',
+      Approved: 'تمت الموافقة',
+      Rejected: 'مرفوض',
+      Admin: 'تغيير إداري'
+    };
+    return words[status] ?? status;
+  }
+
+  currencyWord(currency: string | null): string {
+    return !currency || currency === 'EGP' ? 'جنيه' : currency;
+  }
+
+  when(value: string): string {
+    return serverMomentText(value);
   }
 
   fmt(value: string): string {

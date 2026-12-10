@@ -30,7 +30,13 @@ public class AdminContentController : ControllerBase
         var now = DateTime.UtcNow;
         var soon = now.AddDays(14);
 
+        // The dashboard feed is a short list of who changed what. Plan and payment lines repeat for
+        // every subscription, so they stay in the subscriptions log and out of this box.
         var recent = await _db.AdminAuditLogs.AsNoTracking()
+            .Where(a => a.Action != AdminAudit.PlanChanged
+                && a.Action != AdminAudit.PaymentApproved
+                && a.Action != AdminAudit.PaymentRejected
+                && a.Action != AdminAudit.PaymentSettingsChanged)
             .OrderByDescending(a => a.Id)
             .Take(8)
             .Select(a => new AdminRecentActivityDto(a.Id, a.ActorEmail, a.Action, a.TargetType, a.TargetId, a.Details, a.CreatedAt))
