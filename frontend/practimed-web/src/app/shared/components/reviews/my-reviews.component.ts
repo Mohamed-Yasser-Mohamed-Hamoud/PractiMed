@@ -13,7 +13,10 @@ import { uiDateLocale } from '../../../core/services/language.service';
   imports: [RouterLink],
   template: `
     <section class="pm-card">
-      <h2 class="pm-card__title">{{ title() }}</h2>
+      <h2 class="pm-card__title">
+        {{ title() }}
+        <span class="pm-badge pm-badge--neutral">{{ visible().length }}</span>
+      </h2>
 
       @if (loading()) {
         <p class="pm-muted">جارٍ التحميل…</p>

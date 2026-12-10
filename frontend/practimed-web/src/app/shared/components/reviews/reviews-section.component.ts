@@ -18,7 +18,10 @@ import { uiDateLocale } from '../../../core/services/language.service';
     <section class="pm-card pm-reviews">
       <div class="pm-reviews__head">
         <div>
-          <h2 class="pm-card__title">{{ title() }}</h2>
+          <h2 class="pm-card__title">
+            {{ title() }}
+            <span class="pm-badge pm-badge--neutral">{{ count() }}</span>
+          </h2>
           @if (count() > 0) {
             <p class="pm-reviews__summary">
               <span class="pm-reviews__score">{{ average() }}</span>
@@ -92,7 +95,7 @@ import { uiDateLocale } from '../../../core/services/language.service';
       } @else if (loadError()) {
         <p class="pm-alert pm-alert--error" role="alert">{{ loadError() }}</p>
       } @else if (reviews().length === 0) {
-        <p class="pm-muted">كن أول من يعلّق على هذا الملف.</p>
+        <p class="pm-muted">{{ emptyText() }}</p>
       } @else {
         <ul class="pm-reviews__list">
           @for (review of reviews(); track review.id) {
@@ -281,6 +284,7 @@ export class ReviewsSectionComponent {
   readonly targetType = input.required<ReviewTargetType>();
   readonly targetId = input.required<number>();
   readonly title = input('التعليقات والتقييمات');
+  readonly emptyText = input('كن أول من يعلّق على هذا الملف.');
   readOnly = input(false);
 
   /** Fires after this account added, edited or removed a comment, so the page can refresh its counts. */
