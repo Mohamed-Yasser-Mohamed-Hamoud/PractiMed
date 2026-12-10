@@ -23,11 +23,11 @@ export const providerGuestGuard: CanActivateFn = () => {
   const auth = inject(ProviderAuthService);
   const router = inject(Router);
   if (auth.signedIn()) {
-    return router.createUrlTree(['/provider']);
+    return router.createUrlTree(['/']);
   }
 
   return auth.loadMe().pipe(
-    map(() => router.createUrlTree(['/provider'])),
+    map(() => router.createUrlTree(['/'])),
     catchError(() => of(true))
   );
 };

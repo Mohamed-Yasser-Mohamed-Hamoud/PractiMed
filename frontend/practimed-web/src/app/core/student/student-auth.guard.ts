@@ -23,13 +23,14 @@ export const studentGuestGuard: CanActivateFn = () => {
   const auth = inject(StudentAuthService);
   const router = inject(Router);
   if (auth.signedIn()) {
-    return router.createUrlTree(['/student']);
+    return router.createUrlTree(['/']);
   }
 
   // A page load can reach here with a live session cookie but a cold signal, for example straight
   // after the Google redirect. Ask the API once and leave the sign-in page instead of showing it.
+  // He is already signed in, so he goes to the home page, the same place signing in would take him.
   return auth.loadMe().pipe(
-    map(() => router.createUrlTree(['/student'])),
+    map(() => router.createUrlTree(['/'])),
     catchError(() => of(true))
   );
 };

@@ -108,7 +108,7 @@ export class ProviderLoginComponent {
     this.auth.login(email, password).subscribe({
       next: () => {
         this.busy.set(false);
-        this.router.navigateByUrl(this.returnUrl(), { replaceUrl: true });
+        this.router.navigateByUrl('/', { replaceUrl: true });
       },
       error: (response) => {
         this.busy.set(false);
@@ -128,7 +128,7 @@ export class ProviderLoginComponent {
     this.auth.googleSignIn(idToken).subscribe({
       next: () => {
         this.busy.set(false);
-        this.router.navigateByUrl(this.returnUrl(), { replaceUrl: true });
+        this.router.navigateByUrl('/', { replaceUrl: true });
       },
       error: (response) => {
         this.busy.set(false);
@@ -142,10 +142,4 @@ export class ProviderLoginComponent {
     });
   }
 
-  // Signing in lands on the home page, not on a dashboard. A page that asked for the visitor
-  // to sign in first still gets him back where he was.
-  private returnUrl(): string {
-    const requested = this.route.snapshot.queryParamMap.get('returnUrl');
-    return requested && requested.startsWith('/') && !requested.startsWith('//') ? requested : '/';
-  }
 }

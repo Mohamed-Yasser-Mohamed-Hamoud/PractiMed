@@ -71,26 +71,45 @@ export class HeaderComponent {
     this.admin.loadMe().pipe(catchError(() => of(null))).subscribe();
   }
 
-  /** Signing out happens from the account menu, the one place every role shares. */
+  /**
+   * Signing out happens from the account menu, the one place every role shares. The session lives in
+   * one cookie, so the server has to close it. When the browser does not know which role it is (a
+   * cold page, or a signal that never loaded), ask the server first instead of only clearing the
+   * screen: a cookie left open would sign the person straight back in on the next sign-in page.
+   */
   signOut(): void {
-    const done = () => this.router.navigateByUrl('/');
-    const role = this.session.user()?.role;
-    if (role === 'Provider') {
-      this.provider.logout().subscribe({ next: done, error: done });
+    const done = () => {
+      this.student.clear();
+      this.provider.clear();
+      this.admin.clear();
+      this.session.clear();
+      this.router.navigateByUrl('/');
+    };
+    const close = (role: string | undefined) => {
+      if (role === 'Provider') {
+        this.provider.logout().subscribe({ next: done, error: done });
+        return;
+      }
+      if (role === 'Admin') {
+        this.admin.logout().subscribe({ next: done, error: done });
+        return;
+      }
+      if (role === 'Student') {
+        this.student.logout().subscribe({ next: done, error: done });
+        return;
+      }
+      done();
+    };
+
+    const known = this.session.user()?.role;
+    if (known) {
+      close(known);
       return;
     }
-    if (role === 'Admin') {
-      this.admin.logout().subscribe({ next: done, error: done });
-      return;
-    }
-    if (role === 'Student') {
-      this.student.logout().subscribe({ next: done, error: done });
-      return;
-    }
-    this.student.clear();
-    this.provider.clear();
-    this.admin.clear();
-    done();
+    this.session.load().subscribe({
+      next: (who) => close(who?.role),
+      error: () => done()
+    });
   }
 
   toggleMobileMenu(): void {
