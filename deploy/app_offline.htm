@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="refresh" content="8" />
+<title>PractiMed — تحديث سريع</title>
+<style>
+  :root {
+    --pm-primary: #002747;
+    --pm-gold: #8A5A00;
+    --pm-surface: #F5F8FB;
+    --pm-muted: #5A6B7C;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: var(--pm-surface);
+    color: var(--pm-primary);
+    font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", Arial, sans-serif;
+    text-align: center;
+  }
+  .card {
+    width: 100%;
+    max-width: 480px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8EF;
+    border-radius: 20px;
+    padding: 40px 28px;
+    box-shadow: 0 12px 32px rgba(0, 39, 71, 0.08);
+  }
+  .brand {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: .2px;
+    color: var(--pm-primary);
+    margin-bottom: 4px;
+  }
+  .brand span { color: var(--pm-gold); }
+  .tagline {
+    font-size: 13px;
+    color: var(--pm-muted);
+    margin-bottom: 26px;
+  }
+  .spinner {
+    width: 42px;
+    height: 42px;
+    margin: 0 auto 22px;
+    border: 4px solid #E8EDF3;
+    border-top-color: var(--pm-gold);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  h1 {
+    font-size: 20px;
+    margin: 0 0 10px;
+    font-weight: 700;
+  }
+  p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--pm-muted);
+    margin: 0;
+  }
+  .note {
+    margin-top: 22px;
+    font-size: 13px;
+    color: var(--pm-muted);
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">Practi<span>Med</span></div>
+    <div class="tagline">تدريب عملي وأجهزة طبية في معامل ومستشفيات مصر</div>
+    <div class="spinner" aria-hidden="true"></div>
+    <h1>بنحدّث الموقع</h1>
+    <p>ثواني ونرجع. الصفحة هتفتح لوحدها أول ما نخلص، ومحتاج ترجع تحدّثها لو لسه واقفة.</p>
+    <div class="note">لو استمرت أكتر من دقيقة، جرّب تحدّث الصفحة بعد شوية.</div>
+  </main>
+</body>
+</html>
