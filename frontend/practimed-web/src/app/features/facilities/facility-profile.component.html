@@ -51,7 +51,7 @@
                 </span>
               }
               <h1 class="text-headline-md">{{ fac.nameAr }}</h1>
-              <span class="pm-badge pm-badge--blue">{{ fac.facilityTypeNameAr }}</span>
+              <span class="pm-badge" [class.pm-badge--gold]="fac.isGold" [class.pm-badge--blue]="!fac.isGold">{{ fac.facilityTypeNameAr }}</span>
               @if (fac.isDemoData) {
                 <span class="pm-badge pm-badge--neutral">نموذج تجريبي</span>
               }
@@ -238,11 +238,11 @@
                     class="pm-fac-listing-card__img"
                   />
                   <div class="pm-fac-listing-card__body">
-                    <span class="pm-badge pm-badge--teal">{{ tr.specialtyNameAr }}</span>
+                    <span class="pm-badge" [class.pm-badge--gold]="fac.isGold" [class.pm-badge--teal]="!fac.isGold">{{ tr.specialtyNameAr }}</span>
                     <h3 class="text-title-lg">{{ tr.titleAr }}</h3>
                     <p class="text-body-sm pm-text-muted">
                       @if (tr.durationAr) {
-                        المدة: {{ tr.durationAr }} •
+                        المدة: {{ duration(tr.durationAr) }} •
                       }
                       {{ tr.isSupervised ? 'بإشراف متخصص' : 'التدريب العملي' }}
                     </p>
@@ -278,8 +278,8 @@
                   />
                   <div class="pm-fac-listing-card__body">
                     <div class="pm-badges-row">
-                      <span class="pm-badge pm-badge--teal">{{ eq.availabilityLabelAr }}</span>
-                      <span class="pm-badge pm-badge--blue">{{ eq.specialtyNameAr }}</span>
+                      <span class="pm-badge" [class.pm-badge--gold]="fac.isGold" [class.pm-badge--teal]="!fac.isGold">{{ eq.availabilityLabelAr }}</span>
+                      <span class="pm-badge" [class.pm-badge--gold]="fac.isGold" [class.pm-badge--blue]="!fac.isGold">{{ eq.specialtyNameAr }}</span>
                     </div>
                     <h3 class="text-title-lg">{{ eq.nameAr }}</h3>
                     <p class="text-body-sm pm-text-muted">{{ eq.categoryNameAr }}</p>

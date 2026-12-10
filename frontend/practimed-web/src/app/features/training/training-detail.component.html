@@ -43,7 +43,7 @@
               <span class="pm-badge pm-badge--blue">{{ tr.attendanceModeAr }}</span>
             }
             @if (tr.durationAr) {
-              <span class="pm-badge pm-badge--neutral">{{ tr.durationAr }}</span>
+              <span class="pm-badge pm-badge--neutral">{{ duration(tr.durationAr) }}</span>
             }
             @if (tr.isDemoData) {
               <span class="pm-badge pm-badge--neutral">نموذج تجريبي</span>
@@ -136,7 +136,7 @@
             @if (tr.durationAr) {
               <div class="pm-sidebar-meta__row">
                 <span class="pm-text-muted">المدة:</span>
-                <span>{{ tr.durationAr }}</span>
+                <span>{{ duration(tr.durationAr) }}</span>
               </div>
             }
             <div class="pm-sidebar-meta__row">

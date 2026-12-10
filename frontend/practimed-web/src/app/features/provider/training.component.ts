@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { arabicDuration } from '../../core/services/arabic-text';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -52,7 +53,7 @@ import { fieldErrors, formFailureMessage } from '../../shared/form-errors';
             <tr>
               <td data-label="الفرصة">{{ item.titleAr }}</td>
               <td data-label="التخصص">{{ item.specialtyNameAr }}</td>
-              <td data-label="المدة">{{ item.durationAr || '—' }}</td>
+              <td data-label="المدة">{{ item.durationAr ? duration(item.durationAr) : '—' }}</td>
               <td data-label="الحالة">{{ item.isAvailable ? 'متاحة' : 'غير متاحة' }}</td>
               <td data-label="الصور" class="tabular-nums">{{ item.imageCount }}</td>
               @if (isGold()) {
@@ -195,6 +196,11 @@ import { fieldErrors, formFailureMessage } from '../../shared/form-errors';
   `
 })
 export class ProviderTrainingComponent {
+  /** «2 شهر» is read as «شهرين», the same way the public pages read it. */
+  duration(value: string | null | undefined): string {
+    return arabicDuration(value);
+  }
+
   private readonly api = inject(ProviderApiService);
   private readonly publicApi = inject(PractiMedApiService);
   private readonly fb = inject(FormBuilder);

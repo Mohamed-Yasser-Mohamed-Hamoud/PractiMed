@@ -1463,10 +1463,25 @@ textarea:focus-visible,
   gap: var(--pm-gutter-sm);
 }
 
+/* The promoted block reads as a short story rail: cards sit in one row, scroll sideways with snap,
+   and the next card stays partly visible so it is obvious there is more than what fits. */
 .pm-promoted__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  display: flex;
   gap: var(--pm-gutter-md);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline-start: var(--pm-gutter-sm);
+  padding-bottom: 6px;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #E8C87A;
+    border-radius: 999px;
+  }
 }
 
 .pm-promoted__card {
@@ -1475,12 +1490,22 @@ textarea:focus-visible,
   align-items: flex-start;
   gap: 6px;
   padding: var(--pm-gutter-md);
+  flex: 0 0 82%;
+  scroll-snap-align: start;
   text-decoration: none;
   color: inherit;
   border-color: #E8C87A;
 
   &:hover {
     background: #FFFBF0;
+  }
+
+  @media (min-width: 720px) {
+    flex-basis: 58%;
+  }
+
+  @media (min-width: 1100px) {
+    flex-basis: 40%;
   }
 }
 

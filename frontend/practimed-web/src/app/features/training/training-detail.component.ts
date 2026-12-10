@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { arabicDuration } from '../../core/services/arabic-text';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TrainingDetail } from '../../core/models/practimed.models';
@@ -17,6 +18,11 @@ import { TrustBannerComponent } from '../../shared/components/trust-banner/trust
   styleUrl: './training-detail.component.scss'
 })
 export class TrainingDetailComponent implements OnInit {
+  /** «2 شهر» is read as «شهرين». */
+  duration(value: string | null | undefined): string {
+    return arabicDuration(value);
+  }
+
   private readonly api = inject(PractiMedApiService);
   private readonly route = inject(ActivatedRoute);
 

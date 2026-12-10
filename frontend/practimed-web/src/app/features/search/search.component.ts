@@ -1,4 +1,5 @@
 import { Component, computed, HostListener, inject, OnInit, signal } from '@angular/core';
+import { arabicDuration } from '../../core/services/arabic-text';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -38,6 +39,11 @@ interface ActiveChip {
   styleUrl: './search.component.scss'
 })
 export class SearchComponent implements OnInit {
+  /** A duration typed as «2 شهر» is read as «شهرين» on the card. */
+  duration(value: string | null | undefined): string {
+    return arabicDuration(value);
+  }
+
   private readonly api = inject(PractiMedApiService);
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);

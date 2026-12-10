@@ -209,14 +209,15 @@
                     }
                     <span
                       class="pm-badge"
-                      [class.pm-badge--teal]="item.itemType === 'training'"
-                      [class.pm-badge--blue]="item.itemType === 'equipment'"
+                      [class.pm-badge--gold]="item.isGold"
+                      [class.pm-badge--teal]="!item.isGold && item.itemType === 'training'"
+                      [class.pm-badge--blue]="!item.isGold && item.itemType === 'equipment'"
                     >
                       {{ item.itemType === 'training' ? 'تدريب عملي' : 'جهاز طبي' }}
                     </span>
-                    <span class="pm-badge pm-badge--neutral">{{ item.specialtyNameAr }}</span>
+                    <span class="pm-badge" [class.pm-badge--gold]="item.isGold" [class.pm-badge--neutral]="!item.isGold">{{ item.specialtyNameAr }}</span>
                     @if (item.categoryNameAr) {
-                      <span class="pm-badge pm-badge--neutral">{{ item.categoryNameAr }}</span>
+                      <span class="pm-badge" [class.pm-badge--gold]="item.isGold" [class.pm-badge--neutral]="!item.isGold">{{ item.categoryNameAr }}</span>
                     }
                   </div>
 
@@ -228,7 +229,7 @@
 
                   <div class="pm-result-card__meta">
                     @if (item.durationAr) {
-                      <span class="text-body-sm pm-text-muted">المدة: {{ item.durationAr }}</span>
+                      <span class="text-body-sm pm-text-muted">المدة: {{ duration(item.durationAr) }}</span>
                     }
                     @if (item.badgeTextAr) {
                       <span class="text-body-sm pm-text-teal">{{ item.badgeTextAr }}</span>

@@ -386,11 +386,17 @@ public class CatalogService : ICatalogService
         if (query.AvailableOnly == true) baseQuery = baseQuery.Where(e => e.IsAvailable);
         if (query.SupervisedOnly == true) baseQuery = baseQuery.Where(e => e.IsSupervised);
 
+        // A Gold facility's equipment leads the list whatever the chosen sort is, the same rule the
+        // facility list follows; the sort only orders within each group.
+        var goldNow = DateTime.UtcNow;
+        var byGoldEquipment = baseQuery
+            .OrderByDescending(e => e.Facility.Plan == PlanPolicy.Gold && (e.Facility.PlanExpiresAt == null || e.Facility.PlanExpiresAt > goldNow));
+
         baseQuery = query.Sort switch
         {
-            "newest" => baseQuery.OrderByDescending(e => e.CreatedAt).ThenByDescending(e => e.Id),
-            "name" => baseQuery.OrderBy(e => e.NameAr),
-            _ => baseQuery.OrderBy(e => e.Id)
+            "newest" => byGoldEquipment.ThenByDescending(e => e.CreatedAt).ThenByDescending(e => e.Id),
+            "name" => byGoldEquipment.ThenBy(e => e.NameAr),
+            _ => byGoldEquipment.ThenBy(e => e.Id)
         };
 
         var totalCount = await baseQuery.CountAsync(ct);
@@ -495,9 +501,13 @@ public class CatalogService : ICatalogService
         if (query.AvailableOnly == true) baseQuery = baseQuery.Where(t => t.IsAvailable);
         if (query.SupervisedOnly == true) baseQuery = baseQuery.Where(t => t.IsSupervised);
 
+        var goldNowTraining = DateTime.UtcNow;
+        var byGoldTraining = baseQuery
+            .OrderByDescending(t => t.Facility.Plan == PlanPolicy.Gold && (t.Facility.PlanExpiresAt == null || t.Facility.PlanExpiresAt > goldNowTraining));
+
         baseQuery = query.Sort switch
         {
-            "newest" => baseQuery.OrderByDescending(t => t.CreatedAt).ThenByDescending(t => t.Id),
+            "newest" => byGoldTraining.ThenByDescending(t => t.CreatedAt).ThenByDescending(t => t.Id),
             "name" => baseQuery.OrderBy(t => t.TitleAr),
             _ => baseQuery.OrderBy(t => t.Id)
         };
@@ -693,7 +703,7 @@ public class CatalogService : ICatalogService
         {
             if (eq is not null && skip < equipmentCount)
             {
-                var eqItems = await ProjectEquipmentSearch(eq.OrderBy(e => e.Id))
+                var eqItems = await ProjectEquipmentSearch(OrderEquipmentForSearch(eq))
                     .Skip(skip)
                     .Take(pageSize)
                     .ToListAsync(ct);
@@ -704,7 +714,7 @@ public class CatalogService : ICatalogService
             if (remaining > 0 && tq is not null && trainingCount > 0)
             {
                 var trSkip = Math.Max(0, skip - equipmentCount);
-                var trItems = await ProjectTrainingSearch(tq.OrderBy(t => t.Id))
+                var trItems = await ProjectTrainingSearch(OrderTrainingForSearch(tq))
                     .Skip(trSkip)
                     .Take(remaining)
                     .ToListAsync(ct);
@@ -715,7 +725,7 @@ public class CatalogService : ICatalogService
         {
             if (tq is not null && skip < trainingCount)
             {
-                var trItems = await ProjectTrainingSearch(tq.OrderBy(t => t.Id))
+                var trItems = await ProjectTrainingSearch(OrderTrainingForSearch(tq))
                     .Skip(skip)
                     .Take(pageSize)
                     .ToListAsync(ct);
@@ -726,7 +736,7 @@ public class CatalogService : ICatalogService
             if (remaining > 0 && eq is not null && equipmentCount > 0)
             {
                 var eqSkip = Math.Max(0, skip - trainingCount);
-                var eqItems = await ProjectEquipmentSearch(eq.OrderBy(e => e.Id))
+                var eqItems = await ProjectEquipmentSearch(OrderEquipmentForSearch(eq))
                     .Skip(eqSkip)
                     .Take(remaining)
                     .ToListAsync(ct);
@@ -735,6 +745,23 @@ public class CatalogService : ICatalogService
         }
 
         return await BuildSearchPageAsync(results, totalCount, page, pageSize, query, ct);
+    }
+
+    /// <summary>A Gold facility's records lead the search results; the id only breaks ties inside a group.</summary>
+    private static IOrderedQueryable<Equipment> OrderEquipmentForSearch(IQueryable<Equipment> source)
+    {
+        var now = DateTime.UtcNow;
+        return source
+            .OrderByDescending(e => e.Facility.Plan == PlanPolicy.Gold && (e.Facility.PlanExpiresAt == null || e.Facility.PlanExpiresAt > now))
+            .ThenBy(e => e.Id);
+    }
+
+    private static IOrderedQueryable<TrainingOpportunity> OrderTrainingForSearch(IQueryable<TrainingOpportunity> source)
+    {
+        var now = DateTime.UtcNow;
+        return source
+            .OrderByDescending(t => t.Facility.Plan == PlanPolicy.Gold && (t.Facility.PlanExpiresAt == null || t.Facility.PlanExpiresAt > now))
+            .ThenBy(t => t.Id);
     }
 
     private async Task<SearchPageDto> BuildSearchPageAsync(
