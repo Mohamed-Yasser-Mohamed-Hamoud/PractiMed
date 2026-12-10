@@ -44,6 +44,12 @@ import { environment } from '../../../environments/environment';
 
         @if (error()) {
           <p class="pm-alert pm-alert--error" role="alert">{{ error() }}</p>
+          @if (noAccount()) {
+            <p class="pm-alert pm-alert--info">
+              الدخول بجوجل لا ينشئ حساب منشأة: يحتاج حساباً موجوداً بنفس البريد.
+              <a routerLink="/provider/register">أنشئ حساب المنشأة الآن</a>
+            </p>
+          }
         }
 
         @if (accountHint(); as hint) {
@@ -80,6 +86,8 @@ export class ProviderLoginComponent {
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
   readonly accountHint = signal<AccountConflict | null>(null);
+  /** True when the Google email has no facility account behind it, so the page offers to create one. */
+  readonly noAccount = signal(false);
 
   constructor() {
     // Google sends the browser back here when it could not sign the person in.
@@ -87,7 +95,19 @@ export class ProviderLoginComponent {
     if (google === 'account') {
       this.accountHint.set(accountConflict(this.route.snapshot.queryParamMap.get('as'), 'provider'));
     } else if (google === 'failed') {
-      this.error.set('تعذّر إكمال الدخول بجوجل. حاول مرة أخرى.');
+      // The reason travels back in the URL: s400 means the Google email has no facility account,
+      // which is the common case and deserves its own sentence and a way forward.
+      const why = this.route.snapshot.queryParamMap.get('why') ?? '';
+      if (why.startsWith('s400')) {
+        this.error.set(
+          'لا يوجد حساب منشأة بهذا البريد. أنشئ حساب المنشأة أولاً بنفس البريد، ثم ادخل بجوجل.'
+        );
+        this.noAccount.set(true);
+      } else if (why.startsWith('s401')) {
+        this.error.set('تعذّر التحقق من حساب جوجل، أو أن الحساب غير مُفعّل. حاول مرة أخرى.');
+      } else {
+        this.error.set('تعذّر إكمال الدخول بجوجل. حاول مرة أخرى.');
+      }
     }
   }
 

@@ -890,4 +890,8 @@ export const EN: Record<string, string> = {
   "اكتب كلمة «حذف» في الخانة قبل الضغط على تأكيد الحذف.": "Type the word «حذف» in the box before pressing confirm.",
   "تأكيد الحذف": "Confirm deletion",
   "تعذّر حذف الحساب الآن. تأكد من كلمة «حذف» في الخانة وحاول مرة أخرى.": "Could not delete the account now. Check the word «حذف» in the box and try again.",
+  "لا يوجد حساب منشأة بهذا البريد. أنشئ حساب المنشأة أولاً بنفس البريد، ثم ادخل بجوجل.": "There is no facility account with this email. Create the facility account with the same email first, then sign in with Google.",
+  "تعذّر التحقق من حساب جوجل، أو أن الحساب غير مُفعّل. حاول مرة أخرى.": "Google sign-in could not be verified, or the account is not active. Try again.",
+  "الدخول بجوجل لا ينشئ حساب منشأة: يحتاج حساباً موجوداً بنفس البريد.": "Google sign-in does not create a facility account: it needs an existing account with the same email.",
+  "أنشئ حساب المنشأة الآن": "Create the facility account now",
 };
