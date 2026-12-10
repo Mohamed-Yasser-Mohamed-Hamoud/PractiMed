@@ -2180,3 +2180,49 @@ html[dir='ltr'] .pm-sample-card__cta .material-symbols-outlined {
     margin: 0 0 6px;
   }
 }
+
+/* Management lists read as cards, one shape for every provider and admin list. */
+.pm-manage-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+}
+
+.pm-manage-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.05rem 1.15rem;
+}
+
+.pm-manage-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.pm-manage-card__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--pm-ink, #0f172a);
+}
+
+.pm-manage-card__meta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.pm-manage-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.7rem;
+  border-top: 1px solid #e6ebf1;
+}

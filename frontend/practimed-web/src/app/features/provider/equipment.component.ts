@@ -22,34 +22,29 @@ import { fieldErrors, formFailureMessage } from '../../shared/form-errors';
       <p class="pm-muted">لا توجد أجهزة مسجّلة بعد.</p>
     }
 
-    <div class="pm-table-wrap">
-      <table class="pm-table">
-        <thead>
-          <tr>
-            <th>الجهاز</th>
-            <th>الفئة</th>
-            <th>التخصص</th>
-            <th>الحالة</th>
-            <th>صور</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (item of items(); track item.id) {
-            <tr>
-              <td data-label="الجهاز">{{ item.nameAr }}</td>
-              <td data-label="الفئة">{{ item.categoryNameAr }}</td>
-              <td data-label="التخصص">{{ item.specialtyNameAr }}</td>
-              <td data-label="الحالة">{{ item.isAvailable ? 'متاح' : 'غير متاح' }}</td>
-              <td data-label="الصور" class="tabular-nums">{{ item.imageCount }}</td>
-              <td class="pm-table__actions" data-label="">
-                <button type="button" class="pm-btn pm-btn--ghost" (click)="startEdit(item.id)">تعديل</button>
-                <button type="button" class="pm-btn pm-btn--danger" (click)="remove(item)">حذف</button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+    <div class="pm-manage-grid">
+      @for (item of items(); track item.id) {
+        <article class="pm-card pm-manage-card">
+          <div class="pm-manage-card__head">
+            <span class="pm-badge pm-badge--neutral">{{ item.categoryNameAr }}</span>
+            <span class="pm-badge pm-badge--blue">{{ item.specialtyNameAr }}</span>
+            <span class="pm-badge" [class.pm-badge--ok]="item.isAvailable" [class.pm-badge--bad]="!item.isAvailable">
+              {{ item.isAvailable ? 'متاح' : 'غير متاح' }}
+            </span>
+          </div>
+
+          <h3 class="pm-manage-card__title">{{ item.nameAr }}</h3>
+
+          <p class="pm-manage-card__meta">
+            <span>الصور: <span class="tabular-nums">{{ item.imageCount }}</span></span>
+          </p>
+
+          <div class="pm-manage-card__actions">
+            <button type="button" class="pm-btn pm-btn--ghost" (click)="startEdit(item.id)">تعديل</button>
+            <button type="button" class="pm-btn pm-btn--danger" (click)="remove(item)">حذف</button>
+          </div>
+        </article>
+      }
     </div>
 
     @if (editing()) {

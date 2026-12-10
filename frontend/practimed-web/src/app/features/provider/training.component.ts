@@ -33,51 +33,44 @@ import { fieldErrors, formFailureMessage } from '../../shared/form-errors';
       <p class="pm-muted">لا توجد فرص تدريب مسجّلة بعد.</p>
     }
 
-    <div class="pm-table-wrap">
-      <table class="pm-table">
-        <thead>
-          <tr>
-            <th>الفرصة</th>
-            <th>التخصص</th>
-            <th>المدة</th>
-            <th>الحالة</th>
-            <th>صور</th>
-            @if (isGold()) {
-              <th>ترويج</th>
+    <div class="pm-manage-grid">
+      @for (item of items(); track item.id) {
+        <article class="pm-card pm-manage-card">
+          <div class="pm-manage-card__head">
+            <span class="pm-badge pm-badge--neutral">{{ item.specialtyNameAr }}</span>
+            <span class="pm-badge" [class.pm-badge--ok]="item.isAvailable" [class.pm-badge--bad]="!item.isAvailable">
+              {{ item.isAvailable ? 'متاحة' : 'غير متاحة' }}
+            </span>
+            @if (isGold() && isPromoted(item.id)) {
+              <span class="pm-badge pm-badge--gold">مروّجة</span>
             }
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (item of items(); track item.id) {
-            <tr>
-              <td data-label="الفرصة">{{ item.titleAr }}</td>
-              <td data-label="التخصص">{{ item.specialtyNameAr }}</td>
-              <td data-label="المدة">{{ item.durationAr ? duration(item.durationAr) : '—' }}</td>
-              <td data-label="الحالة">{{ item.isAvailable ? 'متاحة' : 'غير متاحة' }}</td>
-              <td data-label="الصور" class="tabular-nums">{{ item.imageCount }}</td>
-              @if (isGold()) {
-                <td data-label="ترويج">
-                  <button
-                    type="button"
-                    class="pm-btn"
-                    [class.pm-btn--primary]="isPromoted(item.id)"
-                    [class.pm-btn--outline]="!isPromoted(item.id)"
-                    [disabled]="promoBusy() === item.id"
-                    (click)="togglePromotion(item)"
-                  >
-                    {{ isPromoted(item.id) ? 'إلغاء الترويج' : 'ترويج' }}
-                  </button>
-                </td>
-              }
-              <td class="pm-table__actions" data-label="">
-                <button type="button" class="pm-btn pm-btn--ghost" (click)="startEdit(item.id)">تعديل</button>
-                <button type="button" class="pm-btn pm-btn--danger" (click)="remove(item)">حذف</button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+          </div>
+
+          <h3 class="pm-manage-card__title">{{ item.titleAr }}</h3>
+
+          <p class="pm-manage-card__meta">
+            @if (item.durationAr) { <span>المدة: {{ duration(item.durationAr) }}</span> }
+            <span>الصور: <span class="tabular-nums">{{ item.imageCount }}</span></span>
+          </p>
+
+          <div class="pm-manage-card__actions">
+            <button type="button" class="pm-btn pm-btn--ghost" (click)="startEdit(item.id)">تعديل</button>
+            @if (isGold()) {
+              <button
+                type="button"
+                class="pm-btn"
+                [class.pm-btn--primary]="isPromoted(item.id)"
+                [class.pm-btn--outline]="!isPromoted(item.id)"
+                [disabled]="promoBusy() === item.id"
+                (click)="togglePromotion(item)"
+              >
+                {{ isPromoted(item.id) ? 'إلغاء الترويج' : 'ترويج' }}
+              </button>
+            }
+            <button type="button" class="pm-btn pm-btn--danger" (click)="remove(item)">حذف</button>
+          </div>
+        </article>
+      }
     </div>
 
     @if (editing()) {
