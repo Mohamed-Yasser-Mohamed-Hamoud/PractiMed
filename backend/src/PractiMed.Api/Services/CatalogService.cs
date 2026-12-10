@@ -696,55 +696,48 @@ public class CatalogService : ICatalogService
             return await BuildSearchPageAsync(orderedRows, totalCount, page, pageSize, query, ct);
         }
 
-        var skip = (page - 1) * pageSize;
-        var results = new List<SearchResultItemDto>(pageSize);
+        // Order: every Gold result leads the page, across both types, then the Free ones. A keyword
+        // search does not rank by a score here, so two results that both match are equally relevant
+        // and Gold is the tie-break; the type order he picks only decides inside each group.
+        var goldNow = DateTime.UtcNow;
 
-        if (sort == "equipment-first")
-        {
-            if (eq is not null && skip < equipmentCount)
-            {
-                var eqItems = await ProjectEquipmentSearch(OrderEquipmentForSearch(eq))
-                    .Skip(skip)
-                    .Take(pageSize)
-                    .ToListAsync(ct);
-                results.AddRange(eqItems);
-            }
+        var goldTrainingKeys = tq is null
+            ? new List<SearchOrderKey>()
+            : await tq
+                .OrderByDescending(t => t.Facility.Plan == PlanPolicy.Gold && (t.Facility.PlanExpiresAt == null || t.Facility.PlanExpiresAt > goldNow))
+                .ThenBy(t => t.Id)
+                .Select(t => new SearchOrderKey
+                {
+                    ItemType = "training",
+                    Id = t.Id,
+                    IsGold = t.Facility.Plan == PlanPolicy.Gold && (t.Facility.PlanExpiresAt == null || t.Facility.PlanExpiresAt > goldNow)
+                })
+                .ToListAsync(ct);
 
-            var remaining = pageSize - results.Count;
-            if (remaining > 0 && tq is not null && trainingCount > 0)
-            {
-                var trSkip = Math.Max(0, skip - equipmentCount);
-                var trItems = await ProjectTrainingSearch(OrderTrainingForSearch(tq))
-                    .Skip(trSkip)
-                    .Take(remaining)
-                    .ToListAsync(ct);
-                results.AddRange(trItems);
-            }
-        }
-        else
-        {
-            if (tq is not null && skip < trainingCount)
-            {
-                var trItems = await ProjectTrainingSearch(OrderTrainingForSearch(tq))
-                    .Skip(skip)
-                    .Take(pageSize)
-                    .ToListAsync(ct);
-                results.AddRange(trItems);
-            }
+        var goldEquipmentKeys = eq is null
+            ? new List<SearchOrderKey>()
+            : await eq
+                .OrderByDescending(e => e.Facility.Plan == PlanPolicy.Gold && (e.Facility.PlanExpiresAt == null || e.Facility.PlanExpiresAt > goldNow))
+                .ThenBy(e => e.Id)
+                .Select(e => new SearchOrderKey
+                {
+                    ItemType = "equipment",
+                    Id = e.Id,
+                    IsGold = e.Facility.Plan == PlanPolicy.Gold && (e.Facility.PlanExpiresAt == null || e.Facility.PlanExpiresAt > goldNow)
+                })
+                .ToListAsync(ct);
 
-            var remaining = pageSize - results.Count;
-            if (remaining > 0 && eq is not null && equipmentCount > 0)
-            {
-                var eqSkip = Math.Max(0, skip - trainingCount);
-                var eqItems = await ProjectEquipmentSearch(OrderEquipmentForSearch(eq))
-                    .Skip(eqSkip)
-                    .Take(remaining)
-                    .ToListAsync(ct);
-                results.AddRange(eqItems);
-            }
-        }
+        var goldTypeOrdered = sort == "equipment-first"
+            ? goldEquipmentKeys.Concat(goldTrainingKeys).ToList()
+            : goldTrainingKeys.Concat(goldEquipmentKeys).ToList();
 
-        return await BuildSearchPageAsync(results, totalCount, page, pageSize, query, ct);
+        var goldFirstKeys = goldTypeOrdered.Where(k => k.IsGold)
+            .Concat(goldTypeOrdered.Where(k => !k.IsGold))
+            .ToList();
+
+        var goldPageKeys = goldFirstKeys.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+        var goldOrderedRows = await LoadSearchRowsAsync(tq, eq, goldPageKeys, ct);
+        return await BuildSearchPageAsync(goldOrderedRows, totalCount, page, pageSize, query, ct);
     }
 
     /// <summary>A Gold facility's records lead the search results; the id only breaks ties inside a group.</summary>
@@ -921,6 +914,7 @@ public class CatalogService : ICatalogService
         public string ItemType { get; init; } = string.Empty;
         public int Id { get; init; }
         public string TitleAr { get; init; } = string.Empty;
+        public bool IsGold { get; init; }
     }
 
     private static readonly StringComparer ArabicTitleComparer =
