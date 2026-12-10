@@ -156,22 +156,24 @@ import { serverMoment, serverMomentText } from '../../core/services/server-time'
                 <header class="pm-subhistory__head">
                   <span class="pm-subhistory__plan">{{ g.requestedAt ? when(g.requestedAt) : '—' }}</span>
                   <span class="pm-subhistory__meta">من {{ g.fromPlan }} إلى {{ g.toPlan || g.plan }}</span>
-                  <span class="pm-subhistory__meta">تبدأ من {{ g.startsAt ? day(g.startsAt) : '—' }}</span>
+                  <span class="pm-subhistory__meta">تبدأ من {{ g.startsAt ? day(g.startsAt) : '—' }}@if (g.expiresAt) { وتنتهي {{ day(g.expiresAt) }} }</span>
                   @if (g.amount !== null) {
                     <span class="pm-subhistory__meta">
                       {{ g.amount }} {{ currencyWord(g.currency) }}
                       @if (g.reference) { · المرجع <span dir="ltr">{{ g.reference }}</span> }
                     </span>
                   }
-                  <span class="pm-badge" [class.pm-badge--gold]="g.status === 'Approved'"
-                        [class.pm-badge--neutral]="g.status !== 'Approved'">{{ statusWord(g.status) }}</span>
+                  <span class="pm-badge"
+                        [class.pm-badge--ok]="g.status === 'Approved'"
+                        [class.pm-badge--bad]="g.status === 'Rejected'"
+                        [class.pm-badge--neutral]="g.status === 'Pending' || g.status === 'Admin'">{{ statusWord(g.status) }}</span>
                 </header>
                 <ol class="pm-subhistory__steps">
                   @for (step of g.steps; track $index) {
                     <li>
                       <span class="pm-subhistory__label">{{ step.label }}</span>
                       <span class="pm-subhistory__date tabular-nums">{{ when(step.at) }}</span>
-                      @if (step.detail) { <span class="pm-subhistory__detail">{{ step.detail }}</span> }
+                      @if (step.detail && g.status !== 'Admin') { <span class="pm-subhistory__detail">{{ step.detail }}</span> }
                     </li>
                   }
                 </ol>
