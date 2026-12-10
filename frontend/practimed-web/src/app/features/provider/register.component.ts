@@ -154,7 +154,7 @@ import { fieldErrors, formFailureMessage } from '../../shared/form-errors';
           </label>
         </div>
 
-        <h2 class="pm-auth__section">التخصصات</h2>
+        <h2 class="pm-auth__section" id="pm-specialties">التخصصات</h2>
         <p class="pm-auth__hint">اختر تخصصاً واحداً على الأقل. يمكن تعديلها لاحقاً من الملف التعريفي.</p>
         <div class="pm-chips">
           @for (specialty of specialties(); track specialty.id) {
@@ -298,12 +298,20 @@ export class ProviderRegisterComponent {
     const value = this.form.getRawValue();
     if (this.form.invalid || this.selectedSpecialties().length === 0) {
       this.form.markAllAsTouched();
-      if (this.selectedSpecialties().length === 0) {
+      const missingSpecialty = this.selectedSpecialties().length === 0;
+      if (missingSpecialty) {
         this.serverErrors.update((current) => ({
           ...current,
           specialtyIds: 'اختر تخصصاً واحداً على الأقل.'
         }));
       }
+      // Say it next to the button and go to the field, so the button never looks dead.
+      this.error.set(
+        missingSpecialty && this.form.valid
+          ? 'اختر تخصصاً واحداً على الأقل للمنشأة قبل إنشاء الحساب.'
+          : 'راجع الحقول المعلَّمة بالأحمر قبل إنشاء الحساب.'
+      );
+      this.scrollToProblem(missingSpecialty);
       return;
     }
 
@@ -367,5 +375,13 @@ export class ProviderRegisterComponent {
           );
         }
       });
+  }
+
+  /** Bring the field that is holding the form back into view. */
+  private scrollToProblem(missingSpecialty: boolean): void {
+    const target = missingSpecialty
+      ? document.getElementById('pm-specialties')
+      : (document.querySelector('form .ng-invalid') as HTMLElement | null);
+    target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 }
