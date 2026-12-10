@@ -51,6 +51,7 @@ export class EquipmentDetailComponent implements OnInit {
         const primary = data.images.find((i) => i.isPrimary)?.imageUrl ?? data.images[0]?.imageUrl;
         this.selectedImageUrl.set(primary ?? '/images/placeholder_equipment.svg');
         this.loading.set(false);
+        this.api.recordMetric(data.facilityId, 2).subscribe({ error: () => undefined });
       },
       error: (err: HttpErrorResponse) => {
         if (err.status === 404) {

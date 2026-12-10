@@ -45,6 +45,7 @@
               <a routerLink="/provider/articles" routerLinkActive="is-active" class="pm-header__nav-link">المقالات</a>
             }
             <a routerLink="/feedback" routerLinkActive="is-active" class="pm-header__nav-link">التعليقات</a>
+            <a routerLink="/provider/analytics" routerLinkActive="is-active" class="pm-header__nav-link">الإحصائيات</a>
           } @else {
             <a routerLink="/search" routerLinkActive="is-active" class="pm-header__nav-link">البحث والاستكشاف</a>
             <a
@@ -128,6 +129,7 @@
             (click)="closeMobileMenu()"
           >إضافة أجهزة</a>
           <a routerLink="/provider/posts" class="pm-header__drawer-link" (click)="closeMobileMenu()">المنشورات</a>
+          <a routerLink="/provider/analytics" class="pm-header__drawer-link" (click)="closeMobileMenu()">الإحصائيات</a>
           @if (isGold()) {
             <a routerLink="/provider/articles" class="pm-header__drawer-link" (click)="closeMobileMenu()">المقالات</a>
           }

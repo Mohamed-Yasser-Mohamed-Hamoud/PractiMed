@@ -54,7 +54,10 @@ public record ProviderAnalyticsDto(
     bool IsGold,
     DateOnly FromDate,
     DateOnly ToDate,
-    IReadOnlyList<ProviderMetricDto> Metrics
+    IReadOnlyList<ProviderMetricDto> Metrics,
+    int CommentsCount,
+    int ArticlesCount,
+    int PromotedCount
 );
 
 public class PromotedTrainingRequest

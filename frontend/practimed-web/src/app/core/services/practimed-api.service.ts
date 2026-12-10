@@ -69,6 +69,21 @@ export class PractiMedApiService {
     return this.http.get<PagedResult<FacilitySummary>>(`${this.baseUrl}/facilities`, { params });
   }
 
+  /**
+   * One anonymous counting event: a page was opened. It answers 204 either way, so nothing here
+   * waits on it and a failure never shows to a visitor.
+   */
+  recordMetric(facilityId: number, metric: 1 | 2 | 3 | 4 | 5 | 6): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/metrics`, { facilityId, metric });
+  }
+
+  /** The reviews a facility has received, used to count its comments on the provider's page. */
+  getFacilityReviews(facilityId: number): Observable<{ averageRating: number | null; count: number; items: unknown[] }> {
+    return this.http.get<{ averageRating: number | null; count: number; items: unknown[] }>(
+      `${this.baseUrl}/reviews/facilities/${facilityId}/reviews`
+    );
+  }
+
   getFacilityById(id: number): Observable<FacilityDetail> {
     return this.http.get<FacilityDetail>(`${this.baseUrl}/facilities/${id}`);
   }

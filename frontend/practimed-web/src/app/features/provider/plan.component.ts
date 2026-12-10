@@ -4,7 +4,7 @@ import { ProviderApiService } from '../../core/provider/provider-api.service';
 import { ProviderPaymentInfo, ProviderPlan } from '../../core/provider/provider.models';
 import { describeHttpError } from '../../core/http-error';
 import { uiDateLocale } from '../../core/services/language.service';
-import { serverMoment, serverMomentText } from '../../core/services/server-time';
+import { arabicDates, serverMoment, serverMomentText } from '../../core/services/server-time';
 
 /**
  * The provider's own plan: read-only, because only an admin can change it. A provider who is not on
@@ -86,7 +86,7 @@ import { serverMoment, serverMomentText } from '../../core/services/server-time'
               <p class="pm-alert pm-alert--info">التفعيل متاح بالتواصل معنا</p>
               <p class="pm-text-muted">التحويل اليدوي غير مُهيّأ بعد. تواصل مع إدارة المنصة لتفعيل باقتك.</p>
             } @else if (pay.hasPending && pay.latest; as latest) {
-              <div class="pm-alert pm-alert--info">
+              <div class="pm-alert pm-alert--waiting">
                 <p><strong>طلبك قيد المراجعة</strong></p>
                 <dl class="pm-admin-dl">
                   <dt>المبلغ</dt><dd class="tabular-nums">{{ money(latest.amount) }} {{ latest.currency }}</dd>
@@ -173,7 +173,7 @@ import { serverMoment, serverMomentText } from '../../core/services/server-time'
                     <li>
                       <span class="pm-subhistory__label">{{ step.label }}</span>
                       <span class="pm-subhistory__date tabular-nums">{{ when(step.at) }}</span>
-                      @if (step.detail && g.status !== 'Admin') { <span class="pm-subhistory__detail">{{ step.detail }}</span> }
+                      @if (step.detail && g.status !== 'Admin') { <span class="pm-subhistory__detail">{{ detail(step.detail) }}</span> }
                     </li>
                   }
                 </ol>
@@ -291,6 +291,10 @@ export class ProviderPlanComponent implements OnInit {
 
   when(value: string): string {
     return serverMomentText(value);
+  }
+
+  detail(text: string): string {
+    return arabicDates(text);
   }
 
   day(value: string): string {

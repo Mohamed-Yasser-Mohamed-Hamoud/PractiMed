@@ -48,6 +48,7 @@ export class TrainingDetailComponent implements OnInit {
       next: (data) => {
         this.item.set(data);
         this.loading.set(false);
+        this.api.recordMetric(data.facilityId, 3).subscribe({ error: () => undefined });
       },
       error: (err: HttpErrorResponse) => {
         if (err.status === 404) {

@@ -243,6 +243,9 @@ export interface ProviderAnalytics {
   fromDate: string;
   toDate: string;
   metrics: ProviderMetric[];
+  commentsCount: number;
+  articlesCount: number;
+  promotedCount: number;
 }
 
 /** One submitted wallet transfer, as the provider sees it. */

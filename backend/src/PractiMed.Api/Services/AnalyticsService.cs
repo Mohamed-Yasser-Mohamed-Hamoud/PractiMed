@@ -165,7 +165,7 @@ public class AnalyticsService : IAnalyticsService
             totals.FirstOrDefault(t => t.Metric == (byte)m.Type)?.Total ?? 0
         )).ToList();
 
-        return new ProviderAnalyticsDto(normalized, isGold, from, today, metrics);
+        return new ProviderAnalyticsDto(normalized, isGold, from, today, metrics, 0, 0, 0);
     }
 
     public async Task<IReadOnlyList<AdminMetricRowDto>> ReadForAdminAsync(int facilityId, CancellationToken ct = default)

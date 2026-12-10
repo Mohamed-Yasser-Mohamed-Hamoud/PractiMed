@@ -6,7 +6,7 @@ import { AdminProviderDetail } from '../../core/admin/admin.models';
 import { AdminAuthService } from '../../core/admin/admin-auth.service';
 import { describeHttpError } from '../../core/http-error';
 import { uiDateLocale } from '../../core/services/language.service';
-import { serverMoment, serverMomentText } from '../../core/services/server-time';
+import { arabicDates, serverMoment, serverMomentText } from '../../core/services/server-time';
 
 /** One provider in full: approval, suspension, the manual plan change and its history. */
 @Component({
@@ -164,7 +164,7 @@ import { serverMoment, serverMomentText } from '../../core/services/server-time'
                       <li>
                         <span class="pm-subhistory__label">{{ step.label }}</span>
                         <span class="pm-subhistory__date tabular-nums">{{ when(step.at) }}</span>
-                        @if (step.detail && g.status !== 'Admin') { <span class="pm-subhistory__detail">{{ step.detail }}</span> }
+                        @if (step.detail && g.status !== 'Admin') { <span class="pm-subhistory__detail">{{ readDates(step.detail) }}</span> }
                       </li>
                     }
                   </ol>
@@ -343,6 +343,10 @@ export class AdminProviderDetailComponent implements OnInit {
 
   when(value: string): string {
     return serverMomentText(value);
+  }
+
+  readDates(text: string): string {
+    return arabicDates(text);
   }
 
   day(value: string): string {

@@ -102,6 +102,7 @@ export class FacilityProfileComponent implements OnInit {
         this.facility.set(data);
         this.loading.set(false);
         this.loadArticles(id);
+        this.api.recordMetric(id, 1).subscribe({ error: () => undefined });
       },
       error: (err: HttpErrorResponse) => {
         if (err.status === 404) {

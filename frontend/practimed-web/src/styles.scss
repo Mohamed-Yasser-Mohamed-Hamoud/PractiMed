@@ -2136,3 +2136,15 @@ html[dir='ltr'] .pm-sample-card__cta .material-symbols-outlined {
   color: #A32020;
   border: 1px solid #F0B4B4;
 }
+
+/* A request that is still waiting is not a result: it reads in the platform's gold, not in the
+   green that means approved. */
+.pm-alert--waiting {
+  background: #FDF1D6;
+  color: #6B3F00;
+  border: 1px solid #E8C87A;
+
+  p {
+    margin: 0 0 6px;
+  }
+}

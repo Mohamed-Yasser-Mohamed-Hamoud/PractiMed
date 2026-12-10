@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using PractiMed.Api.Data;
 using PractiMed.Api.DTOs;
+using PractiMed.Api.Entities;
 using PractiMed.Api.Plans;
 using PractiMed.Api.Services;
 
@@ -83,6 +84,21 @@ public class ProviderPlanController : ProviderControllerBase
 
         var isGold = PlanPolicy.IsGoldActive(facility.Plan, facility.PlanExpiresAt);
         var result = await _analytics.ReadAsync(facility.Id, isGold, range, ct);
-        return Ok(result);
+
+        // The counts he asked to see beside the views: comments students left, articles the facility
+        // published, and the trainings it is promoting. Read from the rows themselves, never estimated.
+        var comments = await _db.Reviews.AsNoTracking()
+            .CountAsync(r => r.FacilityId == facility.Id && r.TargetType == Review.TargetFacility, ct);
+        var articles = await _db.Articles.AsNoTracking()
+            .CountAsync(a => a.FacilityId == facility.Id, ct);
+        var promoted = await _db.TrainingOpportunities.AsNoTracking()
+            .CountAsync(t => t.FacilityId == facility.Id && t.IsPromoted, ct);
+
+        return Ok(result with
+        {
+            CommentsCount = comments,
+            ArticlesCount = articles,
+            PromotedCount = promoted
+        });
     }
 }
