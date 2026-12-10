@@ -60,12 +60,24 @@ import { uiDateLocale } from '../../core/services/language.service';
             <li><span class="pm-admin-feed__action">ترويج التدريبات</span><span class="pm-admin-feed__detail">حتى ٣ تدريبات بعنوان واضح.</span></li>
             <li><span class="pm-admin-feed__action">ملف موسّع</span><span class="pm-admin-feed__detail">قسم إضافي في الملف التعريفي.</span></li>
           </ul>
+
+          <div class="pm-gold-note">
+            <p class="pm-gold-note__title">قبل ما تدفع، اعرف حاجتين</p>
+            <p><strong>مدة الاشتراك شهر واحد.</strong> بعد الشهر ترجع للباقة المجانية تلقائياً لو ما جددتش.</p>
+            <p><strong>بياناتك مش بتضيع.</strong> كل اللي أضفته بيتحفظ زي ما هو، ويرجع زي ما كان بالظبط لما تجدد، وتقدر تضيف تاني.</p>
+          </div>
         </section>
       </div>
 
       @if (!p.isGold) {
         <section class="pm-card pm-card--pad pm-mt">
           <h2 class="pm-card__title">تفعيل Gold بالتحويل اليدوي</h2>
+
+          <div class="pm-gold-note">
+            <p class="pm-gold-note__title">قبل ما تدفع، اعرف حاجتين</p>
+            <p><strong>مدة الاشتراك شهر واحد.</strong> بعد الشهر ترجع للباقة المجانية تلقائياً لو ما جددتش.</p>
+            <p><strong>بياناتك مش بتضيع.</strong> كل اللي أضفته بيتحفظ زي ما هو، ويرجع زي ما كان بالظبط لما تجدد، وتقدر تضيف تاني.</p>
+          </div>
 
           @if (payment(); as pay) {
             @if (!pay.isConfigured) {
@@ -106,6 +118,11 @@ import { uiDateLocale } from '../../core/services/language.service';
                 }
               </dl>
 
+              @if (!payOpen()) {
+                <button type="button" class="pm-btn pm-btn--primary" (click)="payOpen.set(true)">اشتراك</button>
+              }
+
+              @if (payOpen()) {
               @if (formError()) { <p class="pm-alert pm-alert--error">{{ formError() }}</p> }
 
               <form [formGroup]="form" (ngSubmit)="submit()" class="pm-form">
@@ -124,7 +141,9 @@ import { uiDateLocale } from '../../core/services/language.service';
                 <button type="submit" class="pm-btn pm-btn--primary" [disabled]="submitting()">
                   {{ submitting() ? 'جارٍ الإرسال…' : 'إرسال طلب التفعيل' }}
                 </button>
+                <button type="button" class="pm-btn pm-btn--ghost" (click)="payOpen.set(false)">إلغاء</button>
               </form>
+              }
             }
           } @else if (!error()) {
             <p class="pm-text-muted">جارٍ التحميل…</p>
@@ -164,6 +183,8 @@ export class ProviderPlanComponent implements OnInit {
   readonly error = signal<string | null>(null);
   readonly formError = signal<string | null>(null);
   readonly submitting = signal(false);
+  /** The transfer form stays closed until the provider presses «اشتراك». */
+  readonly payOpen = signal(false);
 
   private receipt: File | null = null;
 

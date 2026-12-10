@@ -952,4 +952,9 @@ export const EN: Record<string, string> = {
   "النشر يحتاج إكمال العنوان والملخص والنص.": "Publishing needs a title, a summary and the text.",
   "تم تحديث المقال.": "Article updated.",
   "تم حذف المقال.": "Article deleted.",
+  "قبل ما تدفع، اعرف حاجتين": "Before you pay, two things to know",
+  "مدة الاشتراك شهر واحد.": "The subscription lasts one month.",
+  "بعد الشهر ترجع للباقة المجانية تلقائياً لو ما جددتش.": "After the month you go back to the Free plan automatically unless you renew.",
+  "بياناتك مش بتضيع.": "Nothing you added is lost.",
+  "كل اللي أضفته بيتحفظ زي ما هو، ويرجع زي ما كان بالظبط لما تجدد، وتقدر تضيف تاني.": "Everything you added is kept exactly as it is, comes back the way it was when you renew, and you can add again.",
 };

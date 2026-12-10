@@ -2003,3 +2003,30 @@ html[dir='ltr'] .pm-sample-card__cta .material-symbols-outlined {
 .pm-btn--gold-text {
   color: #8A5A00;
 }
+
+/* The two facts a provider must read before paying for Gold, said in the card
+   itself: the month, and that nothing they added is lost when the plan lapses.
+   Gold tinted in both portal states, because it is talking about Gold. */
+.pm-gold-note {
+  margin-top: var(--pm-gutter-md);
+  padding: var(--pm-gutter-md);
+  background: #FFFBF0;
+  border: 1px solid #E8C87A;
+  border-radius: 12px;
+  color: #4A2E00;
+
+  p {
+    margin: 0 0 8px;
+    font-size: 14px;
+    line-height: 1.75;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &__title {
+    font-weight: 700;
+    color: #7A4A00;
+  }
+}
