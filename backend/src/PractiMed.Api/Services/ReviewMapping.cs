@@ -4,6 +4,19 @@ using PractiMed.Api.Entities;
 
 namespace PractiMed.Api.Services;
 
+/// <summary>
+/// A seeded account is recognised by its address: every demo account the platform creates uses
+/// the demo domain, so a chip can say so without a column of its own on Users or Reviews.
+/// </summary>
+public static class DemoAccounts
+{
+    public const string EmailDomain = "@practimed-demo.com";
+
+    public static bool IsDemo(string? email) =>
+        !string.IsNullOrWhiteSpace(email) &&
+        email.EndsWith(EmailDomain, StringComparison.OrdinalIgnoreCase);
+}
+
 /// <summary>One place that decides what a review looks like on the way out.</summary>
 public static class ReviewMapping
 {
@@ -32,7 +45,8 @@ public static class ReviewMapping
         review.Note,
         review.CreatedAt,
         review.UpdatedAt,
-        review.AuthorUserId == currentUserId);
+        review.AuthorUserId == currentUserId,
+        DemoAccounts.IsDemo(review.Author?.Email));
 
     /// <summary>Average of the scores a profile received, rounded to one decimal, or null when unrated.</summary>
     public static double? AverageRating(IEnumerable<Review> reviews)

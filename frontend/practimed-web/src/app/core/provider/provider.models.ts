@@ -40,6 +40,7 @@ export interface ProviderFacilityDetail {
   trainingCount: number;
   isGold?: boolean;
   highlightsAr?: string | null;
+  isDemoData?: boolean;
 }
 
 export interface ProviderFacilityUpdate {

@@ -100,7 +100,8 @@ public record AdminProviderListItemDto(
     int EquipmentCount,
     int TrainingCount,
     int ArticleCount,
-    DateTime CreatedAt
+    DateTime CreatedAt,
+    bool IsDemoData = false
 );
 
 public record AdminProviderDetailDto(

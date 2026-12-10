@@ -17,6 +17,12 @@ import { ProviderApiService } from '../../core/provider/provider-api.service';
   imports: [RouterOutlet],
   template: `
     <div class="pm-container pm-portal__main" [class.pm-gold-portal]="isGold()">
+      @if (isDemo()) {
+        <p class="pm-portal__demo">
+          <span class="pm-badge pm-badge--demo">منشأة تجريبية</span>
+          <span class="pm-muted">هذه المنشأة وحسابها من بيانات العرض التجريبية للمنصة.</span>
+        </p>
+      }
       @if (banner(); as b) {
         <div class="pm-approval" [class.pm-approval--bad]="b.tone === 'bad'" role="status">
           <span class="material-symbols-outlined" aria-hidden="true">{{ b.icon }}</span>
@@ -35,6 +41,8 @@ export class ProviderShellComponent {
   private readonly status = signal<string | null>(null);
   /** A Gold facility's tools carry the Gold accent; a Free one stays exactly as it was. */
   readonly isGold = signal(false);
+  /** A seeded facility says so on every page of its portal. */
+  readonly isDemo = signal(false);
 
   readonly banner = computed<{ tone: 'pending' | 'bad'; icon: string; title: string; text: string } | null>(() => {
     const status = this.status();
@@ -62,6 +70,7 @@ export class ProviderShellComponent {
       next: (facility) => {
         this.status.set(facility.approvalStatus);
         this.isGold.set(facility.isGold === true);
+        this.isDemo.set(facility.isDemoData === true);
       },
       error: () => undefined
     });

@@ -49,7 +49,8 @@ public record ReviewDto(
     string Note,
     DateTime CreatedAt,
     DateTime? UpdatedAt,
-    bool CanEdit
+    bool CanEdit,
+    bool IsDemo = false
 );
 
 /// <summary>

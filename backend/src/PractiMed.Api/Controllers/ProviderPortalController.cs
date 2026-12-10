@@ -164,7 +164,8 @@ public class ProviderFacilityController : ProviderControllerBase
         f.Equipment.Count,
         f.TrainingOpportunities.Count,
         Plans.PlanPolicy.IsGoldActive(f.Plan, f.PlanExpiresAt),
-        f.HighlightsAr);
+        f.HighlightsAr,
+        f.IsDemoData);
 }
 
 [ApiController]

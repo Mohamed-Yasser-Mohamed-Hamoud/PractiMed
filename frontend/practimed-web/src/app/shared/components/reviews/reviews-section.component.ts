@@ -102,7 +102,12 @@ import { uiDateLocale } from '../../../core/services/language.service';
             <li class="pm-reviews__item">
               <div class="pm-reviews__item-head">
                 <div>
-                  <p class="pm-reviews__author">{{ review.authorName }}</p>
+                  <p class="pm-reviews__author">
+                    {{ review.authorName }}
+                    @if (review.isDemo) {
+                      <span class="pm-badge pm-badge--demo">تعليق تجريبي</span>
+                    }
+                  </p>
                   <p class="pm-muted pm-reviews__meta">
                     {{ review.authorFacilityName || (review.authorRole === 'Student' ? 'طالب' : 'مقدم خدمة') }}
                     · {{ formatDate(review.createdAt) }}

@@ -77,7 +77,8 @@ public record ProviderFacilityDto(
     string ApprovalStatus,
     bool IsActive,
     int EquipmentCount,
-    int TrainingCount
+    int TrainingCount,
+    bool IsDemoData = false
 );
 
 public record ProviderMeDto(
@@ -232,7 +233,8 @@ public record ProviderFacilityDetailDto(
     int EquipmentCount,
     int TrainingCount,
     bool IsGold = false,
-    string? HighlightsAr = null
+    string? HighlightsAr = null,
+    bool IsDemoData = false
 );
 
 /// <summary>An uploaded image as the portal sees it: enough to show a thumbnail and delete it.</summary>

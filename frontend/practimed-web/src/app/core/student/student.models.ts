@@ -16,6 +16,8 @@ export interface Review {
   createdAt: string;
   updatedAt: string | null;
   canEdit: boolean;
+  /** Seeded demo content: the author is a demo account. */
+  isDemo?: boolean;
 }
 
 export interface ProfileReviews {

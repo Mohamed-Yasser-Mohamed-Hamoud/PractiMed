@@ -972,6 +972,12 @@ textarea:focus-visible,
   border: 1px solid #E8C87A;
 }
 
+.pm-badge--demo {
+  background: #F4F4F5;
+  color: #52525B;
+  border: 1px dashed #A1A1AA;
+}
+
 .pm-badge--danger {
   background: var(--pm-error-container);
   color: var(--pm-on-error-container);

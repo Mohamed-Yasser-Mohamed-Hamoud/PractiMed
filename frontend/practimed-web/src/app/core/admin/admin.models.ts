@@ -29,6 +29,7 @@ export interface AdminProviderRow {
   trainingCount: number;
   articleCount: number;
   createdAt: string;
+  isDemoData?: boolean;
 }
 
 export interface PlanHistoryItem {

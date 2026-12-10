@@ -207,6 +207,9 @@
                     @if (item.isGold) {
                       <span class="pm-badge pm-badge--gold">Gold</span>
                     }
+                    @if (item.isDemoData) {
+                      <span class="pm-badge pm-badge--demo">منشأة تجريبية</span>
+                    }
                     <span
                       class="pm-badge"
                       [class.pm-badge--gold]="item.isGold"

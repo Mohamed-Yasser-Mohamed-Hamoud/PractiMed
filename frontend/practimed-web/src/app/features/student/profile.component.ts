@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { StudentAuthService } from '../../core/student/student-auth.service';
@@ -52,6 +52,9 @@ import { ReviewsSectionComponent } from '../../shared/components/reviews/reviews
           <div class="pm-field">
             <span>البريد الإلكتروني</span>
             <p class="pm-profile-locked" dir="ltr">{{ me.email }}</p>
+            @if (isDemoAccount()) {
+              <p><span class="pm-badge pm-badge--demo">طالب تجريبي</span></p>
+            }
             <p class="pm-muted pm-profile-hint">البريد الإلكتروني هو هوية الدخول ولا يمكن تغييره من هنا.</p>
           </div>
 
@@ -139,6 +142,8 @@ export class StudentProfileComponent {
   private readonly fb = inject(FormBuilder);
 
   readonly years = ACADEMIC_YEARS;
+  /** Seeded student accounts are recognised by their address and say so on their own page. */
+  readonly isDemoAccount = computed(() => (this.auth.me()?.email ?? '').toLowerCase().endsWith('@practimed-demo.com'));
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
   readonly saved = signal(false);

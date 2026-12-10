@@ -565,7 +565,8 @@ public class ProviderAuthController : ControllerBase
                 f.ApprovalStatus,
                 f.IsActive,
                 f.Equipment.Count,
-                f.TrainingOpportunities.Count))
+                f.TrainingOpportunities.Count,
+                f.IsDemoData))
             .FirstOrDefaultAsync(ct);
 
         return new ProviderMeDto(user.Id, user.FullName, user.Email, user.Role.Name, facility);

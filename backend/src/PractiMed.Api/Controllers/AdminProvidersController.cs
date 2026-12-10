@@ -105,7 +105,8 @@ public class AdminProvidersController : ControllerBase
                 f.Equipment.Count,
                 f.TrainingOpportunities.Count,
                 f.Articles.Count,
-                f.CreatedAt))
+                f.CreatedAt,
+                f.IsDemoData))
             .ToListAsync(ct);
 
         return Ok(new PagedResultDto<AdminProviderListItemDto>(rows, totalCount, page, pageSize, totalPages));
@@ -396,7 +397,8 @@ public class AdminProvidersController : ControllerBase
             await _db.Equipment.CountAsync(e => e.FacilityId == id, ct),
             await _db.TrainingOpportunities.CountAsync(t => t.FacilityId == id, ct),
             await _db.Articles.CountAsync(a => a.FacilityId == id, ct),
-            facility.CreatedAt);
+            facility.CreatedAt,
+            facility.IsDemoData);
 
         var history = await _db.PlanChangeLogs.AsNoTracking()
             .Where(p => p.FacilityId == id)
