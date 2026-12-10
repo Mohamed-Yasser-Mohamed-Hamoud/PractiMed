@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using PractiMed.Api.Data;
 using PractiMed.Api.DTOs;
 using PractiMed.Api.Filters;
+using PractiMed.Api.Payments;
 using PractiMed.Api.Plans;
 using PractiMed.Api.Services;
 
@@ -50,6 +51,16 @@ public class AdminContentController : ControllerBase
             PendingArticles: await _db.Articles.CountAsync(a => a.Status == ArticleStatus.PendingReview, ct),
             AdminCount: await _db.Users.CountAsync(u => u.Role.Name == AdminRoles.Admin || u.Role.Name == AdminRoles.SuperAdmin, ct),
             RecentActivity: recent));
+    }
+
+    /// <summary>One small call for the sidebar badges, so a waiting request is visible from any page.</summary>
+    [HttpGet("notifications")]
+    public async Task<ActionResult<AdminNotificationsDto>> Notifications(CancellationToken ct)
+    {
+        return Ok(new AdminNotificationsDto(
+            PendingPayments: await _db.PaymentRequests.CountAsync(p => p.Status == PaymentStatus.Pending, ct),
+            PendingApprovals: await _db.Facilities.CountAsync(f => f.ApprovalStatus == "Pending", ct),
+            PendingArticles: await _db.Articles.CountAsync(a => a.Status == ArticleStatus.PendingReview, ct)));
     }
 
     [HttpGet("articles")]

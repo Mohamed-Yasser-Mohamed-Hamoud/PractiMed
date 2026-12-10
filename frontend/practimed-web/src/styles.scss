@@ -1053,6 +1053,21 @@ textarea:focus-visible,
       background: rgba(255, 255, 255, 0.08);
     }
 
+    // A count of what is waiting in that section. Gold on the navy bar, and nothing at zero.
+    .pm-admin__count {
+      margin-inline-start: auto;
+      min-width: 22px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--pm-gold, #B8860B);
+      color: #241800;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 18px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
     &.is-active {
       background: var(--pm-primary-container);
       color: #FFFFFF;

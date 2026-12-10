@@ -169,6 +169,13 @@ export interface AdminPaymentRow {
   activatedUntil: string | null;
 }
 
+/** Counts behind the sidebar badges. Zero means no badge is drawn at all. */
+export interface AdminNotifications {
+  pendingPayments: number;
+  pendingApprovals: number;
+  pendingArticles: number;
+}
+
 export interface AdminPayments {
   pendingCount: number;
   approvedCount: number;

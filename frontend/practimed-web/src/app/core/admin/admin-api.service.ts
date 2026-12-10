@@ -6,6 +6,7 @@ import {
   AdminArticleRow,
   AdminAuditEntry,
   AdminDashboard,
+  AdminNotifications,
   AdminPaymentSettings,
   AdminPayments,
   AdminProviderDetail,
@@ -29,6 +30,10 @@ export class AdminApiService {
       }
     }
     return params;
+  }
+
+  notifications(): Observable<AdminNotifications> {
+    return this.http.get<AdminNotifications>(`${this.base}/notifications`, { withCredentials: true });
   }
 
   dashboard(): Observable<AdminDashboard> {

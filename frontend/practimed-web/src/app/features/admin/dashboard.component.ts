@@ -5,6 +5,7 @@ import { AdminDashboard } from '../../core/admin/admin.models';
 import { AdminAuthService } from '../../core/admin/admin-auth.service';
 import { describeHttpError } from '../../core/http-error';
 import { uiDateLocale } from '../../core/services/language.service';
+import { auditActionLabel, auditDetails, auditMomentText } from '../../core/admin/audit-format';
 
 /** Platform-wide numbers and the last few admin actions. */
 @Component({
@@ -80,7 +81,7 @@ import { uiDateLocale } from '../../core/services/language.service';
                 <span class="pm-admin-feed__action">{{ actionLabel(item.action) }}</span>
                 <span class="pm-admin-feed__meta">{{ item.actorEmail }} · {{ fmt(item.createdAt) }}</span>
                 @if (item.details) {
-                  <span class="pm-admin-feed__detail">{{ item.details }}</span>
+                  <span class="pm-admin-feed__detail">{{ details(item.action, item.details) }}</span>
                 }
               </li>
             }
@@ -114,23 +115,14 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   fmt(value: string): string {
-    return new Date(value).toLocaleString(uiDateLocale(), { dateStyle: 'short', timeStyle: 'short' });
+    return auditMomentText(value);
+  }
+
+  details(action: string, details: string | null): string {
+    return auditDetails(action, details);
   }
 
   actionLabel(action: string): string {
-    const labels: Record<string, string> = {
-      'provider.approved': 'اعتماد منشأة',
-      'provider.rejected': 'رفض منشأة',
-      'provider.suspended': 'إيقاف منشأة',
-      'provider.reactivated': 'إعادة تفعيل منشأة',
-      'plan.changed': 'تغيير باقة',
-      'article.published': 'نشر مقال',
-      'article.rejected': 'رفض مقال',
-      'admin.created': 'إنشاء حساب إداري',
-      'admin.permissions': 'تعديل صلاحيات',
-      'admin.status': 'تعطيل أو تفعيل حساب إداري',
-      'admin.bootstrapped': 'تهيئة المدير الأعلى'
-    };
-    return labels[action] ?? action;
+    return auditActionLabel(action);
   }
 }

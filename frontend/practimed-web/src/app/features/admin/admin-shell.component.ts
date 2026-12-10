@@ -1,6 +1,8 @@
-import { Component, computed, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AdminAuthService } from '../../core/admin/admin-auth.service';
+import { AdminApiService } from '../../core/admin/admin-api.service';
+import { AdminNotifications } from '../../core/admin/admin.models';
 import { adminRoleLabel } from '../../core/admin/admin-capabilities';
 
 /** Chrome around the admin panel: the sections, who is signed in, and their role. */
@@ -29,6 +31,9 @@ import { adminRoleLabel } from '../../core/admin/admin-capabilities';
           @if (auth.can('providers.approve')) {
           <a routerLink="/admin/approvals" routerLinkActive="is-active">
             <span class="material-symbols-outlined" aria-hidden="true">verified</span> طلبات الاعتماد
+            @if (counts()?.pendingApprovals) {
+              <span class="pm-admin__count" [attr.aria-label]="counts()!.pendingApprovals + ' بانتظار المراجعة'">{{ counts()!.pendingApprovals }}</span>
+            }
           </a>          }
           @if (auth.can('statistics.view')) {
           <a routerLink="/admin/students" routerLinkActive="is-active">
@@ -41,10 +46,16 @@ import { adminRoleLabel } from '../../core/admin/admin-capabilities';
           @if (auth.can('subscriptions.manage')) {
           <a routerLink="/admin/payments" routerLinkActive="is-active">
             <span class="material-symbols-outlined" aria-hidden="true">payments</span> المدفوعات
+            @if (counts()?.pendingPayments) {
+              <span class="pm-admin__count" [attr.aria-label]="counts()!.pendingPayments + ' طلب دفع بانتظار المراجعة'">{{ counts()!.pendingPayments }}</span>
+            }
           </a>          }
           @if (auth.can('articles.review')) {
           <a routerLink="/admin/articles" routerLinkActive="is-active">
             <span class="material-symbols-outlined" aria-hidden="true">article</span> المقالات والمراجعة
+            @if (counts()?.pendingArticles) {
+              <span class="pm-admin__count" [attr.aria-label]="counts()!.pendingArticles + ' مقال بانتظار المراجعة'">{{ counts()!.pendingArticles }}</span>
+            }
           </a>          }
           @if (auth.isSuperAdmin()) {
             <a routerLink="/admin/team" routerLinkActive="is-active">
@@ -85,9 +96,30 @@ import { adminRoleLabel } from '../../core/admin/admin-capabilities';
 })
 export class AdminShellComponent {
   readonly auth = inject(AdminAuthService);
+  private readonly api = inject(AdminApiService);
   private readonly router = inject(Router);
   menuOpen = false;
   readonly roleLabel = computed(() => adminRoleLabel(this.auth.me()));
+
+  /** What is waiting for an admin right now. Zero draws nothing, so a quiet panel stays quiet. */
+  readonly counts = signal<AdminNotifications | null>(null);
+
+  constructor() {
+    this.refreshCounts();
+    // The queue can change while the admin is inside the panel, so every page change re-reads it.
+    this.router.events.subscribe((event) => {
+      if (event instanceof NavigationEnd) {
+        this.refreshCounts();
+      }
+    });
+  }
+
+  private refreshCounts(): void {
+    this.api.notifications().subscribe({
+      next: (value) => this.counts.set(value),
+      error: () => this.counts.set(null)
+    });
+  }
 
   signOut(): void {
     this.auth.logout().subscribe({

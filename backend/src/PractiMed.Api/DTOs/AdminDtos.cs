@@ -183,6 +183,12 @@ public class ArticleReviewRequest
     public string? Reason { get; set; }
 }
 
+/// <summary>Counts for the sidebar badges: what is waiting for an admin in each section.</summary>
+public record AdminNotificationsDto(
+    int PendingPayments,
+    int PendingApprovals,
+    int PendingArticles);
+
 public record AdminDashboardDto(
     int TotalFacilities,
     int ApprovedFacilities,

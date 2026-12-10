@@ -3,7 +3,7 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { AdminApiService } from '../../core/admin/admin-api.service';
 import { AdminAuditEntry, Paged } from '../../core/admin/admin.models';
 import { describeHttpError } from '../../core/http-error';
-import { uiDateLocale } from '../../core/services/language.service';
+import { auditActionLabel, auditDetails, auditMomentText, auditTarget } from '../../core/admin/audit-format';
 
 /** The admin audit log: who did what, to which record, and when. */
 @Component({
@@ -54,9 +54,9 @@ import { uiDateLocale } from '../../core/services/language.service';
                   </td>
                   <td data-label="العملية">{{ label(row.action) }}</td>
                   <td data-label="التفاصيل">
-                    {{ row.details || '—' }}
+                    {{ details(row.action, row.details) || '—' }}
                     @if (row.targetType) {
-                      <span class="pm-table__sub">{{ row.targetType }} #{{ row.targetId }}</span>
+                      <span class="pm-table__sub">{{ target(row.targetType, row.targetId) }}</span>
                     }
                   </td>
                 </tr>
@@ -97,23 +97,18 @@ export class AdminAuditComponent implements OnInit {
   }
 
   label(action: string): string {
-    const labels: Record<string, string> = {
-      'provider.approved': 'اعتماد منشأة',
-      'provider.rejected': 'رفض منشأة',
-      'provider.suspended': 'إيقاف منشأة',
-      'provider.reactivated': 'إعادة تفعيل منشأة',
-      'plan.changed': 'تغيير باقة',
-      'article.published': 'نشر مقال',
-      'article.rejected': 'رفض مقال',
-      'admin.created': 'إنشاء حساب إداري',
-      'admin.permissions': 'تعديل صلاحيات',
-      'admin.status': 'تعطيل أو تفعيل حساب',
-      'admin.bootstrapped': 'تهيئة المدير الأعلى'
-    };
-    return labels[action] ?? action;
+    return auditActionLabel(action);
+  }
+
+  details(action: string, details: string | null): string {
+    return auditDetails(action, details);
+  }
+
+  target(type: string | null, id: number | null): string {
+    return auditTarget(type, id);
   }
 
   fmt(value: string): string {
-    return new Date(value).toLocaleString(uiDateLocale(), { dateStyle: 'short', timeStyle: 'short' });
+    return auditMomentText(value);
   }
 }
