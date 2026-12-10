@@ -95,8 +95,11 @@ import { uiDateLocale } from '../../core/services/language.service';
                 <span class="pm-text-muted">التعديل متاح في باقة Gold</span>
               } @else {
                 <button type="button" class="pm-btn pm-btn--outline" (click)="startEdit(item)">تعديل</button>
-                @if (item.status !== 'Published') {
-                  <button type="button" class="pm-btn pm-btn--danger" (click)="remove(item)">حذف</button>
+                @if (confirmingId() === item.id) {
+                  <button type="button" class="pm-btn pm-btn--danger" (click)="remove(item)">تأكيد الحذف</button>
+                  <button type="button" class="pm-btn pm-btn--ghost" (click)="confirmingId.set(null)">إلغاء</button>
+                } @else {
+                  <button type="button" class="pm-btn pm-btn--danger" (click)="confirmingId.set(item.id)">حذف</button>
                 }
               }
             </footer>
@@ -112,6 +115,8 @@ export class ProviderArticlesComponent implements OnInit {
 
   readonly items = signal<ProviderArticle[]>([]);
   readonly editing = signal(false);
+  /** The article whose delete button is waiting for a second click. */
+  readonly confirmingId = signal<number | null>(null);
   /** The server decides Gold; this only mirrors it so a Free provider never sees a dead button. */
   readonly isGold = signal(false);
   readonly currentId = signal<number | null>(null);
@@ -194,6 +199,7 @@ export class ProviderArticlesComponent implements OnInit {
   remove(item: ProviderArticle): void {
     this.api.deleteArticle(item.id).subscribe({
       next: () => {
+        this.confirmingId.set(null);
         this.notice.set('تم حذف المقال.');
         this.load();
       },

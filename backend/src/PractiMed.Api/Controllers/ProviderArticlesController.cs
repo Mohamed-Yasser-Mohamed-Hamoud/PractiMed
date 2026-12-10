@@ -178,13 +178,8 @@ public class ProviderArticlesController : ProviderControllerBase
             return NotFoundArabic("هذا المقال غير موجود أو لا يخص منشأتك.");
         }
 
-        if (article.Status == ArticleStatus.Published)
-        {
-            return Conflict(new ApiErrorResponse(
-                StatusCodes.Status409Conflict, "Conflict",
-                "المقالات المنشورة تبقى محفوظة. اطلب من الإدارة إيقافها بدلاً من حذفها."));
-        }
-
+        // A provider owns their articles, so a published one can be removed too. The owner is
+        // scoped above, so this only ever reaches the facility's own rows.
         _db.Articles.Remove(article);
         await _db.SaveChangesAsync(ct);
         return NoContent();

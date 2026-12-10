@@ -918,6 +918,12 @@ textarea:focus-visible,
   --pm-primary: #8A5A00;
   --pm-primary-container: #B8860B;
   --pm-on-primary: #FFFFFF;
+  /* The secondary (teal) family is the Gold family inside a Gold portal, so count
+     badges, teal pills and teal text follow without a rule per element. Free
+     accounts never get this class and keep the teal. */
+  --pm-secondary: #8A5A00;
+  --pm-secondary-container: #FDF1D6;
+  --pm-on-secondary-container: #7A4A00;
 
   .pm-card {
     border-color: #EFDFB4;
