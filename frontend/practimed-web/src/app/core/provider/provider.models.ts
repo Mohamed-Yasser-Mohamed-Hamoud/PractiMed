@@ -208,6 +208,8 @@ export interface ProviderPlan {
   note: string | null;
   history: PlanHistoryItem[];
   subscriptions: SubscriptionGroup[];
+  /** True when the facility ever held Gold, so a lapsed plan keeps read-only history. */
+  hadGold?: boolean;
 }
 
 export interface ProviderArticle {

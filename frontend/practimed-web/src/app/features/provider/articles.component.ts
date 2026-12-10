@@ -13,99 +13,107 @@ import { uiDateLocale } from '../../core/services/language.service';
   template: `
     <div class="pm-page-head">
       <h1 class="pm-page-title">المقالات</h1>
-      <button
-        type="button"
-        class="pm-btn pm-btn--primary"
-        [disabled]="!isGold()"
-        [attr.aria-describedby]="isGold() ? null : 'articles-gold-only'"
-        (click)="startCreate()"
-      >
-        مقال جديد
-      </button>
+      @if (isGold()) {
+        <button type="button" class="pm-btn pm-btn--primary" (click)="startCreate()">مقال جديد</button>
+      }
     </div>
-
-    @if (!isGold()) {
-      <p class="pm-alert" id="articles-gold-only">
-        المقالات متاحة في باقة Gold فقط. يمكنك ترقية باقة منشأتك من صفحة «الباقة»، والمقالات المنشورة تبقى ظاهرة للزوار.
-      </p>
-    }
 
     @if (error()) { <p class="pm-alert pm-alert--error">{{ error() }}</p> }
     @if (notice()) { <p class="pm-alert">{{ notice() }}</p> }
 
-    @if (editing() && isGold()) {
-      <form class="pm-card pm-card--pad" [formGroup]="form" (ngSubmit)="save()">
-        <h2 class="pm-card__title">{{ currentId() ? 'تعديل مقال' : 'مقال جديد' }}</h2>
-        <div class="pm-admin-form">
-          <label class="pm-field pm-field--full">
-            <span>العنوان</span>
-            <input type="text" formControlName="titleAr" maxlength="200" />
-            <small class="pm-field__hint">مطلوب · من ٥ إلى ٢٠٠ حرف</small>
-          </label>
-          <label class="pm-field pm-field--full">
-            <span>الملخص</span>
-            <textarea rows="2" formControlName="summaryAr" maxlength="400"></textarea>
-            <small class="pm-field__hint">مطلوب · من ٢٠ إلى ٤٠٠ حرف</small>
-          </label>
-          <label class="pm-field pm-field--full">
-            <span>النص (بدون HTML)</span>
-            <textarea rows="10" formControlName="bodyAr" maxlength="20000"></textarea>
-            <small class="pm-field__hint">مطلوب · ١٠٠ حرف على الأقل</small>
-          </label>
-        </div>
-        <div class="pm-actions">
-          <button type="submit" class="pm-btn pm-btn--primary" [disabled]="busy() || form.invalid || !isGold()">
-            {{ busy() ? 'جاري النشر...' : 'نشر المقال' }}
-          </button>
-          <button type="button" class="pm-btn pm-btn--ghost" (click)="cancel()">إلغاء</button>
-        </div>
-        @if (form.invalid) {
-          <p class="pm-field__hint pm-mt-sm">النشر يحتاج إكمال العنوان والملخص والنص.</p>
-        }
-      </form>
-    }
-
-    @if (items().length === 0) {
-      <div class="pm-card pm-card--pad pm-mt-sm">
+    @if (!ready()) {
+      <p class="pm-text-muted">جارٍ التحميل…</p>
+    } @else if (locked()) {
+      <section class="pm-card pm-card--pad pm-mt">
+        <h2 class="pm-card__title">المقالات متاحة في باقة Gold</h2>
         <p class="pm-text-muted">
-          @if (isGold()) {
-            لا توجد مقالات بعد. أي مقال تكتبه يظهر للزوار فورًا.
-          } @else {
-            لا توجد مقالات بعد. المقالات متاحة في باقة Gold.
-          }
+          من هنا تكتب مقالات منشأتك، وتُنشر باسمها وتظهر للزوار والطلاب في قسم المقالات.
+          تُفتح الكتابة مع باقة Gold، ولا يوجد محرر ولا زر «مقال جديد» قبل الاشتراك.
         </p>
-      </div>
+        <p class="pm-mt-sm">
+          <a href="/provider/plan" class="pm-btn pm-btn--primary">اعرف باقة Gold واشترك</a>
+        </p>
+      </section>
     } @else {
-      <div class="pm-card-grid">
-        @for (item of items(); track item.id) {
-          <article class="pm-card pm-article-card">
-            <div class="pm-article-card__body">
-              <div class="pm-article-card__head">
-                <span class="pm-badge" [class.pm-badge--pending]="item.status !== 'Published'">{{ statusLabel(item.status) }}</span>
-                <span class="pm-article-card__meta text-body-sm tabular-nums">{{ fmt(item.updatedAt) }}</span>
-              </div>
-              <h2 class="pm-article-card__title text-title-lg">{{ item.titleAr }}</h2>
-              <p class="text-body-sm">{{ item.summaryAr }}</p>
-              @if (item.rejectionReason) {
-                <p class="pm-field__hint">سبب الرفض: {{ item.rejectionReason }}</p>
-              }
-            </div>
-            <footer class="pm-article-card__footer pm-actions">
-              @if (!isGold()) {
-                <span class="pm-text-muted">التعديل متاح في باقة Gold</span>
-              } @else {
-                <button type="button" class="pm-btn pm-btn--outline" (click)="startEdit(item)">تعديل</button>
-                @if (confirmingId() === item.id) {
-                  <button type="button" class="pm-btn pm-btn--danger" (click)="remove(item)">تأكيد الحذف</button>
-                  <button type="button" class="pm-btn pm-btn--ghost" (click)="confirmingId.set(null)">إلغاء</button>
-                } @else {
-                  <button type="button" class="pm-btn pm-btn--danger" (click)="confirmingId.set(item.id)">حذف</button>
+      @if (!isGold()) {
+        <p class="pm-alert">
+          سجل للقراءة فقط: انتهت باقة Gold، ومقالاتك المنشورة تبقى ظاهرة للزوار والطلاب كما هي.
+          لا يمكن كتابة مقال جديد أو تعديل مقال أو حذفه حتى تجديد الاشتراك.
+        </p>
+      }
+
+      @if (editing() && isGold()) {
+        <form class="pm-card pm-card--pad" [formGroup]="form" (ngSubmit)="save()">
+          <h2 class="pm-card__title">{{ currentId() ? 'تعديل مقال' : 'مقال جديد' }}</h2>
+          <div class="pm-admin-form">
+            <label class="pm-field pm-field--full">
+              <span>العنوان</span>
+              <input type="text" formControlName="titleAr" maxlength="200" />
+              <small class="pm-field__hint">مطلوب · من ٥ إلى ٢٠٠ حرف</small>
+            </label>
+            <label class="pm-field pm-field--full">
+              <span>الملخص</span>
+              <textarea rows="2" formControlName="summaryAr" maxlength="400"></textarea>
+              <small class="pm-field__hint">مطلوب · من ٢٠ إلى ٤٠٠ حرف</small>
+            </label>
+            <label class="pm-field pm-field--full">
+              <span>النص (بدون HTML)</span>
+              <textarea rows="10" formControlName="bodyAr" maxlength="20000"></textarea>
+              <small class="pm-field__hint">مطلوب · ١٠٠ حرف على الأقل</small>
+            </label>
+          </div>
+          <div class="pm-actions">
+            <button type="submit" class="pm-btn pm-btn--primary" [disabled]="busy() || form.invalid">
+              {{ busy() ? 'جاري النشر...' : 'نشر المقال' }}
+            </button>
+            <button type="button" class="pm-btn pm-btn--ghost" (click)="cancel()">إلغاء</button>
+          </div>
+          @if (form.invalid) {
+            <p class="pm-field__hint pm-mt-sm">النشر يحتاج إكمال العنوان والملخص والنص.</p>
+          }
+        </form>
+      }
+
+      @if (items().length === 0) {
+        <div class="pm-card pm-card--pad pm-mt-sm">
+          <p class="pm-text-muted">
+            @if (isGold()) {
+              لا توجد مقالات بعد. أي مقال تكتبه يظهر للزوار فورًا.
+            } @else {
+              لا توجد مقالات محفوظة لهذه المنشأة.
+            }
+          </p>
+        </div>
+      } @else {
+        <div class="pm-card-grid">
+          @for (item of items(); track item.id) {
+            <article class="pm-card pm-article-card">
+              <div class="pm-article-card__body">
+                <div class="pm-article-card__head">
+                  <span class="pm-badge" [class.pm-badge--pending]="item.status !== 'Published'">{{ statusLabel(item.status) }}</span>
+                  <span class="pm-article-card__meta text-body-sm tabular-nums">{{ fmt(item.updatedAt) }}</span>
+                </div>
+                <h2 class="pm-article-card__title text-title-lg">{{ item.titleAr }}</h2>
+                <p class="text-body-sm">{{ item.summaryAr }}</p>
+                @if (item.rejectionReason) {
+                  <p class="pm-field__hint">سبب الرفض: {{ item.rejectionReason }}</p>
                 }
+              </div>
+              @if (isGold()) {
+                <footer class="pm-article-card__footer pm-actions">
+                  <button type="button" class="pm-btn pm-btn--outline" (click)="startEdit(item)">تعديل</button>
+                  @if (confirmingId() === item.id) {
+                    <button type="button" class="pm-btn pm-btn--danger" (click)="remove(item)">تأكيد الحذف</button>
+                    <button type="button" class="pm-btn pm-btn--ghost" (click)="confirmingId.set(null)">إلغاء</button>
+                  } @else {
+                    <button type="button" class="pm-btn pm-btn--danger" (click)="confirmingId.set(item.id)">حذف</button>
+                  }
+                </footer>
               }
-            </footer>
-          </article>
-        }
-      </div>
+            </article>
+          }
+        </div>
+      }
     }
   `
 })
@@ -119,6 +127,10 @@ export class ProviderArticlesComponent implements OnInit {
   readonly confirmingId = signal<number | null>(null);
   /** The server decides Gold; this only mirrors it so a Free provider never sees a dead button. */
   readonly isGold = signal(false);
+  /** True when the facility ever held Gold: a lapsed plan keeps its articles as read-only history. */
+  readonly hadGold = signal(false);
+  /** Nothing renders until the plan answers, so a Gold provider never sees the lock card flash. */
+  readonly ready = signal(false);
   readonly currentId = signal<number | null>(null);
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
@@ -130,11 +142,24 @@ export class ProviderArticlesComponent implements OnInit {
     bodyAr: ['', [Validators.required, Validators.minLength(100)]]
   });
 
+  /** Never had Gold: no editor, no button, no list, just the lock card with the upgrade path. */
+  locked(): boolean {
+    return !this.isGold() && !this.hadGold();
+  }
+
   ngOnInit(): void {
     this.api.getPlan().subscribe({
-      next: (plan) => this.isGold.set(plan.isGold),
+      next: (plan) => {
+        this.isGold.set(plan.isGold);
+        this.hadGold.set(plan.isGold || plan.hadGold === true || plan.history.some((h) => h.toPlan === 'Gold'));
+        this.ready.set(true);
+      },
       // A plan that cannot be read must not unlock the editor: the server still refuses the save.
-      error: () => this.isGold.set(false)
+      error: () => {
+        this.isGold.set(false);
+        this.hadGold.set(false);
+        this.ready.set(true);
+      }
     });
     this.load();
   }
@@ -197,6 +222,9 @@ export class ProviderArticlesComponent implements OnInit {
   }
 
   remove(item: ProviderArticle): void {
+    if (!this.isGold()) {
+      return;
+    }
     this.api.deleteArticle(item.id).subscribe({
       next: () => {
         this.confirmingId.set(null);

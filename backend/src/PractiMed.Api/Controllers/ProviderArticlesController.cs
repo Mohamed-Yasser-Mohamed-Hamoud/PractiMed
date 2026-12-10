@@ -171,6 +171,18 @@ public class ProviderArticlesController : ProviderControllerBase
     [RequireAntiforgery]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
+        var facility = await OwnFacilityAsync(ct);
+        if (facility is null)
+        {
+            return NotFoundArabic("لا توجد منشأة مرتبطة بهذا الحساب.");
+        }
+
+        // Read-only means read-only: a lapsed plan keeps its published articles as they are.
+        if (!facility.IsGold)
+        {
+            return GoldRequired();
+        }
+
         var article = await _db.Articles
             .FirstOrDefaultAsync(a => a.Id == id && a.Facility.OwnerUserId == CurrentUserId, ct);
         if (article is null)
@@ -187,7 +199,7 @@ public class ProviderArticlesController : ProviderControllerBase
 
     private ObjectResult GoldRequired() => new(new ApiErrorResponse(
         StatusCodes.Status403Forbidden, "Forbidden",
-        "المقالات متاحة في باقة Gold فقط. تواصل مع إدارة المنصة للترقية."))
+        "المقالات متاحة في باقة Gold فقط. يمكنك الترقية من صفحة «الباقة»."))
     { StatusCode = StatusCodes.Status403Forbidden };
 
     private sealed record OwnFacilityInfo(int Id, bool IsGold);

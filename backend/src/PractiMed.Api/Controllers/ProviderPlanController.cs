@@ -59,6 +59,9 @@ public class ProviderPlanController : ProviderControllerBase
 
         var subscriptions = SubscriptionTimeline.Build(payments, planLogs);
 
+        var hadGold = facility.Plan == PlanPolicy.Gold
+            || planLogs.Any(p => p.ToPlan == PlanPolicy.Gold);
+
         return Ok(new ProviderPlanDto(
             facility.Plan,
             PlanPolicy.IsGoldActive(facility.Plan, facility.PlanExpiresAt),
@@ -66,7 +69,8 @@ public class ProviderPlanController : ProviderControllerBase
             facility.PlanExpiresAt,
             facility.PlanNote,
             history,
-            subscriptions));
+            subscriptions,
+            hadGold));
     }
 
     [HttpGet("analytics")]

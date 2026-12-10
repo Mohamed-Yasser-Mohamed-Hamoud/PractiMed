@@ -9,7 +9,10 @@ public record ProviderPlanDto(
     DateTime? ExpiresAt,
     string? Note,
     IReadOnlyList<PlanHistoryItemDto> History,
-    IReadOnlyList<SubscriptionGroupDto> Subscriptions
+    IReadOnlyList<SubscriptionGroupDto> Subscriptions,
+    // True when the facility ever held Gold, so a lapsed plan can keep read-only history
+    // while a facility that never subscribed stays locked out of Gold-only pages.
+    bool HadGold = false
 );
 
 public record ProviderArticleDto(
