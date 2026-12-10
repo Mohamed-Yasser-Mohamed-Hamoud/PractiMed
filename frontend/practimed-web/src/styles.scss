@@ -1795,6 +1795,7 @@ textarea:focus-visible,
 
 /* The arrow these links draw points the way the language reads: left in Arabic, right in English. */
 html[dir='ltr'] .pm-entry-card__link .material-symbols-outlined,
-html[dir='ltr'] .pm-sides__link .material-symbols-outlined {
+html[dir='ltr'] .pm-sides__link .material-symbols-outlined,
+html[dir='ltr'] .pm-sample-card__cta .material-symbols-outlined {
   transform: scaleX(-1);
 }
