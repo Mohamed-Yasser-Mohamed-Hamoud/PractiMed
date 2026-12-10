@@ -62,7 +62,7 @@
         <p class="text-body-sm pm-text-muted">اعرف المعامل والمستشفيات اللي بتوفر تدريبًا عمليًا وأجهزة طبية في تخصصك.</p>
       </div>
       @if (!signedIn()) {
-        <a routerLink="/student/register" class="pm-btn pm-btn--primary">اعمل حساب طالب</a>
+        <a routerLink="/student/register" class="pm-sides__link">اعمل حساب طالب <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></a>
       }
     </article>
 
@@ -73,7 +73,7 @@
         <p class="text-body-sm pm-text-muted">ملف مجاني لمنشأتك يظهر لطلاب التخصصات الطبية، مع أجهزتك وفرص التدريب.</p>
       </div>
       @if (!signedIn()) {
-        <a routerLink="/provider/register" class="pm-btn pm-btn--primary">سجّل منشأتك</a>
+        <a routerLink="/provider/register" class="pm-sides__link">سجّل منشأتك <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></a>
       }
     </article>
   </div>

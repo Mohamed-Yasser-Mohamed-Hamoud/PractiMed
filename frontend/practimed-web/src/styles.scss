@@ -1792,3 +1792,9 @@ textarea:focus-visible,
 .pm-header__signout:hover {
   color: var(--pm-error);
 }
+
+/* The arrow these links draw points the way the language reads: left in Arabic, right in English. */
+html[dir='ltr'] .pm-entry-card__link .material-symbols-outlined,
+html[dir='ltr'] .pm-sides__link .material-symbols-outlined {
+  transform: scaleX(-1);
+}

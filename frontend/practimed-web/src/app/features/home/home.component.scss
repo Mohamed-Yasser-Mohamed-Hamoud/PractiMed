@@ -703,3 +703,24 @@
     font-size: 16px;
   }
 }
+
+/* The side cards lead on with a quiet text link, so the hero keeps the only filled button on the
+   first screen. */
+.pm-sides__link {
+  margin-inline-start: auto;
+  color: var(--pm-primary);
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  white-space: nowrap;
+
+  .material-symbols-outlined {
+    font-size: 16px;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
