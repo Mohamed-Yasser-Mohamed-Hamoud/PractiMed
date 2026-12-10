@@ -259,6 +259,7 @@ export const EN: Record<string, string> = {
   "باقتك مفعّلة: شارة Gold على ملفك، الظهور المميز في نتائج البحث، المقالات، الإحصائيات، وترويج التدريبات. عند انتهاء الباقة يعود الحساب إلى Free تلقائياً دون حذف أي بيانات، وتبقى المقالات المنشورة ظاهرة للزوار.": "Your plan is active: a Gold badge on your profile, featured placement in search results, articles, analytics, and training promotion. When the plan ends the account returns to Free automatically without deleting any data, and published articles stay visible to visitors.",
   "بانتظار المراجعة": "Awaiting review",
   "بحث": "Search",
+  "ابحث عن معمل أو تخصص أو جهاز": "Search for a lab, specialty or equipment",
   "بدون تقييم": "No rating",
   "بدون صلاحيات": "No permissions",
   "بمراجعة إدارية قبل النشر.": "with admin review before publishing.",

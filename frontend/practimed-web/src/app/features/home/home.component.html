@@ -16,31 +16,66 @@
       </p>
 
 
-
-      <div class="pm-hero__cta-row">
-        <!-- One action on the first screen. Signing in and creating an account stay in the header,
-             so a visitor arriving for the first time is not asked to choose between three doors. -->
-        <a routerLink="/facilities" class="pm-btn pm-btn--primary pm-btn--lg">تصفح المعامل</a>
-      </div>
+      @if (signedIn()) {
+        <!-- The search belongs to the member view: a visitor's way in is the header's two entries. -->
+      <form class="pm-hero__search" [formGroup]="searchForm" (ngSubmit)="onSearchSubmit()" role="search">
+        <!-- The member's one action on this screen: type what he came for and land on the results. -->
+        <div class="pm-searchbar">
+          <span class="material-symbols-outlined pm-searchbar__icon" aria-hidden="true">search</span>
+          <input
+            type="search"
+            class="pm-searchbar__input"
+            formControlName="q"
+            placeholder="ابحث عن معمل أو تخصص أو جهاز"
+            aria-label="ابحث عن معمل أو تخصص أو جهاز"
+          />
+          <button type="submit" class="pm-btn pm-btn--primary pm-searchbar__btn">بحث</button>
+        </div>
+      </form>
+      } @else {
+        <!-- The visitor's one action: it goes to the sign-in page, not straight into the catalogue. -->
+        <div class="pm-hero__cta-row">
+          <a routerLink="/student/login" class="pm-btn pm-btn--primary pm-btn--lg">تصفح المعامل</a>
+        </div>
+      }
 
     </div>
 
     <div class="pm-hero__media">
       <div class="pm-hero__media-card">
-        <picture>
-          <source
-            type="image/webp"
-            srcset="/images/hero_lab_training-480.webp 480w, /images/hero_lab_training-960.webp 960w"
-            sizes="(max-width: 900px) 92vw, 560px"
-          />
-          <img
-            src="/images/hero_lab_training-960.jpg"
-            srcset="/images/hero_lab_training-480.jpg 480w, /images/hero_lab_training-960.jpg 960w"
-            sizes="(max-width: 900px) 92vw, 560px"
-            alt="تدريب عملي لطلاب التخصصات الطبية داخل معمل تحاليل حديث تحت إشراف متخصص"
-            class="pm-hero__media-img"
-          />
-        </picture>
+        @if (signedIn()) {
+          <!-- The member's own picture: one student at the bench, closer and in the middle of the work,
+               instead of the group portrait a visitor sees. -->
+          <picture>
+            <source
+              type="image/webp"
+              srcset="/images/hero_student_training-480.webp 480w, /images/hero_student_training-960.webp 960w"
+              sizes="(max-width: 900px) 92vw, 560px"
+            />
+            <img
+              src="/images/hero_student_training-960.jpg"
+              srcset="/images/hero_student_training-480.jpg 480w, /images/hero_student_training-960.jpg 960w"
+              sizes="(max-width: 900px) 92vw, 560px"
+              alt="طالبة تخصصات طبية تحمّل أنبوبة عينة في جهاز تحاليل داخل معمل حديث"
+              class="pm-hero__media-img"
+            />
+          </picture>
+        } @else {
+          <picture>
+            <source
+              type="image/webp"
+              srcset="/images/hero_lab_training-480.webp 480w, /images/hero_lab_training-960.webp 960w"
+              sizes="(max-width: 900px) 92vw, 560px"
+            />
+            <img
+              src="/images/hero_lab_training-960.jpg"
+              srcset="/images/hero_lab_training-480.jpg 480w, /images/hero_lab_training-960.jpg 960w"
+              sizes="(max-width: 900px) 92vw, 560px"
+              alt="تدريب عملي لطلاب التخصصات الطبية داخل معمل تحاليل حديث تحت إشراف متخصص"
+              class="pm-hero__media-img"
+            />
+          </picture>
+        }
         <div class="pm-hero__media-caption">
           <span class="text-body-sm">صورة توضيحية للتدريب المعملي تحت إشراف متخصص</span>
           <span class="pm-hero__media-badge">إشراف مباشر</span>
@@ -50,8 +85,7 @@
   </div>
 </section>
 
-<!-- Sample facility cards: a teaser of what members see -->
-
+@if (!signedIn()) {
 <!-- The two sides, one line each -->
 <section class="pm-section pm-container pm-sides-wrap">
   <div class="pm-sides">
@@ -78,6 +112,10 @@
     </article>
   </div>
 </section>
+}
+
+<!-- Sample facility cards: a teaser of what members see -->
+
 <section class="pm-section pm-container">
   <div class="pm-section__header">
     <div>

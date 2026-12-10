@@ -294,6 +294,38 @@
 }
 
 /* The account menu: one place for the person's pages, hidden until it is opened. */
+.pm-header__account-name {
+  // The person's own name, plain text, where the account button used to be. It still opens their
+  // page. It truncates rather than pushing the bar around, so a long name cannot reach the logo.
+  display: inline-flex;
+  align-items: center;
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 6px 2px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--pm-primary);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+
+  &:hover,
+  &:focus-visible {
+    border-bottom-color: var(--pm-primary);
+  }
+
+  @media (max-width: 1023px) {
+    max-width: 34vw;
+    font-size: 13px;
+  }
+
+  @media (max-width: 480px) {
+    max-width: 30vw;
+    font-size: 12px;
+  }
+}
+
 .pm-header__account-wrap {
   position: relative;
 }

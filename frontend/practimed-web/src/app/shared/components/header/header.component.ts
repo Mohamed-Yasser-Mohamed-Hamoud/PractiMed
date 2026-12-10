@@ -40,24 +40,28 @@ export class HeaderComponent {
     // confirmed last. Reading the per-portal signals directly showed the previous student to a
     // provider who had just signed in on the same browser.
     const who = this.session.user();
+    // The bar shows the person's own name in place of the account button, so a signed-in visit reads
+    // as changed. A facility shows its name first, since that is the account it is working in. When
+    // the name is missing the button's own wording stands in, never a blank space.
+    const named = (value: string | null | undefined) => (value ?? '').trim();
     if (who?.role === 'Provider') {
       return {
         label: 'حسابي',
-        name: who.fullName,
+        name: named(who.facilityName) || named(who.fullName),
         home: '/provider',
       };
     }
     if (who?.role === 'Student') {
       return {
         label: 'حسابي',
-        name: who.fullName,
+        name: named(who.fullName),
         home: '/student',
       };
     }
     if (who?.role === 'Admin') {
       return {
         label: 'حسابي',
-        name: who.fullName,
+        name: named(who.fullName),
         home: '/admin',
         items: [{ label: 'لوحة الإدارة', link: '/admin' }]
       };

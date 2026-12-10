@@ -28,6 +28,21 @@
         >
           الرئيسية
         </a>
+        @if (account()) {
+          <a routerLink="/search" routerLinkActive="is-active" class="pm-header__nav-link">البحث والاستكشاف</a>
+          <a
+            routerLink="/search"
+            [queryParams]="{ type: 'training' }"
+            routerLinkActive="is-active"
+            class="pm-header__nav-link"
+          >التدريب العملي</a>
+          <a
+            routerLink="/search"
+            [queryParams]="{ type: 'equipment' }"
+            routerLinkActive="is-active"
+            class="pm-header__nav-link"
+          >الأجهزة الطبية</a>
+        }
       </nav>
     </div>
 
@@ -35,7 +50,9 @@
       <app-lang-switch />
 
       @if (account(); as acc) {
-        <a [routerLink]="acc.home" class="pm-btn pm-btn--primary pm-header__account">{{ acc.label }}</a>
+        <a [routerLink]="acc.home" class="pm-header__account-name" [title]="acc.name || acc.label">{{
+          acc.name || acc.label
+        }}</a>
         <button type="button" class="pm-header__signout pm-header__desktop-only" (click)="signOut()">
           خروج
         </button>
@@ -64,6 +81,21 @@
   @if (mobileMenuOpen()) {
     <nav aria-label="قائمة الهاتف" class="pm-header__mobile-drawer">
       <a routerLink="/" class="pm-header__drawer-link" (click)="closeMobileMenu()">الرئيسية</a>
+      @if (account()) {
+        <a routerLink="/search" class="pm-header__drawer-link" (click)="closeMobileMenu()">البحث والاستكشاف</a>
+        <a
+          routerLink="/search"
+          [queryParams]="{ type: 'training' }"
+          class="pm-header__drawer-link"
+          (click)="closeMobileMenu()"
+        >التدريب العملي</a>
+        <a
+          routerLink="/search"
+          [queryParams]="{ type: 'equipment' }"
+          class="pm-header__drawer-link"
+          (click)="closeMobileMenu()"
+        >الأجهزة الطبية</a>
+      }
       <a routerLink="/facilities" class="pm-header__drawer-link" (click)="closeMobileMenu()">ملفات المنشآت</a>
       <button type="button" class="pm-header__drawer-link" (click)="toggleLanguage()">
         {{ lang() === 'ar' ? 'English' : 'العربية' }}
