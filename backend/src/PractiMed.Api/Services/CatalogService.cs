@@ -219,8 +219,13 @@ public class CatalogService : ICatalogService
 
         var totalCount = await baseQuery.CountAsync(ct);
         page = ClampPage(page, totalCount, pageSize);
+
+        // A Gold facility is listed above the Free ones, and within each group the order is the id,
+        // so the paid accounts are the first thing a visitor sees on the list.
+        var now = DateTime.UtcNow;
         var items = await baseQuery
-            .OrderBy(f => f.Id)
+            .OrderByDescending(f => f.Plan == PlanPolicy.Gold && (f.PlanExpiresAt == null || f.PlanExpiresAt > now))
+            .ThenBy(f => f.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(f => new FacilitySummaryDto(

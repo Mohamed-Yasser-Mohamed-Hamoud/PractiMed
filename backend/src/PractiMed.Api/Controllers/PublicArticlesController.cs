@@ -33,9 +33,12 @@ public class PublicArticlesController : ControllerBase
         var now = DateTime.UtcNow;
 
         var query = _db.Articles.AsNoTracking()
+            // A lapsed plan hides its articles from visitors; the rows stay untouched, so renewing
+            // brings them back exactly as they were. Only the public read is gated, never the data.
             .Where(a => a.Status == ArticleStatus.Published
                 && a.Facility.IsActive
-                && a.Facility.ApprovalStatus == "Approved");
+                && a.Facility.ApprovalStatus == "Approved"
+                && a.Facility.Plan == PlanPolicy.Gold && (a.Facility.PlanExpiresAt == null || a.Facility.PlanExpiresAt > now));
 
         if (!string.IsNullOrWhiteSpace(q))
         {
@@ -80,7 +83,8 @@ public class PublicArticlesController : ControllerBase
             .Where(a => a.Slug == slug
                 && a.Status == ArticleStatus.Published
                 && a.Facility.IsActive
-                && a.Facility.ApprovalStatus == "Approved")
+                && a.Facility.ApprovalStatus == "Approved"
+                && a.Facility.Plan == PlanPolicy.Gold && (a.Facility.PlanExpiresAt == null || a.Facility.PlanExpiresAt > now))
             .Select(a => new PublicArticleDetailDto(
                 a.Id,
                 a.TitleAr,

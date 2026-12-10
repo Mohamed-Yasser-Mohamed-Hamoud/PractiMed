@@ -1,6 +1,13 @@
 // English copy for the interface. Keys are the Arabic source strings exactly as they are written
 // in the templates, so a missing key shows the Arabic text instead of a broken label.
 export const EN: Record<string, string> = {
+  "تغيير باقة المنشأة": "Change the facility plan",
+  "الباقة الجديدة": "New plan",
+  "الباقة الحالية": "Current plan",
+  "الاشتراك شهر واحد. التاريخ متظبط على ٣٠ يوم من النهارده — غيّره لو الحالة مختلفة.": "The subscription is one month. The date is set to 30 days from today; change it if the case is different.",
+  "لو رجعت Free، المقالات ومميزات Gold بتختفي عن الزوار فورًا. البيانات نفسها بتفضل زي ما هي في قاعدة البيانات وترجع زي ما كانت بالظبط أول ما ترجع Gold.": "If the account goes back to Free, the articles and the Gold extras disappear from visitors at once. The data itself stays exactly as it is in the database and comes back exactly as it was the moment the account returns to Gold.",
+  "ملاحظة داخلية (اختياري)": "Internal note (optional)",
+  "تأكيد التغيير": "Confirm the change",
   "شوف فرص التدريب المتاحة في المعامل والمستشفيات واختار اللي يناسب تخصصك.": "See the training opportunities available in labs and hospitals, and pick the one that fits your specialty.",
   "اعرف الأجهزة المتاحة للاستخدام وإمكانياتها والمتطلبات قبل الزيارة.": "Find the equipment available for use, its capabilities and the requirements before you visit.",
   "تصفح المنصة": "Browse the platform",
@@ -957,4 +964,7 @@ export const EN: Record<string, string> = {
   "بعد الشهر ترجع للباقة المجانية تلقائياً لو ما جددتش.": "After the month you go back to the Free plan automatically unless you renew.",
   "بياناتك مش بتضيع.": "Nothing you added is lost.",
   "كل اللي أضفته بيتحفظ زي ما هو، ويرجع زي ما كان بالظبط لما تجدد، وتقدر تضيف تاني.": "Everything you added is kept exactly as it is, comes back the way it was when you renew, and you can add again.",
+  "إضافات Gold (المقالات والملف الموسّع والترويج والظهور المميز) تختفي من الزوار،": "Gold extras (articles, the expanded profile, promotion and featured placement) disappear from visitors,",
+  "وترجع زي ما هي بالظبط أول ما تجدد.": "and come back exactly as they were the moment you renew.",
+  "كل اللي أضفته بيتحفظ زي ما هو، وإضافات Gold بتختفي من الزوار لما الباقة تنتهي، وترجع زي ما كان بالظبط لما تجدد، وتقدر تضيف تاني.": "Everything you added is kept as it is; the Gold extras disappear from visitors when the plan ends, come back exactly as they were when you renew, and you can add again.",
 };
