@@ -61,6 +61,8 @@ export interface ProviderFacilityUpdate {
 }
 
 export interface ProviderMe {
+  /** False for an account created through Google, which has no password of its own. */
+  hasPassword: boolean;
   id: number;
   fullName: string;
   email: string;

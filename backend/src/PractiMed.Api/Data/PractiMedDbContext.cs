@@ -37,6 +37,8 @@ public class PractiMedDbContext : DbContext
     public DbSet<PaymentRequest> PaymentRequests => Set<PaymentRequest>();
     public DbSet<UserRoleGrant> UserRoleGrants => Set<UserRoleGrant>();
     public DbSet<AccountConfirmation> AccountConfirmations => Set<AccountConfirmation>();
+    public DbSet<EmailCodeRequest> EmailCodeRequests => Set<EmailCodeRequest>();
+    public DbSet<LoginThrottle> LoginThrottles => Set<LoginThrottle>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -426,6 +428,27 @@ public class PractiMedDbContext : DbContext
                 .WithOne()
                 .HasForeignKey<StudentProfile>(x => x.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Codes that are not about opening an account: a new password, or proving the mailbox
+        // before the account is deleted. One row per account and purpose.
+        modelBuilder.Entity<EmailCodeRequest>(e =>
+        {
+            e.ToTable("EmailCodeRequests");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Purpose).HasMaxLength(40).IsRequired();
+            e.Property(x => x.CodeHash).HasMaxLength(128).IsRequired();
+            e.HasIndex(x => new { x.UserId, x.Purpose }).IsUnique();
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Wrong-password counting per account, so one attacker cannot lock out a whole carrier.
+        modelBuilder.Entity<LoginThrottle>(e =>
+        {
+            e.ToTable("LoginThrottles");
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => x.UserId).IsUnique();
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // One row per account: it carries the emailed code until the address is proved, then the

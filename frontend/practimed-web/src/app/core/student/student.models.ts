@@ -28,6 +28,8 @@ export interface ProfileReviews {
 
 export interface StudentMe {
   userId: number;
+  /** False for an account created through Google, which has no password of its own. */
+  hasPassword: boolean;
   fullName: string;
   email: string;
   phoneNumber: string | null;

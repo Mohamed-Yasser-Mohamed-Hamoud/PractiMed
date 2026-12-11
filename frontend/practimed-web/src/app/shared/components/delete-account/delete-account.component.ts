@@ -1,6 +1,7 @@
 import { Component, Input, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Observable } from 'rxjs';
 import { StudentAuthService } from '../../../core/student/student-auth.service';
 import { ProviderAuthService } from '../../../core/provider/provider-auth.service';
 import { fieldErrors } from '../../form-errors';
@@ -43,6 +44,35 @@ import { fieldErrors } from '../../form-errors';
               }
             </label>
 
+            @if (hasPassword()) {
+              <label class="pm-field">
+                <span>كلمة المرور الحالية <span class="pm-field__req" aria-hidden="true">*</span></span>
+                <input type="password" formControlName="currentPassword" autocomplete="current-password" dir="ltr" />
+                <small class="pm-field__hint">مطلوب · كلمة المرور التي تدخل بها الآن</small>
+                @if (error('currentPassword'); as msg) {
+                  <small class="pm-field__error">{{ msg }}</small>
+                }
+              </label>
+            } @else {
+              <label class="pm-field">
+                <span>كود التأكيد من بريدك <span class="pm-field__req" aria-hidden="true">*</span></span>
+                <input type="text" formControlName="code" inputmode="numeric" maxlength="6" dir="ltr" />
+                <small class="pm-field__hint">مطلوب · أرسل الكود أولاً ثم اكتبه هنا</small>
+                @if (error('code'); as msg) {
+                  <small class="pm-field__error">{{ msg }}</small>
+                }
+              </label>
+              <button type="button" class="pm-btn pm-btn--ghost" [disabled]="sending() || cooldown() > 0" (click)="sendCode()">
+                @if (sending()) {
+                  جارٍ الإرسال…
+                } @else if (cooldown() > 0) {
+                  أعد الإرسال بعد {{ cooldown() }} ثانية
+                } @else {
+                  أرسل كوداً إلى بريدي
+                }
+              </button>
+            }
+
             @if (failure()) {
               <p class="pm-alert pm-alert--error" role="alert">{{ failure() }}</p>
             }
@@ -73,9 +103,21 @@ export class DeleteAccountComponent {
   readonly failure = signal<string | null>(null);
   readonly serverErrors = signal<Record<string, string>>({});
 
+  readonly sending = signal(false);
+  readonly cooldown = signal(0);
+  private timer: ReturnType<typeof setInterval> | null = null;
+
   readonly form = this.fb.nonNullable.group({
-    confirmText: ['', Validators.required]
+    confirmText: ['', Validators.required],
+    currentPassword: [''],
+    code: ['']
   });
+
+  /** Whether this account signs in with a password, or only through Google. */
+  hasPassword(): boolean {
+    const me = this.role === 'provider' ? this.provider.me() : this.student.me();
+    return me?.hasPassword !== false;
+  }
 
   lines(): string[] {
     if (this.role === 'provider') {
@@ -102,7 +144,7 @@ export class DeleteAccountComponent {
   openConfirm(): void {
     this.failure.set(null);
     this.serverErrors.set({});
-    this.form.reset({ confirmText: '' });
+    this.form.reset({ confirmText: '', currentPassword: '', code: '' });
     this.confirming.set(true);
   }
 
@@ -113,10 +155,10 @@ export class DeleteAccountComponent {
     this.confirming.set(false);
     this.failure.set(null);
     this.serverErrors.set({});
-    this.form.reset({ confirmText: '' });
+    this.form.reset({ confirmText: '', currentPassword: '', code: '' });
   }
 
-  error(name: 'confirmText'): string | null {
+  error(name: 'confirmText' | 'currentPassword' | 'code'): string | null {
     const fromServer = this.serverErrors()[name];
     if (fromServer) {
       return fromServer;
@@ -125,7 +167,55 @@ export class DeleteAccountComponent {
     if (!control.invalid || !control.touched) {
       return null;
     }
+    if (name === 'currentPassword') {
+      return 'اكتب كلمة المرور الحالية.';
+    }
+    if (name === 'code') {
+      return 'اكتب الكود الذي وصلك في البريد.';
+    }
     return 'اكتب كلمة «حذف».';
+  }
+
+  /** Sends the deletion code, for an account with no password to type. */
+  sendCode(): void {
+    if (this.sending() || this.cooldown() > 0) {
+      return;
+    }
+
+    this.sending.set(true);
+    this.failure.set(null);
+    const call: Observable<{ sent: boolean; message?: string }> =
+      this.role === 'provider' ? this.provider.deleteCode() : this.student.deleteCode();
+    call.subscribe({
+      next: (result) => {
+        this.sending.set(false);
+        if (result.sent) {
+          this.failure.set(null);
+          this.startCooldown(60);
+          return;
+        }
+        this.failure.set(result.message ?? 'تعذّر إرسال الكود الآن. حاول بعد قليل.');
+      },
+      error: () => {
+        this.sending.set(false);
+        this.failure.set('تعذّر إرسال الكود الآن. حاول بعد قليل.');
+      }
+    });
+  }
+
+  private startCooldown(seconds: number): void {
+    this.cooldown.set(seconds);
+    if (this.timer) {
+      clearInterval(this.timer);
+    }
+    this.timer = setInterval(() => {
+      const next = this.cooldown() - 1;
+      this.cooldown.set(next > 0 ? next : 0);
+      if (next <= 0 && this.timer) {
+        clearInterval(this.timer);
+        this.timer = null;
+      }
+    }, 1000);
   }
 
   submit(): void {
@@ -143,10 +233,26 @@ export class DeleteAccountComponent {
     this.failure.set(null);
     this.serverErrors.set({});
 
-    const { confirmText } = this.form.getRawValue();
-    const call = this.role === 'provider'
-      ? this.provider.deleteAccount(confirmText)
-      : this.student.deleteAccount(confirmText);
+    const { confirmText, currentPassword, code } = this.form.getRawValue();
+    if (this.hasPassword() && !currentPassword) {
+      this.busy.set(false);
+      this.form.controls.currentPassword.markAsTouched();
+      this.failure.set('اكتب كلمة المرور الحالية لتأكيد الحذف.');
+      return;
+    }
+    if (!this.hasPassword() && !code.trim()) {
+      this.busy.set(false);
+      this.form.controls.code.markAsTouched();
+      this.failure.set('أرسل الكود إلى بريدك واكتبه هنا لتأكيد الحذف.');
+      return;
+    }
+
+    const payload = this.hasPassword()
+      ? { confirmText, currentPassword }
+      : { confirmText, code: code.trim() };
+    const call: Observable<void> = this.role === 'provider'
+      ? this.provider.deleteAccount(payload)
+      : this.student.deleteAccount(payload);
 
     call.subscribe({
       next: () => {

@@ -23,6 +23,22 @@ public static class VerificationCodes
     public static string Hash(int userId, string code) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{userId}:{code}")));
 
+    /// <summary>A code bound to the account and to what it is for, so one code cannot open another door.</summary>
+    public static string HashFor(int userId, string purpose, string code) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{userId}:{purpose}:{code}")));
+
+    public static bool MatchesFor(int userId, string purpose, string? storedHash, string code)
+    {
+        if (string.IsNullOrEmpty(storedHash))
+        {
+            return false;
+        }
+
+        var candidate = Encoding.UTF8.GetBytes(HashFor(userId, purpose, code));
+        var stored = Encoding.UTF8.GetBytes(storedHash);
+        return stored.Length == candidate.Length && CryptographicOperations.FixedTimeEquals(stored, candidate);
+    }
+
     /// <summary>Constant-time comparison, so a wrong code cannot be narrowed down by timing.</summary>
     public static bool Matches(int userId, string? storedHash, string code)
     {

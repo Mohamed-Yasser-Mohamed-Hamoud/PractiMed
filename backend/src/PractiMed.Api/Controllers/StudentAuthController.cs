@@ -275,11 +275,27 @@ public class StudentAuthController : ControllerBase
             return failure;
         }
 
+        var lockedUntil = await AccountSecurity.LockedUntilAsync(_db, user.Id, ct);
+        if (lockedUntil is not null)
+        {
+            return StatusCode(StatusCodes.Status429TooManyRequests, new ApiErrorResponse(
+                StatusCodes.Status429TooManyRequests, "Too Many Requests", AccountSecurity.LockedMessage(lockedUntil.Value)));
+        }
+
         var result = _hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
         if (result == PasswordVerificationResult.Failed)
         {
+            var locked = await AccountSecurity.RecordFailureAsync(_db, user.Id, ct);
+            if (locked is not null)
+            {
+                return StatusCode(StatusCodes.Status429TooManyRequests, new ApiErrorResponse(
+                    StatusCodes.Status429TooManyRequests, "Too Many Requests", AccountSecurity.LockedMessage(locked.Value)));
+            }
+
             return failure;
         }
+
+        await AccountSecurity.ClearFailuresAsync(_db, user.Id, ct);
 
         var confirmed = await _db.AccountConfirmations
             .AnyAsync(c => c.UserId == user.Id && c.ConfirmedAt != null, ct);
@@ -302,6 +318,105 @@ public class StudentAuthController : ControllerBase
 
         var me = await BuildMeAsync(user.Id, ct);
         return me is null ? failure : Ok(me);
+    }
+
+    /// <summary>
+    /// Forgotten password, step one: mail a code to that address. The answer does not say whether an
+    /// address has an account, with one honest exception: a Google-only account has no password to
+    /// reset, so it is told to use the Google button instead of waiting for a code that changes nothing.
+    /// </summary>
+    [HttpPost("forgot-password")]
+    [EnableRateLimiting("provider-auth")]
+    [AllowAnonymous]
+    [RequireAntiforgery]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request, CancellationToken ct)
+    {
+        var email = request.Email.Trim().ToLowerInvariant();
+        var user = await _db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Email == email, ct);
+
+        if (user?.Role is null || user.Role.Name != "Student" || !user.IsActive)
+        {
+            return Ok(new { sent = false });
+        }
+
+        if (!await AccountCodes.HasPasswordAsync(_db, user.Id, ct))
+        {
+            return Ok(new { sent = false, googleOnly = true });
+        }
+
+        var (sent, error) = await AccountCodes.IssueAsync(_db, _mail, user, EmailCodeRequest.PasswordReset, ct);
+        return Ok(new { sent, message = error });
+    }
+
+    /// <summary>
+    /// Forgotten password, step two: the code sets a new password. Every session issued with the old
+    /// password stops working, the per-account lock is cleared, and the person lands signed in.
+    /// </summary>
+    [HttpPost("reset-password")]
+    [EnableRateLimiting("provider-auth")]
+    [AllowAnonymous]
+    [RequireAntiforgery]
+    public async Task<ActionResult<StudentMeDto>> ResetPassword(ResetPasswordRequest request, CancellationToken ct)
+    {
+        if (!string.Equals(request.NewPassword, request.ConfirmPassword, StringComparison.Ordinal))
+        {
+            ModelState.AddModelError(nameof(request.ConfirmPassword), "كلمتا المرور غير متطابقتين.");
+            return ValidationProblem(ModelState);
+        }
+
+        var email = request.Email.Trim().ToLowerInvariant();
+        var user = await _db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Email == email, ct);
+        const string generic = "الكود غير صحيح أو انتهت صلاحيته. اطلب كوداً جديداً.";
+        if (user?.Role is null || user.Role.Name != "Student" || !user.IsActive)
+        {
+            return BadRequest(CodeProblem(generic));
+        }
+
+        var problem = await AccountCodes.VerifyAsync(_db, user.Id, EmailCodeRequest.PasswordReset, request.Code, ct);
+        if (problem is not null)
+        {
+            return BadRequest(CodeProblem(problem));
+        }
+
+        user.PasswordHash = _hasher.HashPassword(user, request.NewPassword);
+        user.SecurityStamp = Guid.NewGuid().ToString("N");
+
+        // An account that came through Google and has just chosen a password is no longer Google-only.
+        var confirmation = await _db.AccountConfirmations.FirstOrDefaultAsync(c => c.UserId == user.Id, ct);
+        if (confirmation is not null && string.Equals(confirmation.Note, "google", StringComparison.OrdinalIgnoreCase))
+        {
+            confirmation.Note = "email-code";
+        }
+
+        await _db.SaveChangesAsync(ct);
+        await AccountSecurity.ClearFailuresAsync(_db, user.Id, ct);
+
+        _log.LogInformation("Student account {UserId} set a new password with an emailed code.", user.Id);
+        await SignInAsync(user, user.Role.Name);
+
+        var me = await BuildMeAsync(user.Id, ct);
+        return me is null ? Unauthorized() : Ok(me);
+    }
+
+    /// <summary>
+    /// Sends the code that confirms an account deletion, for an account with no password to type.
+    /// Signed-in only, and the code is bound to the account and to this purpose.
+    /// </summary>
+    [HttpPost("delete-code")]
+    [EnableRateLimiting("provider-auth")]
+    [Authorize]
+    [RequireAntiforgery]
+    public async Task<IActionResult> DeleteCode(CancellationToken ct)
+    {
+        var id = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        var (sent, error) = await AccountCodes.IssueAsync(_db, _mail, user, EmailCodeRequest.AccountDelete, ct);
+        return Ok(new { sent, message = error });
     }
 
     /// <summary>The code email, and whether the mail server took it.</summary>
@@ -609,14 +724,48 @@ public class StudentAuthController : ControllerBase
             return Unauthorized();
         }
 
-        // The typed phrase is the whole lock: a Google account has no password to confirm with, and
-        // the phrase cannot be produced by one stray click.
+        // The typed phrase is the first lock. The second is how this account signs in: a password
+        // account gives its current password back, a Google account proves the mailbox with a code.
         if (!DeleteConfirmation.Matches(request.ConfirmText))
         {
             return BadRequest(new ApiErrorResponse(
                 StatusCodes.Status400BadRequest,
                 "Bad Request",
                 "اكتب كلمة «حذف» في خانة التأكيد (أو DELETE بالإنكليزية) لتأكيد الحذف."));
+        }
+
+        var signsInWithPassword = await AccountCodes.HasPasswordAsync(_db, user.Id, ct);
+        if (signsInWithPassword)
+        {
+            if (string.IsNullOrEmpty(request.CurrentPassword) ||
+                user.PasswordHash is null ||
+                _hasher.VerifyHashedPassword(user, user.PasswordHash, request.CurrentPassword) == PasswordVerificationResult.Failed)
+            {
+                return BadRequest(new ApiErrorResponse(
+                    StatusCodes.Status400BadRequest,
+                    "Bad Request",
+                    "كلمة المرور الحالية غير صحيحة. اكتبها لتأكيد حذف الحساب.",
+                    new Dictionary<string, string[]> { ["currentPassword"] = new[] { "كلمة المرور الحالية غير صحيحة." } }));
+            }
+        }
+        else
+        {
+            if (string.IsNullOrWhiteSpace(request.Code))
+            {
+                return BadRequest(new ApiErrorResponse(
+                    StatusCodes.Status400BadRequest,
+                    "Bad Request",
+                    "أرسل كوداً إلى بريدك واكتبه هنا لتأكيد حذف الحساب.",
+                    new Dictionary<string, string[]> { ["code"] = new[] { "الكود مطلوب." } }));
+            }
+
+            var codeProblem = await AccountCodes.VerifyAsync(_db, user.Id, EmailCodeRequest.AccountDelete, request.Code, ct);
+            if (codeProblem is not null)
+            {
+                return BadRequest(new ApiErrorResponse(
+                    StatusCodes.Status400BadRequest, "Bad Request", codeProblem,
+                    new Dictionary<string, string[]> { ["code"] = new[] { codeProblem } }));
+            }
         }
 
         await using var transaction = _db.Database.IsRelational()
@@ -629,6 +778,12 @@ public class StudentAuthController : ControllerBase
             .Where(r => r.TargetType == Review.TargetStudent && r.StudentUserId == id)
             .ExecuteDeleteAsync(ct);
         await _db.StudentProfiles.Where(p => p.UserId == id).ExecuteDeleteAsync(ct);
+
+        // The account's own records: the sign-up confirmation, the codes it was sent, and its
+        // wrong-password counter. The confirmation's foreign key is restrictive, so it goes first.
+        await _db.EmailCodeRequests.Where(c => c.UserId == id).ExecuteDeleteAsync(ct);
+        await _db.LoginThrottles.Where(t => t.UserId == id).ExecuteDeleteAsync(ct);
+        await _db.AccountConfirmations.Where(c => c.UserId == id).ExecuteDeleteAsync(ct);
         await _db.Users.Where(u => u.Id == id).ExecuteDeleteAsync(ct);
 
         if (transaction is not null)
@@ -740,6 +895,7 @@ public class StudentAuthController : ControllerBase
             profile?.AcademicYear ?? 0,
             ReviewMapping.AverageRating(reviews),
             reviews.Count,
-            reviews.Select(r => r.ToDto(userId)).ToList());
+            reviews.Select(r => r.ToDto(userId)).ToList(),
+            await AccountCodes.HasPasswordAsync(_db, userId, ct));
     }
 }

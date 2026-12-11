@@ -85,7 +85,8 @@ public record StudentMeDto(
     int AcademicYear,
     double? AverageRating,
     int ReviewCount,
-    IReadOnlyList<ReviewDto> Reviews
+    IReadOnlyList<ReviewDto> Reviews,
+    bool HasPassword
 );
 
 /// <summary>

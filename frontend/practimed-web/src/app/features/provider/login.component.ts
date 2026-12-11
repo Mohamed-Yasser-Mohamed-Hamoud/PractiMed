@@ -68,6 +68,9 @@ import { environment } from '../../../environments/environment';
         <app-google-button [clientId]="googleClientId" role="provider" (credential)="onGoogle($event)" />
 
         <p class="pm-auth__alt">
+          <a routerLink="/provider/forgot-password">نسيت كلمة المرور؟</a>
+        </p>
+        <p class="pm-auth__alt">
           ليس لديك حساب؟
           <a routerLink="/provider/register">سجّل منشأتك</a>
         </p>
@@ -142,7 +145,7 @@ export class ProviderLoginComponent {
         const detail = response?.error?.detail;
         this.error.set(response?.status === 401
           ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'
-          : response?.status === 403 && detail
+          : (response?.status === 403 || response?.status === 429) && detail
             ? detail
             : 'تعذّر تسجيل الدخول. حاول مرة أخرى.');
       }

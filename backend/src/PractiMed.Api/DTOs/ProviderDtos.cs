@@ -86,7 +86,8 @@ public record ProviderMeDto(
     string FullName,
     string Email,
     string Role,
-    ProviderFacilityDto? Facility
+    ProviderFacilityDto? Facility,
+    bool HasPassword
 );
 
 public class ProviderFacilityUpdateRequest

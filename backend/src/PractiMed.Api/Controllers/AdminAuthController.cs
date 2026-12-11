@@ -124,16 +124,11 @@ public class AdminAuthController : ControllerBase
     [HttpGet("recovery")]
     [EnableRateLimiting("public-api")]
     [AllowAnonymous]
-    public async Task<IActionResult> RecoveryStatus(CancellationToken ct)
+    public IActionResult RecoveryStatus()
     {
-        var configured = !string.IsNullOrWhiteSpace(_configuration["Admin:RecoveryToken"]);
-        var adminCount = await _db.Users
-            .Where(u => u.Role != null
-                && (u.Role.Name == AdminRoles.Admin || u.Role.Name == AdminRoles.SuperAdmin)
-                && u.IsActive)
-            .CountAsync(ct);
-
-        return Ok(new AdminRecoveryStatusDto(configured, adminCount));
+        // Deliberately says nothing: not whether a recovery key is configured, and not how many
+        // admins exist. Anyone could call this; the answer is the same either way.
+        return NoContent();
     }
 
     /// <summary>

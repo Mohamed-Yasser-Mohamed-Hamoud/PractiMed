@@ -90,10 +90,9 @@ export class AdminForgotPasswordComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.auth.recoveryStatus().subscribe({
-      next: (status) => this.configured.set(status.recoveryConfigured),
-      error: () => this.configured.set(null)
-    });
+    // The server no longer says whether a recovery key is configured, so the form is always offered
+    // and the answer comes from the submit itself.
+    this.configured.set(true);
   }
 
   /** The API states the real reason (wrong key, unknown email, weak password); show that before the generic copy. */

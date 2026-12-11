@@ -64,6 +64,9 @@ import { environment } from '../../../environments/environment';
         <app-google-button [clientId]="googleClientId" role="student" (credential)="onGoogle($event)" />
 
         <p class="pm-auth__alt">
+          <a routerLink="/student/forgot-password">نسيت كلمة المرور؟</a>
+        </p>
+        <p class="pm-auth__alt">
           ليس لديك حساب؟
           <a routerLink="/student/register">أنشئ حساب طالب</a>
         </p>
@@ -132,7 +135,7 @@ export class StudentLoginComponent {
         this.error.set(
           response?.status === 401
             ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'
-            : response?.status === 403 && detail
+            : (response?.status === 403 || response?.status === 429) && detail
               ? detail
               : 'تعذّر تسجيل الدخول. حاول مرة أخرى.'
         );

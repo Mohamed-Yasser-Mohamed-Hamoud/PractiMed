@@ -85,14 +85,48 @@ export class ProviderAuthService {
    * Closes the account and the facility for good. The server deletes the rows, so the email is free
    * to register again with either role; nothing is soft-deleted here.
    */
-  deleteAccount(confirmText: string): Observable<void> {
+  deleteAccount(payload: { confirmText: string; currentPassword?: string; code?: string }): Observable<void> {
     return this.http
-      .post<void>(`${this.base}/delete-account`, { confirmText }, { withCredentials: true })
+      .post<void>(`${this.base}/delete-account`, payload, { withCredentials: true })
       .pipe(tap(() => {
         this.me.set(null);
         this.session.clear();
         this.csrf.invalidate();
       }));
+  }
+
+  /** Sends the code that confirms a deletion, for an account with no password to type. */
+  deleteCode(): Observable<{ sent: boolean; message?: string }> {
+    return this.http.post<{ sent: boolean; message?: string }>(
+      `${this.base}/delete-code`,
+      {},
+      { withCredentials: true }
+    );
+  }
+
+  /** Forgotten password: ask for a code on that address. */
+  forgotPassword(email: string): Observable<{ sent: boolean; googleOnly?: boolean; message?: string }> {
+    return this.http.post<{ sent: boolean; googleOnly?: boolean; message?: string }>(
+      `${this.base}/forgot-password`,
+      { email },
+      { withCredentials: true }
+    );
+  }
+
+  /** Forgotten password: the code sets a new one and signs the person in. */
+  resetPassword(
+    email: string,
+    code: string,
+    newPassword: string,
+    confirmPassword: string
+  ): Observable<ProviderMe> {
+    return this.http
+      .post<ProviderMe>(
+        `${this.base}/reset-password`,
+        { email, code, newPassword, confirmPassword },
+        { withCredentials: true }
+      )
+      .pipe(tap((me) => this.accept(me)));
   }
 
   loadMe(): Observable<ProviderMe> {

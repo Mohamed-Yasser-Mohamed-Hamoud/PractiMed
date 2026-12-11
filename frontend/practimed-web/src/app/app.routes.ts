@@ -57,6 +57,13 @@ export const routes: Routes = [
     title: 'تسجيل منشأة — PractiMed'
   },
   {
+    // Forgotten password for a facility account. No guard: no session yet.
+    path: 'provider/forgot-password',
+    loadComponent: () =>
+      import('./features/provider/forgot-password.component').then((m) => m.ProviderForgotPasswordComponent),
+    title: 'نسيت كلمة المرور — PractiMed'
+  },
+  {
     // The page the emailed code lands on. No guard: the person has no session until the code works.
     path: 'provider/verify',
     loadComponent: () => import('./features/provider/verify.component').then((m) => m.ProviderVerifyComponent),
@@ -73,6 +80,13 @@ export const routes: Routes = [
     canActivate: [studentGuestGuard],
     loadComponent: () => import('./features/student/register.component').then((m) => m.StudentRegisterComponent),
     title: 'إنشاء حساب طالب — PractiMed'
+  },
+  {
+    // Forgotten password: the code comes by email, then a new password. No guard: no session yet.
+    path: 'student/forgot-password',
+    loadComponent: () =>
+      import('./features/student/forgot-password.component').then((m) => m.StudentForgotPasswordComponent),
+    title: 'نسيت كلمة المرور — PractiMed'
   },
   {
     // The page the emailed code lands on. No guard: the person has no session until the code works.

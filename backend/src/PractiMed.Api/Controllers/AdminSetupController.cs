@@ -49,11 +49,11 @@ public class AdminSetupController : ControllerBase
     [HttpGet("status")]
     [EnableRateLimiting("public-api")]
     [AllowAnonymous]
-    public async Task<ActionResult<AdminSetupStatusDto>> Status(CancellationToken ct)
+    public IActionResult Status()
     {
-        var configured = !string.IsNullOrWhiteSpace(_configuration["Admin:BootstrapToken"]);
-        var superAdminExists = await SuperAdminExistsAsync(ct);
-        return Ok(new AdminSetupStatusDto(configured && !superAdminExists, configured));
+        // Says nothing about the server: not whether a bootstrap token is configured, and not whether
+        // a Super Admin exists. The form is always offered; the POST answers honestly when it is used.
+        return NoContent();
     }
 
     [HttpPost]
