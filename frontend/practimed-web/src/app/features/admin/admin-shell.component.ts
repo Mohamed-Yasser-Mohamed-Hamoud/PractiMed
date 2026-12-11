@@ -39,6 +39,10 @@ import { adminRoleLabel } from '../../core/admin/admin-capabilities';
           <a routerLink="/admin/students" routerLinkActive="is-active">
             <span class="material-symbols-outlined" aria-hidden="true">school</span> الطلاب
           </a>          }
+          @if (auth.can('providers.manage')) {
+          <a routerLink="/admin/confirmations" routerLinkActive="is-active">
+            <span class="material-symbols-outlined" aria-hidden="true">how_to_reg</span> تأكيد الحسابات
+          </a>          }
           @if (auth.can('subscriptions.manage')) {
           <a routerLink="/admin/subscriptions" routerLinkActive="is-active">
             <span class="material-symbols-outlined" aria-hidden="true">workspace_premium</span> الاشتراكات

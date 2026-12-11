@@ -36,6 +36,7 @@ public class PractiMedDbContext : DbContext
     public DbSet<PlatformSetting> PlatformSettings => Set<PlatformSetting>();
     public DbSet<PaymentRequest> PaymentRequests => Set<PaymentRequest>();
     public DbSet<UserRoleGrant> UserRoleGrants => Set<UserRoleGrant>();
+    public DbSet<AccountConfirmation> AccountConfirmations => Set<AccountConfirmation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

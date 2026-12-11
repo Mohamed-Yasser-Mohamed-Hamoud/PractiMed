@@ -222,6 +222,12 @@ export const routes: Routes = [
         title: 'الطلاب — PractiMed'
       },
       {
+        path: 'confirmations',
+        loadComponent: () => import('./features/admin/confirmations.component').then((m) => m.AdminConfirmationsComponent),
+        canActivate: [adminPermissionGuard('providers.manage')],
+        title: 'تأكيد الحسابات — PractiMed'
+      },
+      {
         path: 'subscriptions',
         loadComponent: () =>
           import('./features/admin/subscriptions.component').then((m) => m.AdminSubscriptionsComponent),

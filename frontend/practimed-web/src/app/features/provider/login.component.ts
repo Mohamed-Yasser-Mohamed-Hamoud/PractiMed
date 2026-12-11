@@ -132,9 +132,13 @@ export class ProviderLoginComponent {
       },
       error: (response) => {
         this.busy.set(false);
+        // A 403 carries the server's own reason, such as an account still waiting for confirmation.
+        const detail = response?.error?.detail;
         this.error.set(response?.status === 401
           ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'
-          : 'تعذّر تسجيل الدخول. حاول مرة أخرى.');
+          : response?.status === 403 && detail
+            ? detail
+            : 'تعذّر تسجيل الدخول. حاول مرة أخرى.');
       }
     });
   }

@@ -44,3 +44,20 @@ public class UserRoleGrant
     public User User { get; set; } = null!;
     public Role Role { get; set; } = null!;
 }
+
+/// <summary>
+/// A new account is not usable until it is confirmed. The row is the record of that step: created at
+/// sign-up, filled in by whoever confirms it. Nothing about the existing user table changes, so an
+/// account created before this feature keeps working through the grandfather rows written with it.
+/// </summary>
+public class AccountConfirmation
+{
+    public int Id { get; set; }
+    public int UserId { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? ConfirmedAt { get; set; }
+    public int? ConfirmedByUserId { get; set; }
+    public string? Note { get; set; }
+
+    public User User { get; set; } = null!;
+}

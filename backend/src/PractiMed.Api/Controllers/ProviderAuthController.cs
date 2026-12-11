@@ -173,7 +173,9 @@ public class ProviderAuthController : ControllerBase
             }
         }
 
-        await SignInAsync(user, providerRole.Name);
+        // No session at sign-up: the account waits for a confirmation row before it can sign in.
+        _db.AccountConfirmations.Add(new AccountConfirmation { UserId = user.Id, CreatedAt = DateTime.UtcNow });
+        await _db.SaveChangesAsync(ct);
 
         var me = await BuildMeAsync(user.Id, ct);
         return CreatedAtAction(nameof(Me), null, me);
@@ -205,6 +207,16 @@ public class ProviderAuthController : ControllerBase
         if (result == PasswordVerificationResult.Failed)
         {
             return failure;
+        }
+
+        var confirmed = await _db.AccountConfirmations
+            .AnyAsync(c => c.UserId == user.Id && c.ConfirmedAt != null, ct);
+        if (!confirmed)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new ApiErrorResponse(
+                StatusCodes.Status403Forbidden,
+                "Forbidden",
+                "تم إنشاء الحساب، لكنه بانتظار التأكيد. سيُفتح لك الدخول بعد أن تؤكده إدارة المنصة."));
         }
 
         if (result == PasswordVerificationResult.SuccessRehashNeeded)
