@@ -270,6 +270,14 @@ public class AdminProvidersController : ControllerBase
         }
 
         await _db.StudentProfiles.Where(p => p.UserId == userId).ExecuteDeleteAsync(ct);
+
+        // The account's own rows go before the account. The confirmation row's foreign key is
+        // restrictive in the database even though the model calls it a cascade, so a plain delete of
+        // the user fails on FK_AccountConfirmations_Users; the same three deletes the provider's own
+        // delete runs, in the same order.
+        await _db.EmailCodeRequests.Where(c => c.UserId == userId).ExecuteDeleteAsync(ct);
+        await _db.LoginThrottles.Where(t => t.UserId == userId).ExecuteDeleteAsync(ct);
+        await _db.AccountConfirmations.Where(c => c.UserId == userId).ExecuteDeleteAsync(ct);
         await _db.Users.Where(u => u.Id == userId).ExecuteDeleteAsync(ct);
 
         if (transaction is not null)
