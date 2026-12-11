@@ -48,6 +48,9 @@
             @if (tr.durationAr) {
               <span class="pm-badge" [class.pm-badge--gold]="tr.facilityIsGold" [class.pm-badge--neutral]="!tr.facilityIsGold">{{ duration(tr.durationAr) }}</span>
             }
+            @if (tr.priceEgp !== null && tr.priceEgp !== undefined) {
+              <span class="pm-badge pm-badge--teal tabular-nums">{{ price(tr.priceEgp) }}</span>
+            }
           </div>
 
           <h1 class="text-headline-lg">{{ tr.titleAr }}</h1>
@@ -132,6 +135,10 @@
             <div class="pm-sidebar-meta__row">
               <span class="pm-text-muted">نوع المنشأة:</span>
               <span>{{ tr.facilityTypeNameAr }}</span>
+            </div>
+            <div class="pm-sidebar-meta__row">
+              <span class="pm-text-muted">سعر الدورة:</span>
+              <span class="tabular-nums">{{ priceText(tr.priceEgp) }}</span>
             </div>
             @if (tr.durationAr) {
               <div class="pm-sidebar-meta__row">

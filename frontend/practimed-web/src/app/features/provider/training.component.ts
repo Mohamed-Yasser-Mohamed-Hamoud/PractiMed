@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { arabicDuration } from '../../core/services/arabic-text';
+import { arabicDuration, egpPrice } from '../../core/services/arabic-text';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -49,6 +49,7 @@ import { fieldErrors, formFailureMessage } from '../../shared/form-errors';
           <h3 class="pm-manage-card__title">{{ item.titleAr }}</h3>
 
           <p class="pm-manage-card__meta">
+            <span class="tabular-nums">السعر: {{ priceText(item.priceEgp) }}</span>
             @if (item.durationAr) { <span>المدة: {{ duration(item.durationAr) }}</span> }
             <span>الصور: <span class="tabular-nums">{{ item.imageCount }}</span></span>
           </p>
@@ -98,6 +99,14 @@ import { fieldErrors, formFailureMessage } from '../../shared/form-errors';
             </select>
             <small class="pm-field__hint">{{ hint('specialtyId') }}</small>
             @if (fieldError('specialtyId'); as msg) {
+              <small class="pm-field__error">{{ msg }}</small>
+            }
+          </label>
+          <label class="pm-field">
+            <span>سعر الدورة (جنيه) <span class="pm-field__req" aria-hidden="true">*</span></span>
+            <input type="number" inputmode="decimal" min="1" max="1000000" step="1" formControlName="priceEgp" />
+            <small class="pm-field__hint">{{ hint('priceEgp') }}</small>
+            @if (fieldError('priceEgp'); as msg) {
               <small class="pm-field__error">{{ msg }}</small>
             }
           </label>
@@ -194,6 +203,11 @@ export class ProviderTrainingComponent {
     return arabicDuration(value);
   }
 
+  /** A course written before the price field says so, instead of showing an unexplained zero. */
+  priceText(value: number | null | undefined): string {
+    return egpPrice(value) || 'غير محدد';
+  }
+
   private readonly api = inject(ProviderApiService);
   private readonly publicApi = inject(PractiMedApiService);
   private readonly fb = inject(FormBuilder);
@@ -229,6 +243,10 @@ export class ProviderTrainingComponent {
       hint: 'مطلوب · ٢٠ حرفاً على الأقل، و٢٠٠٠ كحد أقصى',
       error: 'الوصف ٢٠ حرفاً على الأقل، و٢٠٠٠ كحد أقصى.'
     },
+    priceEgp: {
+      hint: 'مطلوب · بالجنيه المصري، من ١ إلى ١٠٠٠٠٠٠',
+      error: 'اكتب سعر الدورة بالجنيه، من ١ إلى ١٠٠٠٠٠٠.'
+    },
     durationAr: { hint: 'اختياري · حتى ١٠٠ حرف', error: 'المدة حتى ١٠٠ حرف.' },
     attendanceModeAr: { hint: 'اختياري · حتى ١٠٠ حرف', error: 'طريقة الحضور حتى ١٠٠ حرف.' },
     supervisionDetailsAr: { hint: 'اختياري · حتى ٥٠٠ حرف', error: 'تفاصيل الإشراف حتى ٥٠٠ حرف.' },
@@ -240,6 +258,7 @@ export class ProviderTrainingComponent {
     titleAr: 'عنوان الفرصة',
     specialtyId: 'التخصص',
     descriptionAr: 'الوصف',
+    priceEgp: 'سعر الدورة',
     durationAr: 'المدة',
     attendanceModeAr: 'طريقة الحضور',
     supervisionDetailsAr: 'تفاصيل الإشراف',
@@ -253,6 +272,7 @@ export class ProviderTrainingComponent {
     titleAr: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(200)]],
     descriptionAr: ['', [Validators.required, Validators.minLength(20), Validators.maxLength(2000)]],
     specialtyId: [null as number | null, Validators.required],
+    priceEgp: [null as number | null, [Validators.required, Validators.min(1), Validators.max(1000000)]],
     durationAr: ['', Validators.maxLength(100)],
     attendanceModeAr: ['', Validators.maxLength(100)],
     supervisionDetailsAr: ['', Validators.maxLength(500)],
@@ -371,7 +391,7 @@ export class ProviderTrainingComponent {
     this.pendingFile.set(null);
     this.pendingPreview.set(null);
     this.uploadMessage.set(null);
-    this.form.reset({ isAvailable: true, isSupervised: true, specialtyId: null });
+    this.form.reset({ isAvailable: true, isSupervised: true, specialtyId: null, priceEgp: null });
     this.serverErrors.set({});
     this.message.set(null);
     this.editing.set(true);
@@ -384,6 +404,7 @@ export class ProviderTrainingComponent {
         titleAr: item.titleAr,
         descriptionAr: item.descriptionAr,
         specialtyId: item.specialtyId,
+        priceEgp: item.priceEgp ?? null,
         durationAr: item.durationAr ?? '',
         attendanceModeAr: item.attendanceModeAr ?? '',
         supervisionDetailsAr: item.supervisionDetailsAr,
@@ -469,7 +490,8 @@ export class ProviderTrainingComponent {
       attendanceModeAr: value.attendanceModeAr || null,
       certificateInfoAr: null,
       isAvailable: value.isAvailable ?? true,
-      isSupervised: value.isSupervised ?? true
+      isSupervised: value.isSupervised ?? true,
+      priceEgp: value.priceEgp ?? null
     };
 
     this.busy.set(true);

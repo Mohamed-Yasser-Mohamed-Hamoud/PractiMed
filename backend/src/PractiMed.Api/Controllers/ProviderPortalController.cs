@@ -388,6 +388,7 @@ public class ProviderTrainingController : ProviderControllerBase
                 t.IsAvailable,
                 t.IsSupervised,
                 t.DurationAr,
+                t.PriceEgp,
                 ImageCount = t.Images.Count
             })
             .ToListAsync(ct);
@@ -417,6 +418,7 @@ public class ProviderTrainingController : ProviderControllerBase
                 t.CertificateInfoAr,
                 t.IsAvailable,
                 t.IsSupervised,
+                t.PriceEgp,
                 Images = t.Images
                     .OrderBy(i => i.SortOrder)
                     .Select(i => new { i.Id, i.ImageUrl, i.AltText, i.SortOrder })
@@ -462,6 +464,7 @@ public class ProviderTrainingController : ProviderControllerBase
             CertificateInfoAr = request.CertificateInfoAr?.Trim(),
             IsAvailable = request.IsAvailable,
             IsSupervised = request.IsSupervised,
+            PriceEgp = request.PriceEgp,
             IsDemoData = false,
             CreatedAt = DateTime.UtcNow
         };
@@ -502,6 +505,7 @@ public class ProviderTrainingController : ProviderControllerBase
         training.CertificateInfoAr = request.CertificateInfoAr?.Trim();
         training.IsAvailable = request.IsAvailable;
         training.IsSupervised = request.IsSupervised;
+        training.PriceEgp = request.PriceEgp;
 
         await _db.SaveChangesAsync(ct);
         return NoContent();

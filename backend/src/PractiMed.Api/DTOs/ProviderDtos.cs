@@ -212,6 +212,10 @@ public class TrainingUpsertRequest
 
     public bool IsAvailable { get; set; } = true;
     public bool IsSupervised { get; set; } = true;
+    /// <summary>The course price in Egyptian pounds: required, never negative, never free by accident.</summary>
+    [Required(ErrorMessage = "سعر الدورة مطلوب.")]
+    [Range(typeof(decimal), "1", "1000000", ErrorMessage = "السعر يجب أن يكون بين ١ و ١٠٠٠٠٠٠ جنيه.")]
+    public decimal? PriceEgp { get; set; }
 }
 
 public record ProviderFacilityDetailDto(

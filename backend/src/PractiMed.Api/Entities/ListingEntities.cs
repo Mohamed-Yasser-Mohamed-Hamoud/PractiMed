@@ -55,6 +55,13 @@ public class TrainingOpportunity
     public string? CertificateInfoAr { get; set; }
     public bool IsAvailable { get; set; } = true;
     public bool IsSupervised { get; set; } = true;
+
+    /// <summary>
+    /// The course price in Egyptian pounds. Null on courses written before the field existed, which the
+    /// pages say out loud rather than showing a zero that looks like a free course.
+    /// </summary>
+    public decimal? PriceEgp { get; set; }
+
     public bool IsDemoData { get; set; } = true;
 
     /// <summary>Gold-only promotion flag. Ignored while the facility's plan is not active.</summary>

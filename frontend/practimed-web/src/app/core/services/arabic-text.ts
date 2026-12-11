@@ -3,6 +3,8 @@
  * a unit is said properly here instead: «شهرين» for two, «٣ أشهر» for three to ten, and so on.
  * Anything that is not a bare number and a unit is left exactly as the facility wrote it.
  */
+import { uiDateLocale } from './language.service';
+
 const NUM = (value: number): string => value.toLocaleString('ar-EG');
 
 const MONTHS = /شهر|شهور|أشهر|اشهر/;
@@ -49,4 +51,17 @@ export function arabicDuration(text: string | null | undefined): string {
   }
 
   return value;
+}
+
+/**
+ * A course price in Egyptian pounds, or null when the course predates the price field. The pages
+ * say «غير محدد» in that case instead of a zero that would read as a free course.
+ */
+export function egpPrice(value: number | null | undefined): string {
+  if (value === null || value === undefined) {
+    return '';
+  }
+  const locale = uiDateLocale() === 'en-GB' ? 'en-GB' : 'ar-EG';
+  const amount = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value);
+  return `${amount} جنيه`;
 }

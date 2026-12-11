@@ -107,7 +107,8 @@ public class CatalogService : ICatalogService
             t.Images.OrderByDescending(i => i.IsPrimary).ThenBy(i => i.SortOrder).Select(i => i.ImageUrl).FirstOrDefault(),
             t.IsDemoData,
             t.Facility.Plan == PlanPolicy.Gold && (t.Facility.PlanExpiresAt == null || t.Facility.PlanExpiresAt > DateTime.UtcNow),
-            t.IsPromoted && t.Facility.Plan == PlanPolicy.Gold && (t.Facility.PlanExpiresAt == null || t.Facility.PlanExpiresAt > DateTime.UtcNow)
+            t.IsPromoted && t.Facility.Plan == PlanPolicy.Gold && (t.Facility.PlanExpiresAt == null || t.Facility.PlanExpiresAt > DateTime.UtcNow),
+            t.PriceEgp
         );
 
     public Task<IReadOnlyList<GovernorateDto>> GetGovernoratesAsync(CancellationToken ct = default) =>
@@ -320,7 +321,10 @@ public class CatalogService : ICatalogService
                 t.IsAvailable,
                 t.IsSupervised,
                 t.Images.OrderByDescending(i => i.IsPrimary).ThenBy(i => i.SortOrder).Select(i => i.ImageUrl).FirstOrDefault(),
-                t.IsDemoData
+                t.IsDemoData,
+                false,
+                false,
+                t.PriceEgp
             ))
             .ToList();
 
@@ -577,7 +581,8 @@ public class CatalogService : ICatalogService
                 .ToList(),
             related,
             tr.IsDemoData,
-            PlanPolicy.IsGoldActive(tr.Facility.Plan, tr.Facility.PlanExpiresAt)
+            PlanPolicy.IsGoldActive(tr.Facility.Plan, tr.Facility.PlanExpiresAt),
+            tr.PriceEgp
         );
     }
 
@@ -863,7 +868,8 @@ public class CatalogService : ICatalogService
             t.Images.OrderByDescending(i => i.IsPrimary).ThenBy(i => i.SortOrder).Select(i => i.ImageUrl).FirstOrDefault(),
             t.IsDemoData,
             t.Facility.Plan == PlanPolicy.Gold && (t.Facility.PlanExpiresAt == null || t.Facility.PlanExpiresAt > DateTime.UtcNow),
-            t.IsPromoted && t.Facility.Plan == PlanPolicy.Gold && (t.Facility.PlanExpiresAt == null || t.Facility.PlanExpiresAt > DateTime.UtcNow)
+            t.IsPromoted && t.Facility.Plan == PlanPolicy.Gold && (t.Facility.PlanExpiresAt == null || t.Facility.PlanExpiresAt > DateTime.UtcNow),
+            t.PriceEgp
         ));
 
     private static IQueryable<SearchResultItemDto> ProjectEquipmentSearch(IQueryable<Equipment> query) =>

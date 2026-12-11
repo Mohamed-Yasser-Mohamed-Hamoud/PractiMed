@@ -301,6 +301,7 @@ public class PractiMedDbContext : DbContext
             e.Property(x => x.AttendanceModeAr).HasMaxLength(100);
             e.Property(x => x.CertificateInfoAr).HasMaxLength(500);
             e.Property(x => x.IsPromoted).HasDefaultValue(false);
+            e.Property(x => x.PriceEgp).HasPrecision(10, 2);
             e.HasIndex(x => x.FacilityId);
             e.HasIndex(x => x.SpecialtyId);
             e.HasIndex(x => new { x.IsAvailable, x.IsSupervised });

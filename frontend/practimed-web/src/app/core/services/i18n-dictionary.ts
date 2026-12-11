@@ -967,4 +967,12 @@ export const EN: Record<string, string> = {
   "إضافات Gold (المقالات والملف الموسّع والترويج والظهور المميز) تختفي من الزوار،": "Gold extras (articles, the expanded profile, promotion and featured placement) disappear from visitors,",
   "وترجع زي ما هي بالظبط أول ما تجدد.": "and come back exactly as they were the moment you renew.",
   "كل اللي أضفته بيتحفظ زي ما هو، وإضافات Gold بتختفي من الزوار لما الباقة تنتهي، وترجع زي ما كان بالظبط لما تجدد، وتقدر تضيف تاني.": "Everything you added is kept as it is; the Gold extras disappear from visitors when the plan ends, come back exactly as they were when you renew, and you can add again.",
+  "سعر الدورة (جنيه)": "Course price (EGP)",
+  "سعر الدورة:": "Course price:",
+  "سعر الدورة": "Course price",
+  "السعر:": "Price:",
+  "مطلوب · بالجنيه المصري، من ١ إلى ١٠٠٠٠٠٠": "Required · in Egyptian pounds, from 1 to 1,000,000",
+  "اكتب سعر الدورة بالجنيه، من ١ إلى ١٠٠٠٠٠٠.": "Enter the course price in pounds, from 1 to 1,000,000.",
+  "سعر الدورة مطلوب.": "The course price is required.",
+  "السعر يجب أن يكون بين ١ و ١٠٠٠٠٠٠ جنيه.": "The price must be between 1 and 1,000,000 pounds.",
 };

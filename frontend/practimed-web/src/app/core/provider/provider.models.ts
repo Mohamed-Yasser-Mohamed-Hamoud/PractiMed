@@ -131,6 +131,8 @@ export interface TrainingListItem {
   isAvailable: boolean;
   isSupervised: boolean;
   durationAr: string | null;
+  /** The course price in EGP; null on courses written before the field existed. */
+  priceEgp: number | null;
   imageCount: number;
 }
 
@@ -159,6 +161,7 @@ export interface TrainingUpsert {
   certificateInfoAr: string | null;
   isAvailable: boolean;
   isSupervised: boolean;
+  priceEgp: number | null;
 }
 
 export interface ImageStatus {

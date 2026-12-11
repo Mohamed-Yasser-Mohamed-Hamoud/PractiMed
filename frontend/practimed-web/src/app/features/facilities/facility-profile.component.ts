@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { arabicDuration } from '../../core/services/arabic-text';
+import { arabicDuration, egpPrice } from '../../core/services/arabic-text';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FacilityDetail, PublicArticle } from '../../core/models/practimed.models';
@@ -24,6 +24,15 @@ export class FacilityProfileComponent implements OnInit {
   /** «2 شهر» is read as «شهرين». */
   duration(value: string | null | undefined): string {
     return arabicDuration(value);
+  }
+
+  /** «١٢٠٠ جنيه» for a priced course, «غير محدد» for one written before the price field existed. */
+  price(value: number | null | undefined): string {
+    return egpPrice(value);
+  }
+
+  priceText(value: number | null | undefined): string {
+    return egpPrice(value) || 'غير محدد';
   }
 
   private readonly api = inject(PractiMedApiService);

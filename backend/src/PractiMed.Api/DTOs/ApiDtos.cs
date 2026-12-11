@@ -146,7 +146,8 @@ public record TrainingSummaryDto(
     string? PrimaryImageUrl,
     bool IsDemoData,
     bool IsGold = false,
-    bool IsPromoted = false
+    bool IsPromoted = false,
+    decimal? PriceEgp = null
 );
 
 public record TrainingDetailDto(
@@ -176,7 +177,8 @@ public record TrainingDetailDto(
     IReadOnlyList<MediaImageDto> Images,
     IReadOnlyList<TrainingSummaryDto> RelatedTrainings,
     bool IsDemoData,
-    bool FacilityIsGold = false
+    bool FacilityIsGold = false,
+    decimal? PriceEgp = null
 );
 
 public record SearchResultItemDto(
@@ -200,7 +202,8 @@ public record SearchResultItemDto(
     string? ImageUrl,
     bool IsDemoData,
     bool IsGold = false,
-    bool IsPromoted = false
+    bool IsPromoted = false,
+    decimal? PriceEgp = null
 );
 
 /// <summary>

@@ -180,6 +180,8 @@ export interface TrainingSummary {
   certificateInfoAr: string | null;
   isAvailable: boolean;
   isSupervised: boolean;
+  /** The course price in EGP; null on courses written before the field existed. */
+  priceEgp: number | null;
   primaryImageUrl: string | null;
   isDemoData: boolean;
   /** The facility behind this item is on the Gold plan. */
@@ -209,6 +211,7 @@ export interface TrainingDetail {
   certificateInfoAr: string | null;
   isAvailable: boolean;
   isSupervised: boolean;
+  priceEgp: number | null;
   contact: FacilityContact | null;
   images: MediaImage[];
   relatedTrainings: TrainingSummary[];
@@ -259,6 +262,7 @@ export interface SearchResultItem {
   cityArea: string;
   badgeTextAr: string | null;
   durationAr: string | null;
+  priceEgp: number | null;
   isAvailable: boolean;
   isSupervised: boolean;
   imageUrl: string | null;
