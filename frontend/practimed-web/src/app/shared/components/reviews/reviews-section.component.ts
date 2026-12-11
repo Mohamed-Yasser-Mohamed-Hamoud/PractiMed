@@ -104,9 +104,6 @@ import { uiDateLocale } from '../../../core/services/language.service';
                 <div>
                   <p class="pm-reviews__author">
                     {{ review.authorName }}
-                    @if (review.isDemo) {
-                      <span class="pm-badge pm-badge--demo">تعليق تجريبي</span>
-                    }
                   </p>
                   <p class="pm-muted pm-reviews__meta">
                     {{ review.authorFacilityName || (review.authorRole === 'Student' ? 'طالب' : 'مقدم خدمة') }}

@@ -52,9 +52,6 @@ import { ReviewsSectionComponent } from '../../shared/components/reviews/reviews
           <div class="pm-field">
             <span>البريد الإلكتروني</span>
             <p class="pm-profile-locked" dir="ltr">{{ me.email }}</p>
-            @if (isDemoAccount()) {
-              <p><span class="pm-badge pm-badge--demo">طالب تجريبي</span></p>
-            }
             <p class="pm-muted pm-profile-hint">البريد الإلكتروني هو هوية الدخول ولا يمكن تغييره من هنا.</p>
           </div>
 

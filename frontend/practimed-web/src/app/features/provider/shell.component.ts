@@ -17,12 +17,6 @@ import { ProviderApiService } from '../../core/provider/provider-api.service';
   imports: [RouterOutlet],
   template: `
     <div class="pm-container pm-portal__main" [class.pm-gold-portal]="isGold()">
-      @if (isDemo()) {
-        <p class="pm-portal__demo">
-          <span class="pm-badge pm-badge--demo">منشأة تجريبية</span>
-          <span class="pm-muted">هذه المنشأة وحسابها من بيانات العرض التجريبية للمنصة.</span>
-        </p>
-      }
       @if (banner(); as b) {
         <div class="pm-approval" [class.pm-approval--bad]="b.tone === 'bad'" role="status">
           <span class="material-symbols-outlined" aria-hidden="true">{{ b.icon }}</span>

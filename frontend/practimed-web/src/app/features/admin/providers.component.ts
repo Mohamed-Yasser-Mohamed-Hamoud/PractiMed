@@ -71,9 +71,6 @@ import { uiDateLocale } from '../../core/services/language.service';
               <tr [class.is-muted]="!row.isActive">
                 <td data-label="المنشأة">
                   <strong>{{ row.nameAr }}</strong>
-                  @if (row.isDemoData) {
-                    <span class="pm-badge pm-badge--demo">منشأة تجريبية</span>
-                  }
                   <span class="pm-table__sub">{{ row.facilityTypeNameAr }} · {{ row.governorateNameAr }}</span>
                 </td>
                 <td data-label="المالك">

@@ -54,9 +54,6 @@
                     <span class="pm-badge pm-badge--gold">Gold</span>
                   }
                   <span class="pm-badge" [class.pm-badge--gold]="fac.isGold" [class.pm-badge--blue]="!fac.isGold">{{ fac.facilityTypeNameAr }}</span>
-                  @if (fac.isDemoData) {
-                    <span class="pm-badge pm-badge--demo">منشأة تجريبية</span>
-                  }
                 </div>
                 <h2 class="text-title-lg">{{ fac.nameAr }}</h2>
                 <p class="text-body-sm pm-text-muted">{{ fac.cityArea }} — {{ fac.governorateNameAr }}</p>

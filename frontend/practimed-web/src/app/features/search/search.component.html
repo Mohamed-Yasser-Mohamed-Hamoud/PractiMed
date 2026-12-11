@@ -8,7 +8,6 @@
           ابحث بالكلمات المفتاحية عن الأجهزة الطبية، فرص التدريب العملي، أو اسم المعمل والمستشفى في جميع محافظات مصر.
         </p>
       </div>
-      <span class="pm-badge pm-badge--neutral pm-badge--pill">نتائج من قاعدة البيانات (بيانات تجريبية للتوضيح)</span>
     </div>
 
     <form [formGroup]="filterForm" (ngSubmit)="onFilterSubmit()" role="search" class="pm-searchbar">
@@ -206,9 +205,6 @@
                   <div class="pm-result-card__badges">
                     @if (item.isGold) {
                       <span class="pm-badge pm-badge--gold">Gold</span>
-                    }
-                    @if (item.isDemoData) {
-                      <span class="pm-badge pm-badge--demo">منشأة تجريبية</span>
                     }
                     <span
                       class="pm-badge"

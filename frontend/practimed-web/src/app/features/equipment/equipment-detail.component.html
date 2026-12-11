@@ -66,9 +66,6 @@
             <span class="pm-badge" [class.pm-badge--gold]="eq.facilityIsGold" [class.pm-badge--teal]="!eq.facilityIsGold">{{ eq.availabilityLabelAr }}</span>
             <span class="pm-badge" [class.pm-badge--gold]="eq.facilityIsGold" [class.pm-badge--blue]="!eq.facilityIsGold">{{ eq.specialtyNameAr }}</span>
             <span class="pm-badge" [class.pm-badge--gold]="eq.facilityIsGold" [class.pm-badge--neutral]="!eq.facilityIsGold">{{ eq.categoryNameAr }}</span>
-            @if (eq.isDemoData) {
-              <span class="pm-badge pm-badge--demo">منشأة تجريبية</span>
-            }
           </div>
 
           <h1 class="text-headline-lg">{{ eq.nameAr }}</h1>

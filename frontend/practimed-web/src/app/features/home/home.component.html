@@ -114,61 +114,6 @@
 </section>
 }
 
-<!-- Sample facility cards: a teaser of what members see -->
-
-<section class="pm-section pm-container">
-  <div class="pm-section__header">
-    <div>
-      <h2 class="text-headline-md">لمحة من المنشآت على المنصة</h2>
-      <p class="text-body-md pm-text-muted">
-        @if (signedIn()) {
-          نماذج توضيحية لشكل ملف المنشأة داخل المنصة. تصفح المنشآت الحقيقية وتفاصيلها من صفحة المنشآت.
-        } @else {
-          نماذج توضيحية لشكل ملف المنشأة داخل المنصة. سجّل الدخول لمشاهدة المنشآت الحقيقية وتفاصيلها.
-        }
-      </p>
-    </div>
-  </div>
-
-  <div class="pm-cards-grid pm-sample-grid">
-    <a [routerLink]="signedIn() ? '/facilities' : '/student/login'" [queryParams]="signedIn() ? {} : { returnUrl: '/facilities' }" class="pm-card pm-sample-card">
-      <div class="pm-sample-card__media">
-        <img src="/images/training_microbiology-960.jpg" alt="معمل تحاليل — صورة توضيحية" loading="lazy" width="960" height="640" />
-        <span class="pm-sample-card__flag">بيانات تجريبية</span>
-      </div>
-      <div class="pm-sample-card__body">
-        <h3 class="text-title-md">معمل الأمل للتحاليل</h3>
-        <p class="text-body-sm pm-text-muted">المحلة الكبرى، الغربية · تحاليل طبية</p>
-        <span class="pm-sample-card__cta">{{ signedIn() ? 'عرض ملفات المنشآت' : 'سجّل الدخول لعرض الملف' }} <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></span>
-      </div>
-    </a>
-
-    <a [routerLink]="signedIn() ? '/facilities' : '/student/login'" [queryParams]="signedIn() ? {} : { returnUrl: '/facilities' }" class="pm-card pm-sample-card">
-      <div class="pm-sample-card__media">
-        <img src="/images/training_molecular-960.jpg" alt="معمل أبحاث — صورة توضيحية" loading="lazy" width="960" height="640" />
-        <span class="pm-sample-card__flag">بيانات تجريبية</span>
-      </div>
-      <div class="pm-sample-card__body">
-        <h3 class="text-title-md">مركز النخبة للتحاليل المتخصصة</h3>
-        <p class="text-body-sm pm-text-muted">طنطا، الغربية · تحاليل متخصصة</p>
-        <span class="pm-sample-card__cta">{{ signedIn() ? 'عرض ملفات المنشآت' : 'سجّل الدخول لعرض الملف' }} <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></span>
-      </div>
-    </a>
-
-    <a [routerLink]="signedIn() ? '/facilities' : '/student/login'" [queryParams]="signedIn() ? {} : { returnUrl: '/facilities' }" class="pm-card pm-sample-card">
-      <div class="pm-sample-card__media">
-        <img src="/images/equip_chemistry_analyzer-960.jpg" alt="جهاز تحاليل كيميائية — صورة توضيحية" loading="lazy" width="960" height="640" />
-        <span class="pm-sample-card__flag">بيانات تجريبية</span>
-      </div>
-      <div class="pm-sample-card__body">
-        <h3 class="text-title-md">معمل الشفاء التحليلي</h3>
-        <p class="text-body-sm pm-text-muted">المنصورة، الدقهلية · أجهزة تحاليل</p>
-        <span class="pm-sample-card__cta">{{ signedIn() ? 'عرض ملفات المنشآت' : 'سجّل الدخول لعرض الملف' }} <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></span>
-      </div>
-    </a>
-  </div>
-</section>
-
 <!-- The three catalogues, kept reachable as a quiet row of links below the main path. -->
 <section class="pm-section pm-container pm-entry-wrap">
   <h2 class="text-title-md pm-entry-title">تصفح المنصة</h2>

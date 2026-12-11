@@ -69,9 +69,7 @@ import { FacilityContact } from '../../../core/models/practimed.models';
             <div class="pm-contact__demo-note">
               <span class="material-symbols-outlined" aria-hidden="true">info</span>
               <span class="text-body-sm">
-                {{ isDemoData()
-                  ? 'هذا الملف نموذج تجريبي للتوضيح — لا يتم عرض أرقام هواتف أو واتساب وهمية. ستظهر قنوات الاتصال الفعلية بعد أن تضيفها المنشأة.'
-                  : 'لم تقم المنشأة بإضافة رقم هاتف أو واتساب صالح حتى الآن.' }}
+                لم تقم المنشأة بإضافة رقم هاتف أو واتساب صالح حتى الآن.
               </span>
             </div>
           }

@@ -48,9 +48,6 @@
             @if (tr.durationAr) {
               <span class="pm-badge" [class.pm-badge--gold]="tr.facilityIsGold" [class.pm-badge--neutral]="!tr.facilityIsGold">{{ duration(tr.durationAr) }}</span>
             }
-            @if (tr.isDemoData) {
-              <span class="pm-badge pm-badge--demo">منشأة تجريبية</span>
-            }
           </div>
 
           <h1 class="text-headline-lg">{{ tr.titleAr }}</h1>
