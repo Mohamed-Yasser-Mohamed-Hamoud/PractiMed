@@ -5,11 +5,12 @@ import { filter, map } from 'rxjs';
 import { FooterComponent } from './shared/components/footer/footer.component';
 import { HeaderComponent } from './shared/components/header/header.component';
 import { LanguageService } from './core/services/language.service';
+import { LeaveConfirmComponent } from './shared/components/leave-confirm/leave-confirm.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, HeaderComponent, FooterComponent],
+  imports: [RouterOutlet, HeaderComponent, FooterComponent, LeaveConfirmComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

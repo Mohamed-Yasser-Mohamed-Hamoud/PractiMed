@@ -3,6 +3,7 @@ import { providerAuthGuard, providerGuestGuard } from './core/provider/provider-
 import { adminAuthGuard, adminGuestGuard, adminPermissionGuard, adminSuperAdminGuard } from './core/admin/admin-auth.guard';
 import { studentAuthGuard, studentGuestGuard } from './core/student/student-auth.guard';
 import { visitorGateGuard } from './core/guards/visitor-gate.guard';
+import { unsavedChangesGuard } from './core/guards/unsaved-changes.guard';
 
 export const routes: Routes = [
   {
@@ -46,12 +47,14 @@ export const routes: Routes = [
   },
   {
     path: 'provider/login',
+    canDeactivate: [unsavedChangesGuard],
     canActivate: [providerGuestGuard],
     loadComponent: () => import('./features/provider/login.component').then((m) => m.ProviderLoginComponent),
     title: 'دخول مقدمي الخدمة — PractiMed'
   },
   {
     path: 'provider/register',
+    canDeactivate: [unsavedChangesGuard],
     canActivate: [providerGuestGuard],
     loadComponent: () => import('./features/provider/register.component').then((m) => m.ProviderRegisterComponent),
     title: 'تسجيل منشأة — PractiMed'
@@ -59,6 +62,7 @@ export const routes: Routes = [
   {
     // Forgotten password for a facility account. No guard: no session yet.
     path: 'provider/forgot-password',
+    canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
       import('./features/provider/forgot-password.component').then((m) => m.ProviderForgotPasswordComponent),
     title: 'نسيت كلمة المرور — PractiMed'
@@ -71,12 +75,14 @@ export const routes: Routes = [
   },
   {
     path: 'student/login',
+    canDeactivate: [unsavedChangesGuard],
     canActivate: [studentGuestGuard],
     loadComponent: () => import('./features/student/login.component').then((m) => m.StudentLoginComponent),
     title: 'دخول الطلاب — PractiMed'
   },
   {
     path: 'student/register',
+    canDeactivate: [unsavedChangesGuard],
     canActivate: [studentGuestGuard],
     loadComponent: () => import('./features/student/register.component').then((m) => m.StudentRegisterComponent),
     title: 'إنشاء حساب طالب — PractiMed'
@@ -84,6 +90,7 @@ export const routes: Routes = [
   {
     // Forgotten password: the code comes by email, then a new password. No guard: no session yet.
     path: 'student/forgot-password',
+    canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
       import('./features/student/forgot-password.component').then((m) => m.StudentForgotPasswordComponent),
     title: 'نسيت كلمة المرور — PractiMed'

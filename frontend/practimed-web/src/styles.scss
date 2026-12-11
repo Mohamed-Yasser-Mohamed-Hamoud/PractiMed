@@ -724,10 +724,13 @@ textarea:focus-visible,
 }
 
 .pm-auth {
-  min-height: 100vh;
+  /* dvh, not vh: a phone's browser bar is part of the screen, and vh ignores it. The extra bottom
+     room keeps the last field and the submit button clear of that bar. */
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: var(--pm-gutter-lg);
+  padding-bottom: calc(var(--pm-gutter-lg) + env(safe-area-inset-bottom, 0px));
   background: var(--pm-surface-container-low);
 }
 
@@ -1797,6 +1800,8 @@ textarea:focus-visible,
 @media (max-width: 480px) {
   .pm-auth {
     padding: var(--pm-gutter-md) 12px;
+    padding-bottom: calc(var(--pm-gutter-lg) + 64px + env(safe-area-inset-bottom, 0px));
+    place-items: start center;
   }
 
   .pm-auth__card {

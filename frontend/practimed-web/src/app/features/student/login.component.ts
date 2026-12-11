@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, HostListener, inject, signal } from '@angular/core';
+import { LeaveConfirmService } from '../../core/leave-confirm/leave-confirm.service';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { StudentAuthService } from '../../core/student/student-auth.service';
@@ -87,6 +88,38 @@ export class StudentLoginComponent {
   private readonly route = inject(ActivatedRoute);
 
   readonly busy = signal(false);
+  /** Set once the form has been accepted, so leaving right after that never asks. */
+  readonly submitted = signal(false);
+  private readonly leaveConfirm = inject(LeaveConfirmService);
+
+  /** Only text the person typed counts; a dropdown sitting on its default is not unsaved work. */
+  hasInput(): boolean {
+    return Object.values(this.form.getRawValue() as unknown as Record<string, unknown>).some(
+      (value) => typeof value === 'string' && value.trim().length > 0
+    );
+  }
+
+  /**
+   * Called by the router guard for every way out of this page: a link, the browser's back, or the
+   * phone's back button. The page waits on the answer instead of losing what was typed.
+   */
+  canLeave(): boolean | Promise<boolean> {
+    if (this.submitted() || !this.hasInput()) {
+      return true;
+    }
+
+    return this.leaveConfirm.ask('لو خرجت من الصفحة دلوقتي، اللي كتبته فيها هيضيع. تحب تخرج؟');
+  }
+
+  /** Closing the tab or reloading cannot wait for an answer, so the browser asks in its own way. */
+  @HostListener('window:beforeunload', ['$event'])
+  warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (!this.submitted() && this.hasInput()) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  }
+
   readonly error = signal<string | null>(null);
   readonly accountHint = signal<AccountConflict | null>(null);
 
@@ -119,6 +152,7 @@ export class StudentLoginComponent {
     this.auth.login(email, password).subscribe({
       next: () => {
         this.busy.set(false);
+        this.submitted.set(true);
         this.router.navigateByUrl('/', { replaceUrl: true });
       },
       error: (response) => {
