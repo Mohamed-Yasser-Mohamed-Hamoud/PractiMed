@@ -25,7 +25,7 @@ import { fieldErrors, formFailureMessage } from '../../shared/form-errors';
         />
 <h1 class="pm-auth__title">تسجيل منشأة جديدة</h1>
         <p class="pm-auth__hint">
-          تُنشأ المنشأة بحالة "قيد المراجعة" ولا تظهر في نتائج البحث حتى تُعتمد.
+          بتظهر منشأتك للزوار أول ما تأكد بريدك الإلكتروني بالكود اللي هيوصلك.
           الحقول المعلَّمة بـ <span class="pm-field__req">*</span> مطلوبة، والقواعد مكتوبة تحت كل حقل.
         </p>
 

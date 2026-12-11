@@ -975,4 +975,8 @@ export const EN: Record<string, string> = {
   "اكتب سعر الدورة بالجنيه، من ١ إلى ١٠٠٠٠٠٠.": "Enter the course price in pounds, from 1 to 1,000,000.",
   "سعر الدورة مطلوب.": "The course price is required.",
   "السعر يجب أن يكون بين ١ و ١٠٠٠٠٠٠ جنيه.": "The price must be between 1 and 1,000,000 pounds.",
+  "بتظهر منشأتك للزوار أول ما تأكد بريدك الإلكتروني بالكود اللي هيوصلك.": "Your facility appears to visitors as soon as you confirm your email with the code we send you.",
+  "ظاهرة للزوار": "Visible to visitors",
+  "موقوفة عن الزوار — تواصل مع الإدارة": "Suspended from visitors — contact the administration",
+  "بانتظار تأكيد البريد": "Waiting for email confirmation",
 };

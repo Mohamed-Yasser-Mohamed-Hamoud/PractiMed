@@ -15,7 +15,7 @@ import { ProviderFacilityDetail } from '../../core/provider/provider.models';
         <div>
           <p class="pm-status__label">حالة الاعتماد</p>
           <p class="pm-status__value" [class.pm-status__value--pending]="f.approvalStatus !== 'Approved'">
-            {{ f.approvalStatus === 'Approved' ? 'معتمدة وظاهرة للزوار' : 'قيد المراجعة — لا تظهر للزوار بعد' }}
+            {{ f.approvalStatus === 'Approved' ? 'ظاهرة للزوار' : 'موقوفة عن الزوار — تواصل مع الإدارة' }}
           </p>
         </div>
         <div class="pm-status__meta">

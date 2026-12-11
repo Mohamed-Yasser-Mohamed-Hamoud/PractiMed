@@ -27,7 +27,7 @@ import { uiDateLocale } from '../../core/services/language.service';
         <span>حالة الاعتماد</span>
         <select formControlName="status">
           <option value="All">الكل</option>
-          <option value="Pending">قيد المراجعة</option>
+          <option value="Pending">بانتظار تأكيد البريد</option>
           <option value="Approved">معتمدة</option>
           <option value="Rejected">مرفوضة</option>
         </select>

@@ -242,6 +242,7 @@ public class ProviderAuthController : ControllerBase
         row.CodeHash = null;
         row.CodeExpiresAt = null;
         row.Note = "email-code";
+        await ApproveFacilityForAsync(user.Id, ct);
         await _db.SaveChangesAsync(ct);
 
         _log.LogInformation("Provider account {UserId} confirmed by its email code.", user.Id);
@@ -424,7 +425,23 @@ public class ProviderAuthController : ControllerBase
             row.CodeExpiresAt = null;
         }
 
+        await ApproveFacilityForAsync(userId, ct);
         await _db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>
+    /// A provider's facility goes live the moment its email is proved: the confirmation is the only
+    /// gate, so nobody waits on an administrator. Suspending an account is still the admin's call.
+    /// </summary>
+    private async Task ApproveFacilityForAsync(int userId, CancellationToken ct)
+    {
+        var facilities = await _db.Facilities
+            .Where(f => f.OwnerUserId == userId && f.ApprovalStatus != "Approved")
+            .ToListAsync(ct);
+        foreach (var facility in facilities)
+        {
+            facility.ApprovalStatus = "Approved";
+        }
     }
 
     [HttpPost("login")]
