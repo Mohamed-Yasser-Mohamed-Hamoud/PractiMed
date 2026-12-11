@@ -130,9 +130,11 @@ public class AdminSecurityTests : IClassFixture<AdminApiFactory>
         // Signs in (and provisions on the first run of the class), then asks the status endpoint again.
         using var admin = await Api.SuperAdminAsync(_factory);
 
-        var status = await Api.JsonAsync(await admin.GetAsync("/api/admin/setup/status"));
-        Assert.False(status.GetProperty("setupRequired").GetBoolean());
-        Assert.True(status.GetProperty("bootstrapConfigured").GetBoolean());
+        // The status route no longer tells anyone whether a bootstrap token is configured or whether
+        // a Super Admin exists: it answers 204 with no body, whatever the server's state.
+        var status = await admin.GetAsync("/api/admin/setup/status");
+        Assert.Equal(HttpStatusCode.NoContent, status.StatusCode);
+        Assert.Equal(string.Empty, await status.Content.ReadAsStringAsync());
 
         var second = await Api.SendAsync(admin, HttpMethod.Post, "/api/admin/setup", new
         {
@@ -249,9 +251,10 @@ public class AdminSetupWithoutTokenTests : IClassFixture<NoBootstrapApiFactory>
     {
         using var client = _factory.CreateClient();
 
-        var status = await Api.JsonAsync(await client.GetAsync("/api/admin/setup/status"));
-        Assert.False(status.GetProperty("setupRequired").GetBoolean());
-        Assert.False(status.GetProperty("bootstrapConfigured").GetBoolean());
+        // Same answer with no token configured: the route discloses nothing either way.
+        var status = await client.GetAsync("/api/admin/setup/status");
+        Assert.Equal(HttpStatusCode.NoContent, status.StatusCode);
+        Assert.Equal(string.Empty, await status.Content.ReadAsStringAsync());
 
         var attempt = await Api.SendAsync(client, HttpMethod.Post, "/api/admin/setup", new
         {
