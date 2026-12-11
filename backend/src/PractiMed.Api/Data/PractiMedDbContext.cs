@@ -428,6 +428,21 @@ public class PractiMedDbContext : DbContext
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
+        // One row per account: it carries the emailed code until the address is proved, then the
+        // moment it was proved and who proved it. The account cannot sign in while ConfirmedAt is null.
+        modelBuilder.Entity<AccountConfirmation>(e =>
+        {
+            e.ToTable("AccountConfirmations");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Note).HasMaxLength(200);
+            e.Property(x => x.CodeHash).HasMaxLength(128);
+            e.HasIndex(x => x.UserId).IsUnique();
+            e.HasOne(x => x.User)
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
         // One table for both kinds of comment. Exactly one of StudentUserId / FacilityId is set,
         // which the controller enforces when it resolves the target.
         modelBuilder.Entity<Review>(e =>

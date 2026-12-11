@@ -344,10 +344,12 @@ export class ProviderRegisterComponent {
         specialtyIds: this.selectedSpecialties()
       })
       .subscribe({
-        next: () => {
+        next: (pending) => {
           this.busy.set(false);
-          // A new account lands on the site he just joined, signed in, not on a settings page.
-          this.router.navigateByUrl('/');
+          // The account exists but is closed until the emailed code is entered.
+          this.router.navigate(['/provider/verify'], {
+            queryParams: { email: pending.email, sent: pending.emailSent ? '1' : '0' }
+          });
         },
         error: (response) => {
           this.busy.set(false);

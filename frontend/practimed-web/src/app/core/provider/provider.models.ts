@@ -281,3 +281,11 @@ export interface ProviderPaymentInfo {
   hasPending: boolean;
   latest: ProviderPaymentRequest | null;
 }
+
+/** Same answer as the student side: account created, code sent, no session yet. */
+export interface PendingAccount {
+  userId: number;
+  fullName: string;
+  email: string;
+  emailSent: boolean;
+}

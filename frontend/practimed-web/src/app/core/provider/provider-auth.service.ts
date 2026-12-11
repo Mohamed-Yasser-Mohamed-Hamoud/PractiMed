@@ -4,7 +4,7 @@ import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { CsrfService } from '../csrf/csrf.service';
 import { SessionService } from '../session/session.service';
-import { ProviderMe, RegisterProvider } from './provider.models';
+import { PendingAccount, ProviderMe, RegisterProvider } from './provider.models';
 
 /**
  * Session state for the provider portal. The session itself is an httpOnly cookie the API sets, so
@@ -33,10 +33,24 @@ export class ProviderAuthService {
     this.csrf.invalidate();
   }
 
-  register(body: RegisterProvider): Observable<ProviderMe> {
+  /**
+   * Creates the facility account without signing anyone in: the server mails a code to that address,
+   * and the account stays closed until the code is entered on the verify page.
+   */
+  register(body: RegisterProvider): Observable<PendingAccount> {
+    return this.http.post<PendingAccount>(`${this.base}/register`, body, { withCredentials: true });
+  }
+
+  /** Enters the code from the email; on success the server sets the session cookie. */
+  verifyCode(email: string, code: string): Observable<ProviderMe> {
     return this.http
-      .post<ProviderMe>(`${this.base}/register`, body, { withCredentials: true })
+      .post<ProviderMe>(`${this.base}/verify-code`, { email, code }, { withCredentials: true })
       .pipe(tap((me) => this.accept(me)));
+  }
+
+  /** Asks for a fresh code on the same address. */
+  resendCode(email: string): Observable<{ sent: boolean }> {
+    return this.http.post<{ sent: boolean }>(`${this.base}/resend-code`, { email }, { withCredentials: true });
   }
 
   googleSignIn(idToken: string): Observable<ProviderMe> {

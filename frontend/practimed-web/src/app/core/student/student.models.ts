@@ -109,3 +109,14 @@ export function academicYearLabel(year: number): string {
 
   return ACADEMIC_YEARS.find((item) => item.value === year)?.label ?? `السنة ${year}`;
 }
+
+/**
+ * What registration answers with: the account row exists, the code is on its way to the email, and
+ * no session has been issued yet. The account opens on the verify page.
+ */
+export interface PendingAccount {
+  userId: number;
+  fullName: string;
+  email: string;
+  emailSent: boolean;
+}

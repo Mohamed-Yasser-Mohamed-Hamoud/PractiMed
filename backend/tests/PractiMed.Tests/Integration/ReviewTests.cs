@@ -35,7 +35,9 @@ public class ReviewTests : IClassFixture<ApiFactory>
         }, csrf);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        var me = await StudentAuthTests.JsonAsync(response);
+        var verify = await Api.ConfirmAsync(client, email, "provider");
+        Assert.Equal(HttpStatusCode.OK, verify.StatusCode);
+        var me = await StudentAuthTests.JsonAsync(await client.GetAsync("/api/provider/auth/me"));
         return (client, me.GetProperty("userId").GetInt32(), me.GetProperty("facility").GetProperty("id").GetInt32());
     }
 
@@ -45,7 +47,9 @@ public class ReviewTests : IClassFixture<ApiFactory>
         var response = await StudentAuthTests.PostWithCsrfAsync(
             client, "/api/student/auth/register", StudentAuthTests.Registration(email));
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        var me = await StudentAuthTests.JsonAsync(response);
+        var verify = await Api.ConfirmAsync(client, email);
+        Assert.Equal(HttpStatusCode.OK, verify.StatusCode);
+        var me = await StudentAuthTests.JsonAsync(await client.GetAsync("/api/student/auth/me"));
         return (client, me.GetProperty("userId").GetInt32());
     }
 

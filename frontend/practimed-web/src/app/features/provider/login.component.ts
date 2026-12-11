@@ -132,6 +132,12 @@ export class ProviderLoginComponent {
       },
       error: (response) => {
         this.busy.set(false);
+        // The account exists but its email is not proved yet: the code page is the way forward.
+        if (response?.status === 403 && response?.error?.errors?.emailVerification) {
+          this.router.navigate(['/provider/verify'], { queryParams: { email } });
+          return;
+        }
+
         // A 403 carries the server's own reason, such as an account still waiting for confirmation.
         const detail = response?.error?.detail;
         this.error.set(response?.status === 401

@@ -4,7 +4,7 @@ import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { CsrfService } from '../csrf/csrf.service';
 import { SessionService } from '../session/session.service';
-import { RegisterStudent, StudentMe } from './student.models';
+import { PendingAccount, RegisterStudent, StudentMe } from './student.models';
 
 /**
  * Session state for the student pages. The session itself is the same httpOnly cookie the portal
@@ -20,10 +20,24 @@ export class StudentAuthService {
   readonly me = signal<StudentMe | null>(null);
   readonly signedIn = computed(() => this.me() !== null);
 
-  register(body: RegisterStudent): Observable<StudentMe> {
+  /**
+   * Creates the account without signing anyone in: the server mails a code to that address, and the
+   * account stays closed until the code is entered on the verify page.
+   */
+  register(body: RegisterStudent): Observable<PendingAccount> {
+    return this.http.post<PendingAccount>(`${this.base}/register`, body, { withCredentials: true });
+  }
+
+  /** Enters the code from the email; on success the server sets the session cookie. */
+  verifyCode(email: string, code: string): Observable<StudentMe> {
     return this.http
-      .post<StudentMe>(`${this.base}/register`, body, { withCredentials: true })
+      .post<StudentMe>(`${this.base}/verify-code`, { email, code }, { withCredentials: true })
       .pipe(tap((me) => this.accept(me)));
+  }
+
+  /** Asks for a fresh code on the same address. */
+  resendCode(email: string): Observable<{ sent: boolean }> {
+    return this.http.post<{ sent: boolean }>(`${this.base}/resend-code`, { email }, { withCredentials: true });
   }
 
   login(email: string, password: string): Observable<StudentMe> {

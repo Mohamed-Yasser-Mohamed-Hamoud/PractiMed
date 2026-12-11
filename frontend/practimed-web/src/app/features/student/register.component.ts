@@ -28,7 +28,7 @@ import { environment } from '../../../environments/environment';
 <h1 class="pm-auth__title">إنشاء حساب طالب</h1>
         <p class="pm-auth__hint">
           حساب واحد يكفي: المنشآت التي تتعامل معها تسجّل تقييمها على ملفك، وتظهر لك هنا.
-          لا يوجد كود تحقق، فقط بريد إلكتروني وكلمة مرور.
+          سنرسل كوداً من ٦ أرقام إلى بريدك؛ أدخله ليُفتح الحساب.
           الحقول المعلَّمة بـ <span class="pm-field__req">*</span> مطلوبة، والقواعد مكتوبة تحت كل حقل.
         </p>
 
@@ -229,10 +229,12 @@ export class StudentRegisterComponent {
         confirmPassword: value.confirmPassword
       })
       .subscribe({
-        next: () => {
+        next: (pending) => {
           this.busy.set(false);
-          // A new account lands on the site he just joined, signed in, not on a settings page.
-          this.router.navigateByUrl('/');
+          // The account exists but is closed until the emailed code is entered.
+          this.router.navigate(['/student/verify'], {
+            queryParams: { email: pending.email, sent: pending.emailSent ? '1' : '0' }
+          });
         },
         error: (response) => {
           this.busy.set(false);

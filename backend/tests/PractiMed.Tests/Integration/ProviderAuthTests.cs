@@ -78,7 +78,17 @@ public class ProviderAuthTests : IClassFixture<ApiFactory>
         var response = await PostWithCsrfAsync(client, "/api/provider/auth/register", Registration("owner-a@example.com"));
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        var me = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        var pending = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        Assert.Equal("owner-a@example.com", pending.GetProperty("email").GetString());
+        Assert.True(pending.GetProperty("emailSent").GetBoolean());
+
+        // No session at sign-up: the account stays closed until the mailed code is typed.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/provider/auth/me")).StatusCode);
+
+        var verify = await Api.ConfirmAsync(client, "owner-a@example.com", "provider");
+        Assert.Equal(HttpStatusCode.OK, verify.StatusCode);
+
+        var me = JsonDocument.Parse(await verify.Content.ReadAsStringAsync()).RootElement;
         Assert.Equal("Provider", me.GetProperty("role").GetString());
         Assert.Equal("Pending", me.GetProperty("facility").GetProperty("approvalStatus").GetString());
 
@@ -161,6 +171,7 @@ public class ProviderAuthTests : IClassFixture<ApiFactory>
     {
         using var client = _factory.CreateClient();
         await PostWithCsrfAsync(client, "/api/provider/auth/register", Registration("owner-login@example.com"));
+        Assert.Equal(HttpStatusCode.OK, (await Api.ConfirmAsync(client, "owner-login@example.com", "provider")).StatusCode);
         await client.PostAsync("/api/provider/auth/logout", null);
 
         var login = await PostWithCsrfAsync(client, "/api/provider/auth/login",
@@ -189,6 +200,7 @@ public class ProviderAuthTests : IClassFixture<ApiFactory>
     {
         using var client = _factory.CreateClient();
         await PostWithCsrfAsync(client, "/api/provider/auth/register", Registration("owner-logout@example.com"));
+        Assert.Equal(HttpStatusCode.OK, (await Api.ConfirmAsync(client, "owner-logout@example.com", "provider")).StatusCode);
 
         var logout = await PostWithCsrfAsync(client, "/api/provider/auth/logout", new { });
         Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);

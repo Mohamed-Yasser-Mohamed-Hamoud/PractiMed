@@ -57,6 +57,12 @@ export const routes: Routes = [
     title: 'تسجيل منشأة — PractiMed'
   },
   {
+    // The page the emailed code lands on. No guard: the person has no session until the code works.
+    path: 'provider/verify',
+    loadComponent: () => import('./features/provider/verify.component').then((m) => m.ProviderVerifyComponent),
+    title: 'تأكيد البريد — PractiMed'
+  },
+  {
     path: 'student/login',
     canActivate: [studentGuestGuard],
     loadComponent: () => import('./features/student/login.component').then((m) => m.StudentLoginComponent),
@@ -67,6 +73,12 @@ export const routes: Routes = [
     canActivate: [studentGuestGuard],
     loadComponent: () => import('./features/student/register.component').then((m) => m.StudentRegisterComponent),
     title: 'إنشاء حساب طالب — PractiMed'
+  },
+  {
+    // The page the emailed code lands on. No guard: the person has no session until the code works.
+    path: 'student/verify',
+    loadComponent: () => import('./features/student/verify.component').then((m) => m.StudentVerifyComponent),
+    title: 'تأكيد البريد — PractiMed'
   },
   {
     path: 'student',

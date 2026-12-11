@@ -59,5 +59,12 @@ public class AccountConfirmation
     public int? ConfirmedByUserId { get; set; }
     public string? Note { get; set; }
 
+    /// <summary>The emailed code, stored as a hash bound to the account. Null once it is used up.</summary>
+    public string? CodeHash { get; set; }
+    public DateTime? CodeExpiresAt { get; set; }
+    public DateTime? CodeSentAt { get; set; }
+    public int Attempts { get; set; }
+    public DateTime? LastAttemptAt { get; set; }
+
     public User User { get; set; } = null!;
 }

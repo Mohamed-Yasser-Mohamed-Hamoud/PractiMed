@@ -120,6 +120,13 @@ export class StudentLoginComponent {
       },
       error: (response) => {
         this.busy.set(false);
+        // A 403 with the verification flag means the account exists but its email is not proved yet:
+        // send the person to the code page instead of leaving them at a dead end.
+        if (response?.status === 403 && response?.error?.errors?.emailVerification) {
+          this.router.navigate(['/student/verify'], { queryParams: { email } });
+          return;
+        }
+
         // A 403 carries the server's own reason, such as an account still waiting for confirmation.
         const detail = response?.error?.detail;
         this.error.set(

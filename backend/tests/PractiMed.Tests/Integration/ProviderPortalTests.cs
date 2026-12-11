@@ -67,6 +67,8 @@ public class ProviderPortalTests : IClassFixture<ApiFactory>
         var register = await SendAsync(client, HttpMethod.Post, "/api/provider/auth/register",
             Registration(email, facilityName, specialtyIds));
         Assert.Equal(HttpStatusCode.Created, register.StatusCode);
+        var verify = await Api.ConfirmAsync(client, email, "provider");
+        Assert.Equal(HttpStatusCode.OK, verify.StatusCode);
         return client;
     }
 

@@ -15,8 +15,9 @@ using PractiMed.Api.Services;
 namespace PractiMed.Api.Controllers;
 
 /// <summary>
-/// Student registration, sign-in and the student's own page. Email and password only: there is no
-/// verification code step, by design. The role is decided by the server, never by the request.
+/// Student registration, sign-in and the student's own page. Email and password, then a code sent to
+/// that email: the account does not open until the address is proved. The role is decided by the
+/// server, never by the request.
 /// </summary>
 [ApiController]
 [Route("api/student/auth")]
@@ -24,12 +25,18 @@ public class StudentAuthController : ControllerBase
 {
     private readonly PractiMedDbContext _db;
     private readonly IPasswordHasher<User> _hasher;
+    private readonly IEmailSender _mail;
     private readonly ILogger<StudentAuthController> _log;
 
-    public StudentAuthController(PractiMedDbContext db, IPasswordHasher<User> hasher, ILogger<StudentAuthController> log)
+    public StudentAuthController(
+        PractiMedDbContext db,
+        IPasswordHasher<User> hasher,
+        IEmailSender mail,
+        ILogger<StudentAuthController> log)
     {
         _db = db;
         _hasher = hasher;
+        _mail = mail;
         _log = log;
     }
 
@@ -47,7 +54,7 @@ public class StudentAuthController : ControllerBase
     [EnableRateLimiting("provider-auth")]
     [AllowAnonymous]
     [RequireAntiforgery]
-    public async Task<ActionResult<StudentMeDto>> Register(RegisterStudentRequest request, CancellationToken ct)
+    public async Task<ActionResult<PendingAccountDto>> Register(RegisterStudentRequest request, CancellationToken ct)
     {
         if (!string.Equals(request.Password, request.ConfirmPassword, StringComparison.Ordinal))
         {
@@ -133,13 +140,116 @@ public class StudentAuthController : ControllerBase
             }
         }
 
-        // A new account is not usable until it is confirmed: no session is issued here, and login
-        // refuses it until the confirmation row is filled in.
-        _db.AccountConfirmations.Add(new AccountConfirmation { UserId = user.Id, CreatedAt = DateTime.UtcNow });
+        // A new account is not usable until its address is proved: no session is issued here, and
+        // login refuses it until the code sent to that address is entered.
+        var code = VerificationCodes.Create();
+        _db.AccountConfirmations.Add(new AccountConfirmation
+        {
+            UserId = user.Id,
+            CreatedAt = DateTime.UtcNow,
+            CodeHash = VerificationCodes.Hash(user.Id, code),
+            CodeExpiresAt = DateTime.UtcNow.AddMinutes(VerificationCodes.LifetimeMinutes),
+            CodeSentAt = DateTime.UtcNow
+        });
         await _db.SaveChangesAsync(ct);
 
+        var sent = await SendCodeAsync(user, code, ct);
+
+        return CreatedAtAction(nameof(Me), null, new PendingAccountDto(user.Id, user.FullName, user.Email, sent));
+    }
+
+    /// <summary>
+    /// The code from the email opens the account. It is checked against the stored hash, it expires,
+    /// and a wrong code is counted so guessing stops.
+    /// </summary>
+    [HttpPost("verify-code")]
+    [EnableRateLimiting("provider-auth")]
+    [AllowAnonymous]
+    [RequireAntiforgery]
+    public async Task<ActionResult<StudentMeDto>> VerifyCode(VerifyEmailCodeRequest request, CancellationToken ct)
+    {
+        var email = request.Email.Trim().ToLowerInvariant();
+        var user = await _db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Email == email, ct);
+        if (user?.Role is null || user.Role.Name != "Student" || !user.IsActive)
+        {
+            return BadRequest(CodeProblem("الكود غير صحيح أو انتهت صلاحيته. اطلب كوداً جديداً."));
+        }
+
+        var row = await _db.AccountConfirmations.FirstOrDefaultAsync(c => c.UserId == user.Id, ct);
+        if (row is null || row.ConfirmedAt is not null)
+        {
+            return Conflict(new ApiErrorResponse(
+                StatusCodes.Status409Conflict,
+                "Conflict",
+                "هذا الحساب مؤكد بالفعل. سجّل الدخول ببريدك وكلمة المرور."));
+        }
+
+        if (row.Attempts >= VerificationCodes.MaxAttempts)
+        {
+            return BadRequest(CodeProblem("محاولات كثيرة على هذا الكود. اطلب كوداً جديداً."));
+        }
+
+        row.Attempts++;
+        row.LastAttemptAt = DateTime.UtcNow;
+
+        var code = VerificationCodes.Normalize(request.Code);
+        var usable = row.CodeExpiresAt is not null && row.CodeExpiresAt >= DateTime.UtcNow;
+        if (!usable || !VerificationCodes.Matches(user.Id, row.CodeHash, code))
+        {
+            await _db.SaveChangesAsync(ct);
+            return BadRequest(CodeProblem("الكود غير صحيح أو انتهت صلاحيته. اطلب كوداً جديداً."));
+        }
+
+        row.ConfirmedAt = DateTime.UtcNow;
+        row.CodeHash = null;
+        row.CodeExpiresAt = null;
+        row.Note = "email-code";
+        await _db.SaveChangesAsync(ct);
+
+        _log.LogInformation("Student account {UserId} confirmed by its email code.", user.Id);
+        await SignInAsync(user, user.Role.Name);
+
         var me = await BuildMeAsync(user.Id, ct);
-        return CreatedAtAction(nameof(Me), null, me);
+        return me is null ? Unauthorized() : Ok(me);
+    }
+
+    /// <summary>A fresh code on the same address, at most one a minute.</summary>
+    [HttpPost("resend-code")]
+    [EnableRateLimiting("provider-auth")]
+    [AllowAnonymous]
+    [RequireAntiforgery]
+    public async Task<IActionResult> ResendCode(ResendEmailCodeRequest request, CancellationToken ct)
+    {
+        var email = request.Email.Trim().ToLowerInvariant();
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == email, ct);
+        var row = user is null
+            ? null
+            : await _db.AccountConfirmations.FirstOrDefaultAsync(c => c.UserId == user.Id, ct);
+
+        // The same answer whether or not the address has an account: this never says who is registered.
+        if (user is null || row is null || row.ConfirmedAt is not null)
+        {
+            return Ok(new { sent = false });
+        }
+
+        if (row.CodeSentAt is not null &&
+            row.CodeSentAt.Value.AddSeconds(VerificationCodes.ResendCooldownSeconds) > DateTime.UtcNow)
+        {
+            return StatusCode(StatusCodes.Status429TooManyRequests, new ApiErrorResponse(
+                StatusCodes.Status429TooManyRequests,
+                "Too Many Requests",
+                "انتظر دقيقة قبل طلب كود جديد."));
+        }
+
+        var code = VerificationCodes.Create();
+        row.CodeHash = VerificationCodes.Hash(user.Id, code);
+        row.CodeExpiresAt = DateTime.UtcNow.AddMinutes(VerificationCodes.LifetimeMinutes);
+        row.CodeSentAt = DateTime.UtcNow;
+        row.Attempts = 0;
+        await _db.SaveChangesAsync(ct);
+
+        var sent = await SendCodeAsync(user, code, ct);
+        return Ok(new { sent });
     }
 
     [HttpPost("login")]
@@ -178,7 +288,8 @@ public class StudentAuthController : ControllerBase
             return StatusCode(StatusCodes.Status403Forbidden, new ApiErrorResponse(
                 StatusCodes.Status403Forbidden,
                 "Forbidden",
-                "تم إنشاء الحساب، لكنه بانتظار التأكيد. سيُفتح لك الدخول بعد أن تؤكده إدارة المنصة."));
+                "حسابك لم يُفعَّل بعد. أدخل الكود الذي أرسلناه إلى بريدك الإلكتروني، أو اطلب كوداً جديداً.",
+                new Dictionary<string, string[]> { ["emailVerification"] = new[] { "pending" } }));
         }
 
         if (result == PasswordVerificationResult.SuccessRehashNeeded)
@@ -191,6 +302,45 @@ public class StudentAuthController : ControllerBase
 
         var me = await BuildMeAsync(user.Id, ct);
         return me is null ? failure : Ok(me);
+    }
+
+    /// <summary>The code email, and whether the mail server took it.</summary>
+    private async Task<bool> SendCodeAsync(User user, string code, CancellationToken ct)
+    {
+        var (html, text) = AccountMail.VerificationCode(user.FullName, code, VerificationCodes.LifetimeMinutes);
+        return await _mail.SendAsync(user.Email, AccountMail.CodeSubject, html, text, ct);
+    }
+
+    /// <summary>A field error under the code box, so the page can show it where the person typed.</summary>
+    private static Dictionary<string, string[]> CodeProblem(string message) =>
+        new() { ["code"] = new[] { message } };
+
+    /// <summary>
+    /// Google has already proved this address, so an account it signs in is confirmed: a code would
+    /// make the same person prove the same mailbox twice.
+    /// </summary>
+    private async Task MarkGoogleVerifiedAsync(int userId, CancellationToken ct)
+    {
+        var row = await _db.AccountConfirmations.FirstOrDefaultAsync(c => c.UserId == userId, ct);
+        if (row is null)
+        {
+            _db.AccountConfirmations.Add(new AccountConfirmation
+            {
+                UserId = userId,
+                CreatedAt = DateTime.UtcNow,
+                ConfirmedAt = DateTime.UtcNow,
+                Note = "google"
+            });
+        }
+        else if (row.ConfirmedAt is null)
+        {
+            row.ConfirmedAt = DateTime.UtcNow;
+            row.Note = "google";
+            row.CodeHash = null;
+            row.CodeExpiresAt = null;
+        }
+
+        await _db.SaveChangesAsync(ct);
     }
 
     /// <summary>
@@ -240,6 +390,7 @@ public class StudentAuthController : ControllerBase
                     "هذا الحساب غير مُفعّل."));
             }
 
+            await MarkGoogleVerifiedAsync(user.Id, ct);
             await SignInAsync(user, "Student");
             var existing = await BuildMeAsync(user.Id, ct);
             return existing is null ? Unauthorized() : Ok(existing);
@@ -308,6 +459,7 @@ public class StudentAuthController : ControllerBase
             }
         }
 
+        await MarkGoogleVerifiedAsync(created.Id, ct);
         await SignInAsync(created, "Student");
         var me = await BuildMeAsync(created.Id, ct);
         return me is null ? Unauthorized() : Ok(me);

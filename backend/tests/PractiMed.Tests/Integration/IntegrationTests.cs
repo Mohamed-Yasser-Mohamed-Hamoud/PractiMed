@@ -2,6 +2,9 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using PractiMed.Api.Services;
 using Microsoft.Extensions.Configuration;
 
 namespace PractiMed.Tests.Integration;
@@ -33,6 +36,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
                 ["RateLimiting:PermitLimit"] = "100000",
                 ["RateLimiting:AuthPermitLimit"] = "100000",
             });
+        });
+        builder.ConfigureServices(services =>
+        {
+            // No SMTP in the suite: the code is kept so a test can type it, the way a person would.
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton<IEmailSender, CapturingEmailSender>();
         });
     }
 }

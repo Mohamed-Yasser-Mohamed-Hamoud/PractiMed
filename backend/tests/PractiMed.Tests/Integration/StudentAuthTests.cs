@@ -75,7 +75,14 @@ public class StudentAuthTests : IClassFixture<ApiFactory>
         var response = await PostWithCsrfAsync(client, "/api/student/auth/register", Registration("student-a@example.com"));
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        var me = await JsonAsync(response);
+        var pending = await JsonAsync(response);
+        Assert.Equal("student-a@example.com", pending.GetProperty("email").GetString());
+        Assert.True(pending.GetProperty("emailSent").GetBoolean());
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/student/auth/me")).StatusCode);
+
+        var verify = await Api.ConfirmAsync(client, "student-a@example.com");
+        Assert.Equal(HttpStatusCode.OK, verify.StatusCode);
+        var me = await JsonAsync(verify);
         Assert.Equal("سارة عبد الرحمن", me.GetProperty("fullName").GetString());
         Assert.Equal("جامعة المنصورة", me.GetProperty("university").GetString());
         Assert.Equal(3, me.GetProperty("academicYear").GetInt32());
@@ -207,6 +214,7 @@ public class StudentAuthTests : IClassFixture<ApiFactory>
     {
         using var client = _factory.CreateClient();
         await PostWithCsrfAsync(client, "/api/student/auth/register", Registration("student-login@example.com"));
+        Assert.Equal(HttpStatusCode.OK, (await Api.ConfirmAsync(client, "student-login@example.com")).StatusCode);
         await client.PostAsync("/api/student/auth/logout", null);
 
         var login = await PostWithCsrfAsync(client, "/api/student/auth/login",
@@ -279,6 +287,7 @@ public class StudentAuthTests : IClassFixture<ApiFactory>
     {
         using var client = _factory.CreateClient();
         await PostWithCsrfAsync(client, "/api/student/auth/register", Registration("student-portal@example.com"));
+        Assert.Equal(HttpStatusCode.OK, (await Api.ConfirmAsync(client, "student-portal@example.com")).StatusCode);
 
         var facility = await client.GetAsync("/api/provider/facility");
 
@@ -304,6 +313,7 @@ public class StudentAuthTests : IClassFixture<ApiFactory>
             descriptionAr = "معمل تحاليل طبية خاص للاختبار الآلي، يقدم فحوصات روتينية ومتخصصة.",
             specialtyIds = new[] { 1 }
         }, csrf);
+        Assert.Equal(HttpStatusCode.OK, (await Api.ConfirmAsync(provider, "provider-not-on-student-page@example.com", "provider")).StatusCode);
 
         var me = await provider.GetAsync("/api/student/auth/me");
 
@@ -325,7 +335,9 @@ public class StudentAuthTests : IClassFixture<ApiFactory>
     {
         using var student = _factory.CreateClient();
         var created = await PostWithCsrfAsync(student, "/api/student/auth/register", Registration("student-private@example.com"));
-        var studentId = (await JsonAsync(created)).GetProperty("userId").GetInt32();
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Api.ConfirmAsync(student, "student-private@example.com")).StatusCode);
+        var studentId = (await JsonAsync(await student.GetAsync("/api/student/auth/me"))).GetProperty("userId").GetInt32();
 
         using var viewer = _factory.CreateClient();
         var viewerCsrf = await CsrfTokenAsync(viewer);
@@ -343,6 +355,7 @@ public class StudentAuthTests : IClassFixture<ApiFactory>
             descriptionAr = "معمل تحاليل طبية خاص للاختبار الآلي، يقدم فحوصات روتينية ومتخصصة.",
             specialtyIds = new[] { 1 }
         }, viewerCsrf);
+        Assert.Equal(HttpStatusCode.OK, (await Api.ConfirmAsync(viewer, "viewer-of-profile@example.com", "provider")).StatusCode);
 
         var profile = await viewer.GetAsync($"/api/students/{studentId}");
         Assert.Equal(HttpStatusCode.OK, profile.StatusCode);

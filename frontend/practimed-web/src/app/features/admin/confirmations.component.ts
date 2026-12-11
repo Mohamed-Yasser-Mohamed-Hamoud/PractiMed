@@ -4,7 +4,7 @@ import { describeHttpError } from '../../core/http-error';
 import { environment } from '../../../environments/environment';
 import { uiDateLocale } from '../../core/services/language.service';
 
-/** Accounts created on the site wait here: they cannot sign in until someone confirms them. */
+/** Accounts whose email code has not been entered yet, kept here for support only. */
 interface PendingAccount {
   userId: number;
   fullName: string;
@@ -23,8 +23,9 @@ interface PendingAccount {
     </div>
 
     <p class="pm-text-muted pm-mt-sm">
-      كل حساب جديد يُنشأ من الموقع يبقى موقوفاً حتى تؤكده من هنا: لا يستطيع صاحب الحساب تسجيل الدخول
-      قبل ذلك، ورسالة الدخول تقول له إن الحساب بانتظار التأكيد.
+      الحساب يُفتح بالكود الذي يُرسل إلى بريد صاحبه عند التسجيل، وليس من هنا. هذه الصفحة للمتابعة
+      والدعم فقط: تعرض الحسابات التي لم يُدخل كودها بعد، ويمكنك تأكيد حساب بيدك إن تعذّر عليه
+      استلام البريد.
     </p>
 
     @if (error()) { <p class="pm-alert pm-alert--error">{{ error() }}</p> }

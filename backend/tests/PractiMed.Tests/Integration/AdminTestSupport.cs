@@ -3,6 +3,9 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using PractiMed.Api.Services;
 using Microsoft.Extensions.Configuration;
 
 namespace PractiMed.Tests.Integration;
@@ -32,6 +35,12 @@ public sealed class AdminApiFactory : WebApplicationFactory<Program>
                 ["Admin:BootstrapToken"] = BootstrapToken,
                 ["Analytics:Salt"] = "integration-test-salt"
             });
+        });
+        builder.ConfigureServices(services =>
+        {
+            // No SMTP in the suite: the code is kept so a test can type it, the way a person would.
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton<IEmailSender, CapturingEmailSender>();
         });
     }
 }
@@ -121,6 +130,21 @@ public static class Api
         return client;
     }
 
+    /// <summary>Types the code the app mailed to that address, the way a person would.</summary>
+    public static async Task<HttpResponseMessage> ConfirmAsync(HttpClient client, string email, string role = "student")
+    {
+        var code = TestMailbox.Last(email)
+            ?? throw new InvalidOperationException($"No code was mailed to {email}.");
+        var csrf = await client.GetAsync($"/api/{role}/auth/csrf");
+        var token = JsonDocument.Parse(await csrf.Content.ReadAsStringAsync()).RootElement.GetProperty("token").GetString()!;
+        var message = new HttpRequestMessage(HttpMethod.Post, $"/api/{role}/auth/verify-code")
+        {
+            Content = JsonContent.Create(new { email, code })
+        };
+        message.Headers.Add("X-CSRF-TOKEN", token);
+        return await client.SendAsync(message);
+    }
+
     /// <summary>Registers a provider and returns the client (signed in) and its facility id.</summary>
     public static async Task<(HttpClient Client, int FacilityId)> ProviderAsync(
         WebApplicationFactory<Program> factory,
@@ -148,7 +172,11 @@ public static class Api
         }, csrfPath: "/api/provider/auth/csrf");
 
         Assert.Equal(HttpStatusCode.Created, register.StatusCode);
-        var payload = await JsonAsync(register);
+
+        // The account opens with the mailed code, then /me carries the facility it now owns.
+        var verify = await ConfirmAsync(client, email, "provider");
+        Assert.Equal(HttpStatusCode.OK, verify.StatusCode);
+        var payload = await JsonAsync(await client.GetAsync("/api/provider/auth/me"));
         return (client, payload.GetProperty("facility").GetProperty("id").GetInt32());
     }
 

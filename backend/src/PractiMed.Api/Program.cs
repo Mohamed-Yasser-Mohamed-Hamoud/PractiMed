@@ -184,6 +184,12 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
+
+// Mail: the account lives in the host's appsettings.json (Email:Host/Username/Password). The site
+// sends the sign-up code through it; when it is not configured the code path reports the failure
+// instead of pretending the message went out.
+builder.Services.Configure<PractiMed.Api.Services.EmailOptions>(builder.Configuration.GetSection("Email"));
+builder.Services.AddSingleton<PractiMed.Api.Services.IEmailSender, PractiMed.Api.Services.SmtpEmailSender>();
 builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 builder.Services.AddScoped<PractiMed.Api.Services.PaymentSettingsService>();
 

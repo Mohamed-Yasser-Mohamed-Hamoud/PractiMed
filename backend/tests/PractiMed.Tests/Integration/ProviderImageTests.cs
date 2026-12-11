@@ -74,6 +74,13 @@ public class ProviderImageTests : IClassFixture<ApiFactory>
             throw new InvalidOperationException($"registration failed: {response.StatusCode} {await response.Content.ReadAsStringAsync()}");
         }
 
+        // The account opens with the mailed code; the rest of the test works through the portal.
+        var verify = await Api.ConfirmAsync(client, email, "provider");
+        if (verify.StatusCode != HttpStatusCode.OK)
+        {
+            throw new InvalidOperationException($"verification failed: {verify.StatusCode} {await verify.Content.ReadAsStringAsync()}");
+        }
+
         return client;
     }
 
