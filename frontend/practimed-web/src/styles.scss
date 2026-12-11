@@ -2231,3 +2231,21 @@ html[dir='ltr'] .pm-sample-card__cta .material-symbols-outlined {
   padding-top: 0.7rem;
   border-top: 1px solid #e6ebf1;
 }
+
+/* A Gold feature shown on a Free dashboard: visible, labelled, and empty on purpose. */
+.pm-locked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  border: 1px dashed #cfd8e3;
+  background: #f7f9fc;
+}
+
+.pm-locked .material-symbols-outlined {
+  color: #64748b;
+}
+
+.pm-locked__title {
+  font-weight: 700;
+}

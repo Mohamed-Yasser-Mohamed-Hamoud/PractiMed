@@ -42,6 +42,28 @@ import { ProviderFacilityDetail } from '../../core/provider/provider.models';
         </a>
       </div>
 
+      @if (!f.isGold) {
+        <section class="pm-card pm-mt">
+          <h2 class="pm-card__title">مميزات باقة Gold</h2>
+          <p class="pm-muted">
+            دي إضافات بتفتحها باقة Gold. مش مفعّلة على باقتك دلوقتي، وكل حاجة عندك شغالة زي ما هي.
+          </p>
+          <div class="pm-grid pm-grid--3 pm-mt">
+            @for (perk of goldPerks; track perk.title) {
+              <article class="pm-card pm-locked">
+                <span class="material-symbols-outlined" aria-hidden="true">{{ perk.icon }}</span>
+                <strong class="pm-locked__title">{{ perk.title }}</strong>
+                <span class="pm-muted">{{ perk.detail }}</span>
+                <span class="pm-badge pm-badge--gold">متاح في Gold</span>
+              </article>
+            }
+          </div>
+          <div class="pm-actions pm-mt">
+            <a class="pm-btn pm-btn--primary" routerLink="/provider/plan">اعرف تفاصيل Gold ورقّي باقتك</a>
+          </div>
+        </section>
+      }
+
       <section class="pm-card pm-mt">
         <h2 class="pm-card__title">التخصصات المعلنة</h2>
         <div class="pm-chips">
@@ -62,6 +84,19 @@ import { ProviderFacilityDetail } from '../../core/provider/provider.models';
   `
 })
 export class ProviderDashboardComponent {
+  /**
+   * What Gold adds, listed on a Free dashboard so the facility can see what it is missing. Nothing
+   * inside these cards is filled in: a locked card shows what the feature gives, never a number.
+   */
+  readonly goldPerks = [
+    { icon: 'insights', title: 'الإحصائيات', detail: 'مشاهدات ملفك وأجهزتك وتدريبك، ونقرات التواصل.' },
+    { icon: 'auto_awesome', title: 'القسم الإضافي في الملف', detail: 'مساحة «ما يميز هذه المنشأة» في صفحة معملك.' },
+    { icon: 'workspace_premium', title: 'شارة Gold', detail: 'شارة على ملفك، منفصلة عن شارة الاعتماد.' },
+    { icon: 'trending_up', title: 'الظهور المميز', detail: 'موضعان في أول صفحة نتائج، بعلامة «إعلان».' },
+    { icon: 'article', title: 'المقالات', detail: 'تنشر مقالات على المنصة، بمراجعة إدارية قبل النشر.' },
+    { icon: 'school', title: 'ترويج التدريبات', detail: 'حتى ٣ تدريبات تظهر أولاً في نتائج البحث.' }
+  ];
+
   private readonly api = inject(ProviderApiService);
 
   readonly facility = signal<ProviderFacilityDetail | null>(null);

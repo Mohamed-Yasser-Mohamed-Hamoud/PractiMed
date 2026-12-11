@@ -979,4 +979,10 @@ export const EN: Record<string, string> = {
   "ظاهرة للزوار": "Visible to visitors",
   "موقوفة عن الزوار — تواصل مع الإدارة": "Suspended from visitors — contact the administration",
   "بانتظار تأكيد البريد": "Waiting for email confirmation",
+  "مميزات باقة Gold": "Gold plan features",
+  "دي إضافات بتفتحها باقة Gold. مش مفعّلة على باقتك دلوقتي، وكل حاجة عندك شغالة زي ما هي.": "These are extras the Gold plan unlocks. They are not active on your plan yet, and everything you have keeps working as it is.",
+  "متاح في Gold": "Available in Gold",
+  "اعرف تفاصيل Gold ورقّي باقتك": "See Gold details and upgrade your plan",
+  "القسم الإضافي في الملف": "Extra profile section",
+  "الظهور المميز": "Featured placement",
 };
