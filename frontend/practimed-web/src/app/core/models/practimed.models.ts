@@ -45,6 +45,8 @@ export interface PagedResult<T> {
   totalPages: number;
   /** Promoted facilities on the first results page only, outside the organic count. */
   featured?: PromotedFacility[];
+  /** Facility cards, filled only when the visitor picked the facilities mode. */
+  facilities?: FacilitySummary[];
 }
 
 export interface Governorate {
@@ -106,6 +108,7 @@ export interface FacilitySummary {
   isDemoData: boolean;
   equipmentCount: number;
   trainingCount: number;
+  specialtyNames?: string[];
 }
 
 export interface EquipmentSummary {
@@ -280,7 +283,7 @@ export interface HomeOverview {
 
 export interface SearchFilters {
   q?: string;
-  type?: 'all' | 'training' | 'equipment';
+  type?: 'all' | 'training' | 'equipment' | 'facilities';
   governorateId?: number | null;
   specialtyId?: number | null;
   categoryId?: number | null;

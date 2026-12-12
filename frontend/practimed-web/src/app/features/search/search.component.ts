@@ -73,7 +73,7 @@ export class SearchComponent implements OnInit {
 
   readonly filterForm = this.fb.group({
     q: [''],
-    type: ['all' as 'all' | 'training' | 'equipment'],
+    type: ['facilities' as 'training' | 'equipment' | 'facilities'],
     specialtyId: ['' as string],
     categoryId: ['' as string],
     governorateId: ['' as string],
@@ -81,6 +81,18 @@ export class SearchComponent implements OnInit {
     supervisedOnly: [false],
     availableOnly: [false],
     sort: ['training-first']
+  });
+
+  /** The three sections the discovery page offers. Each shows one kind of thing and nothing else. */
+  readonly sections = [
+    { type: 'facilities' as const, label: 'البحث والاستكشاف', hint: 'معامل ومستشفيات خاصة' },
+    { type: 'training' as const, label: 'التدريب العملي', hint: 'دورات وورش عمل' },
+    { type: 'equipment' as const, label: 'الأجهزة الطبية', hint: 'أجهزة متاحة' }
+  ];
+
+  readonly currentSection = computed(() => {
+    const type = this.filterForm.controls.type.value;
+    return this.sections.find((s) => s.type === type) ?? this.sections[0];
   });
 
   readonly activeChips = computed<ActiveChip[]>(() => {
@@ -91,12 +103,6 @@ export class SearchComponent implements OnInit {
 
     if (v.q?.trim()) {
       chips.push({ key: 'q', label: `بحث: ${v.q.trim()}` });
-    }
-    if (v.type && v.type !== 'all') {
-      chips.push({
-        key: 'type',
-        label: v.type === 'training' ? 'تدريب عملي' : 'أجهزة طبية'
-      });
     }
     if (v.specialtyId) {
       const spec = this.specialties().find((s) => s.id === Number(v.specialtyId));
@@ -143,8 +149,8 @@ export class SearchComponent implements OnInit {
 
     this.route.queryParams.subscribe((params) => {
       const typeParam = params['type'];
-      const validType: 'all' | 'training' | 'equipment' =
-        typeParam === 'training' || typeParam === 'equipment' ? typeParam : 'all';
+      const validType: 'training' | 'equipment' | 'facilities' =
+        typeParam === 'training' || typeParam === 'equipment' ? typeParam : 'facilities';
 
       this.filterForm.patchValue(
         {
@@ -165,6 +171,24 @@ export class SearchComponent implements OnInit {
       this.currentPage.set(page);
       this.executeSearch(page);
     });
+  }
+
+  /** Switching section keeps the typed words and the filters that still apply. */
+  selectSection(type: 'facilities' | 'training' | 'equipment'): void {
+    if (this.filterForm.controls.type.value === type) {
+      return;
+    }
+    this.filterForm.patchValue({ type });
+    this.updateUrlAndSearch(1);
+  }
+
+  /** What the toolbar counts: facility cards in the discovery section, result cards elsewhere. */
+  shownCount(): number {
+    const res = this.results();
+    if (!res) {
+      return 0;
+    }
+    return (res.facilities?.length ?? 0) + res.items.length;
   }
 
   onFilterSubmit(): void {
@@ -201,9 +225,6 @@ export class SearchComponent implements OnInit {
       case 'q':
         this.filterForm.patchValue({ q: '' });
         break;
-      case 'type':
-        this.filterForm.patchValue({ type: 'all' });
-        break;
       case 'specialtyId':
         this.filterForm.patchValue({ specialtyId: '' });
         break;
@@ -230,7 +251,7 @@ export class SearchComponent implements OnInit {
     this.mobileSheetOpen.set(false);
     this.filterForm.reset({
       q: '',
-      type: 'all',
+      type: 'facilities',
       specialtyId: '',
       categoryId: '',
       governorateId: '',
@@ -251,7 +272,7 @@ export class SearchComponent implements OnInit {
     const queryParams: Record<string, string> = {};
 
     if (v.q?.trim()) queryParams['q'] = v.q.trim();
-    if (v.type && v.type !== 'all') queryParams['type'] = v.type;
+    queryParams['type'] = v.type || 'facilities';
     if (v.specialtyId) queryParams['specialtyId'] = v.specialtyId;
     if (v.categoryId) queryParams['categoryId'] = v.categoryId;
     if (v.governorateId) queryParams['governorateId'] = v.governorateId;
@@ -271,7 +292,7 @@ export class SearchComponent implements OnInit {
     const v = this.filterForm.getRawValue();
     const filters: SearchFilters = {
       q: v.q?.trim() || undefined,
-      type: v.type || 'all',
+      type: v.type || 'facilities',
       specialtyId: v.specialtyId ? Number(v.specialtyId) : null,
       categoryId: v.categoryId ? Number(v.categoryId) : null,
       governorateId: v.governorateId ? Number(v.governorateId) : null,

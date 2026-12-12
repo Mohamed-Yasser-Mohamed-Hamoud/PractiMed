@@ -46,7 +46,8 @@ public record FacilitySummaryDto(
     bool IsDemoData,
     int EquipmentCount,
     int TrainingCount,
-    bool IsGold = false
+    bool IsGold = false,
+    IReadOnlyList<string>? SpecialtyNames = null
 );
 
 public record FacilityDetailDto(
@@ -216,7 +217,8 @@ public record SearchPageDto(
     int Page,
     int PageSize,
     int TotalPages,
-    IReadOnlyList<PromotedFacilityDto> Featured
+    IReadOnlyList<PromotedFacilityDto> Featured,
+    IReadOnlyList<FacilitySummaryDto>? Facilities = null
 );
 
 public class PaginationQuery
@@ -269,7 +271,7 @@ public class UnifiedSearchQueryParams : PaginationQuery
     [StringLength(120, ErrorMessage = "كلمة البحث طويلة جداً. الحد الأقصى ١٢٠ حرفاً.")]
     public string? Q { get; set; }
 
-    [RegularExpression("^(all|training|equipment)$", ErrorMessage = "Type must be 'all', 'training', or 'equipment'.")]
+    [RegularExpression("^(all|training|equipment|facilities)$", ErrorMessage = "Type must be 'all', 'training', 'equipment' or 'facilities'.")]
     public string Type { get; set; } = "all";
 
     public int? GovernorateId { get; set; }

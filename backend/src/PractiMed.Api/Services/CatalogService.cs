@@ -243,7 +243,8 @@ public class CatalogService : ICatalogService
                 f.IsDemoData,
                 f.Equipment.Count,
                 f.TrainingOpportunities.Count,
-                f.Plan == PlanPolicy.Gold && (f.PlanExpiresAt == null || f.PlanExpiresAt > DateTime.UtcNow)
+                f.Plan == PlanPolicy.Gold && (f.PlanExpiresAt == null || f.PlanExpiresAt > DateTime.UtcNow),
+                f.Specialties.Select(s => s.Specialty.NameAr).ToList()
             ))
             .ToListAsync(ct);
 
@@ -592,6 +593,15 @@ public class CatalogService : ICatalogService
         var pageSize = query.PageSize;
         var type = (query.Type ?? "all").ToLowerInvariant();
         var sort = NormalizeSort(query.Sort);
+
+        // Facilities are their own mode: the visitor picks «المعامل» and gets facility cards, not the
+        // courses and equipment inside them.
+        if (type == "facilities")
+        {
+            var facilityPage = await SearchFacilitiesAsync(query, ct);
+            return facilityPage;
+        }
+
         var includeTraining = type is "all" or "training" && !query.CategoryId.HasValue;
         var includeEquipment = type is "all" or "equipment";
 
@@ -776,6 +786,96 @@ public class CatalogService : ICatalogService
 
         var totalPages = totalCount == 0 ? 0 : (int)Math.Ceiling(totalCount / (double)pageSize);
         return new SearchPageDto(items, totalCount, page, pageSize, totalPages, featured);
+    }
+
+    /// <summary>
+    /// Facility mode: the same search box and the filters that mean something for a facility
+    /// (governorate, specialty, type), with Gold facilities above the Free ones exactly as in the
+    /// course and equipment results.
+    /// </summary>
+    private async Task<SearchPageDto> SearchFacilitiesAsync(UnifiedSearchQueryParams query, CancellationToken ct)
+    {
+        var page = Math.Max(1, query.Page);
+        var pageSize = query.PageSize;
+
+        var baseQuery = _db.Facilities
+            .AsNoTracking()
+            .Where(f => f.IsActive && f.ApprovalStatus == "Approved");
+
+        var facilitySearch = SearchPredicates.Build<Facility>(
+            query.Q,
+            f => f.NameAr,
+            f => f.NameEn,
+            f => f.DescriptionAr,
+            f => f.CityArea,
+            f => f.Address,
+            f => f.Governorate.NameAr,
+            f => f.FacilityType.NameAr);
+
+        if (facilitySearch is not null)
+        {
+            baseQuery = baseQuery.Where(facilitySearch);
+        }
+
+        if (query.GovernorateId.HasValue)
+        {
+            baseQuery = baseQuery.Where(f => f.GovernorateId == query.GovernorateId.Value);
+        }
+
+        if (query.FacilityTypeId.HasValue)
+        {
+            baseQuery = baseQuery.Where(f => f.FacilityTypeId == query.FacilityTypeId.Value);
+        }
+
+        if (query.SpecialtyId.HasValue)
+        {
+            var specialtyId = query.SpecialtyId.Value;
+            baseQuery = baseQuery.Where(f =>
+                f.Specialties.Any(s => s.SpecialtyId == specialtyId)
+                || f.Equipment.Any(e => e.SpecialtyId == specialtyId)
+                || f.TrainingOpportunities.Any(t => t.SpecialtyId == specialtyId));
+        }
+
+        var totalCount = await baseQuery.CountAsync(ct);
+        page = ClampPage(page, totalCount, pageSize);
+
+        var now = DateTime.UtcNow;
+        var facilities = await baseQuery
+            .OrderByDescending(f => f.Plan == PlanPolicy.Gold && (f.PlanExpiresAt == null || f.PlanExpiresAt > now))
+            .ThenBy(f => f.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(f => new FacilitySummaryDto(
+                f.Id,
+                f.NameAr,
+                f.NameEn,
+                f.FacilityType.Code,
+                f.FacilityType.NameAr,
+                f.GovernorateId,
+                f.Governorate.NameAr,
+                f.CityArea,
+                f.Address,
+                f.Images.OrderByDescending(i => i.IsCover).ThenBy(i => i.SortOrder).Select(i => i.ImageUrl).FirstOrDefault(),
+                f.IsDemoData,
+                f.Equipment.Count,
+                f.TrainingOpportunities.Count,
+                f.Plan == PlanPolicy.Gold && (f.PlanExpiresAt == null || f.PlanExpiresAt > now),
+                f.Specialties.Select(s => s.Specialty.NameAr).ToList()))
+            .ToListAsync(ct);
+
+        var featured = page == 1
+            ? await GetPromotedFacilitiesAsync(query, ct)
+            : Array.Empty<PromotedFacilityDto>();
+        var totalPages = totalCount == 0 ? 0 : (int)Math.Ceiling(totalCount / (double)pageSize);
+
+        return new SearchPageDto(
+            Array.Empty<SearchResultItemDto>(),
+            totalCount,
+            page,
+            pageSize,
+            totalPages,
+            featured,
+            facilities);
     }
 
     /// <summary>

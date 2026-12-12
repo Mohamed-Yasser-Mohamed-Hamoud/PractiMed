@@ -3,12 +3,36 @@
   <div class="pm-container pm-search-header__inner">
     <div class="pm-search-header__top">
       <div>
-        <h1 class="text-headline-md">البحث والاستكشاف</h1>
+        <h1 class="text-headline-md">{{ currentSection().label }}</h1>
         <p class="text-body-md pm-text-muted">
-          ابحث بالكلمات المفتاحية عن الأجهزة الطبية، فرص التدريب العملي، أو اسم المعمل والمستشفى في جميع محافظات مصر.
+          @switch (currentSection().type) {
+            @case ('facilities') {
+              ابحث باسم المعمل أو المستشفى أو المنطقة، وشوف المعامل المتاحة في جميع محافظات مصر.
+            }
+            @case ('training') {
+              ابحث في دورات التدريب العملي وورش العمل، بالتخصص أو المحافظة.
+            }
+            @default {
+              ابحث في الأجهزة الطبية المتاحة، بالتخصص أو الفئة أو المحافظة.
+            }
+          }
         </p>
       </div>
     </div>
+
+    <nav class="pm-search-tabs" aria-label="أقسام البحث">
+      @for (section of sections; track section.type) {
+        <button
+          type="button"
+          class="pm-btn"
+          [class.pm-btn--primary]="currentSection().type === section.type"
+          [class.pm-btn--outline]="currentSection().type !== section.type"
+          (click)="selectSection(section.type)"
+        >
+          {{ section.label }}
+        </button>
+      }
+    </nav>
 
     <form [formGroup]="filterForm" (ngSubmit)="onFilterSubmit()" role="search" class="pm-searchbar">
       <span class="material-symbols-outlined pm-searchbar__icon" aria-hidden="true">search</span>
@@ -61,15 +85,6 @@
 
     <form [formGroup]="filterForm" class="pm-filters-form">
       <div class="pm-field">
-        <label for="filter-type" class="text-title-sm">نوع الفرصة</label>
-        <select id="filter-type" formControlName="type" (change)="onFilterChanged()" class="pm-select">
-          <option value="all">الكل (تدريب وأجهزة)</option>
-          <option value="training">تدريب عملي وورش عمل</option>
-          <option value="equipment">أجهزة طبية متاحة</option>
-        </select>
-      </div>
-
-      <div class="pm-field">
         <label for="filter-specialty" class="text-title-sm">التخصص الطبي</label>
         <select id="filter-specialty" formControlName="specialtyId" (change)="onFilterChanged()" class="pm-select">
           <option value="">جميع التخصصات</option>
@@ -79,6 +94,7 @@
         </select>
       </div>
 
+      @if (currentSection().type === 'equipment') {
       <div class="pm-field">
         <label for="filter-category" class="text-title-sm">فئة الجهاز الطبي</label>
         <select id="filter-category" formControlName="categoryId" (change)="onFilterChanged()" class="pm-select">
@@ -89,6 +105,7 @@
         </select>
         <p class="text-body-sm pm-text-muted">فلتر الفئة يُطبَّق على الأجهزة الطبية فقط.</p>
       </div>
+      }
 
       <div class="pm-field">
         <label for="filter-governorate" class="text-title-sm">المحافظة (٢٧ محافظة)</label>
@@ -110,16 +127,18 @@
         </select>
       </div>
 
-      <div class="pm-filters-checks">
-        <label class="pm-check-row">
-          <input type="checkbox" formControlName="supervisedOnly" (change)="onFilterChanged()" />
-          <span class="text-body-md">متاح تحت إشراف عملي فقط</span>
-        </label>
-        <label class="pm-check-row">
-          <input type="checkbox" formControlName="availableOnly" (change)="onFilterChanged()" />
-          <span class="text-body-md">المتاح حالياً فقط</span>
-        </label>
-      </div>
+      @if (currentSection().type !== 'facilities') {
+        <div class="pm-filters-checks">
+          <label class="pm-check-row">
+            <input type="checkbox" formControlName="supervisedOnly" (change)="onFilterChanged()" />
+            <span class="text-body-md">متاح تحت إشراف عملي فقط</span>
+          </label>
+          <label class="pm-check-row">
+            <input type="checkbox" formControlName="availableOnly" (change)="onFilterChanged()" />
+            <span class="text-body-md">المتاح حالياً فقط</span>
+          </label>
+        </div>
+      }
     </form>
   </aside>
 
@@ -129,7 +148,7 @@
     <div class="pm-card pm-results-toolbar">
       <div class="pm-results-toolbar__info">
         @if (results(); as res) {
-          <span class="text-title-sm tabular-nums">عرض {{ res.items.length }} من أصل {{ res.totalCount }} نتيجة</span>
+          <span class="text-title-sm tabular-nums">عرض {{ shownCount() }} من أصل {{ res.totalCount }} نتيجة</span>
         } @else {
           <span class="text-title-sm">نتائج البحث</span>
         }
@@ -144,14 +163,16 @@
         </div>
       </div>
 
-      <form [formGroup]="filterForm" class="pm-sort-box">
-        <label for="sort-select" class="text-body-sm pm-text-muted">ترتيب:</label>
-        <select id="sort-select" formControlName="sort" (change)="onFilterChanged()" class="pm-select pm-sort-select">
-          <option value="training-first">التدريب العملي أولاً</option>
-          <option value="equipment-first">الأجهزة الطبية أولاً</option>
-          <option value="name">الترتيب الأبجدي</option>
-        </select>
-      </form>
+      @if (currentSection().type !== 'facilities') {
+        <form [formGroup]="filterForm" class="pm-sort-box">
+          <label for="sort-select" class="text-body-sm pm-text-muted">ترتيب:</label>
+          <select id="sort-select" formControlName="sort" (change)="onFilterChanged()" class="pm-select pm-sort-select">
+            <option value="training-first">التدريب العملي أولاً</option>
+            <option value="equipment-first">الأجهزة الطبية أولاً</option>
+            <option value="name">الترتيب الأبجدي</option>
+          </select>
+        </form>
+      }
     </div>
 
     @if (loading()) {
@@ -164,7 +185,7 @@
         (retry)="retrySearch()"
       />
     } @else if (results(); as res) {
-      @if (res.items.length === 0) {
+      @if (res.items.length === 0 && (res.facilities?.length ?? 0) === 0) {
         <app-state-feedback
           kind="empty"
           actionLabel="مسح جميع الفلاتر"
@@ -188,6 +209,47 @@
               }
             </div>
           </section>
+        }
+
+        @if (res.facilities && res.facilities.length > 0) {
+          <div class="pm-results-grid">
+            @for (fac of res.facilities; track fac.id) {
+              <article class="pm-card pm-result-card">
+                <div>
+                  <div class="pm-result-card__media">
+                    <app-smart-image
+                      [src]="fac.coverImageUrl"
+                      fallback="/images/placeholder_facility.svg"
+                      [alt]="fac.nameAr"
+                    />
+                  </div>
+                  <div class="pm-result-card__body">
+                    <div class="pm-result-card__badges">
+                      <span class="pm-badge pm-badge--teal">{{ fac.facilityTypeNameAr }}</span>
+                      @if (fac.isGold) {
+                        <span class="pm-badge pm-badge--gold">Gold</span>
+                      }
+                    </div>
+                    <h3 class="text-title-lg pm-result-card__title">{{ fac.nameAr }}</h3>
+                    @if (fac.specialtyNames && fac.specialtyNames.length > 0) {
+                      <p class="text-body-sm pm-text-muted">{{ fac.specialtyNames.join(' · ') }}</p>
+                    }
+                    <p class="text-body-sm pm-result-card__facility">
+                      {{ fac.cityArea }}، {{ fac.governorateNameAr }}
+                    </p>
+                    <div class="pm-result-card__meta">
+                      <span class="text-body-sm pm-text-muted tabular-nums">الدورات: {{ fac.trainingCount }}</span>
+                      <span class="text-body-sm pm-text-muted tabular-nums">الأجهزة: {{ fac.equipmentCount }}</span>
+                    </div>
+                  </div>
+                </div>
+                <footer class="pm-result-card__footer">
+                  <span class="text-body-sm pm-text-muted">تواصل مع المنشأة لمعرفة التفاصيل</span>
+                  <a [routerLink]="['/facilities', fac.id]" class="pm-btn pm-btn--primary">عرض الملف</a>
+                </footer>
+              </article>
+            }
+          </div>
         }
 
         <div class="pm-results-grid">
@@ -279,15 +341,6 @@
       </div>
 
       <form [formGroup]="filterForm" class="pm-filters-form">
-        <div class="pm-field">
-          <label for="m-filter-type" class="text-title-sm">نوع الفرصة</label>
-          <select id="m-filter-type" formControlName="type" class="pm-select">
-            <option value="all">الكل (تدريب وأجهزة)</option>
-            <option value="training">تدريب عملي</option>
-            <option value="equipment">أجهزة طبية</option>
-          </select>
-        </div>
-
         <div class="pm-field">
           <label for="m-filter-specialty" class="text-title-sm">التخصص الطبي</label>
           <select id="m-filter-specialty" formControlName="specialtyId" class="pm-select">

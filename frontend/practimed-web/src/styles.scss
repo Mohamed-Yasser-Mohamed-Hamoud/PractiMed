@@ -2249,3 +2249,15 @@ html[dir='ltr'] .pm-sample-card__cta .material-symbols-outlined {
 .pm-locked__title {
   font-weight: 700;
 }
+
+/* The three discovery sections: facilities, training, equipment. */
+.pm-search-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.pm-search-tabs .pm-btn {
+  flex: 0 0 auto;
+}
