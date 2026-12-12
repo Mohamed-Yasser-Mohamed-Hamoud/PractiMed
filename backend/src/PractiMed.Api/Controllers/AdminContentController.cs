@@ -193,6 +193,133 @@ public class AdminContentController : ControllerBase
         return Ok(new PagedResultDto<AdminStudentRowDto>(rows, totalCount, page, pageSize, totalPages));
     }
 
+    /// <summary>
+    /// Deactivates or reactivates one student account. A deactivated account cannot sign in, and the
+    /// cookies it already holds stop working on their next request because the security stamp is
+    /// rotated; its data is left exactly as it is. Admin accounts are refused here: they are managed
+    /// from the admin team page, where permissions and the last-admin rule live.
+    /// </summary>
+    [HttpPost("students/{id:int}/status")]
+    [RequireAntiforgery]
+    public async Task<ActionResult<AdminStudentRowDto>> SetStudentStatus(
+        int id, AdminAccountStatusRequest request, CancellationToken ct)
+    {
+        var user = await _db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == id, ct);
+        if (user is null || user.Role.Name != AdminRoles.Student)
+        {
+            return NotFound(new ApiErrorResponse(StatusCodes.Status404NotFound, "Not Found", "حساب الطالب غير موجود."));
+        }
+
+        if (await _db.AdminPermissions.AnyAsync(a => a.UserId == id, ct))
+        {
+            return BadRequest(new ApiErrorResponse(
+                StatusCodes.Status400BadRequest, "Bad Request", "هذا حساب إدارة، ولا يُدار من صفحة الطلاب."));
+        }
+
+        if (user.IsActive != request.IsActive)
+        {
+            user.IsActive = request.IsActive;
+            if (!request.IsActive)
+            {
+                // Kills every open student cookie for that account on its next request.
+                user.SecurityStamp = Guid.NewGuid().ToString("N");
+            }
+
+            AdminAudit.Record(_db, HttpContext,
+                request.IsActive ? AdminAudit.StudentReactivated : AdminAudit.StudentDeactivated,
+                "student", user.Id,
+                $"{(request.IsActive ? "Reactivated" : "Deactivated")} {user.Email}");
+
+            await _db.SaveChangesAsync(ct);
+        }
+
+        return Ok(new AdminStudentRowDto(user.Id, user.FullName, user.Email, user.PhoneNumber, user.IsActive, user.CreatedAt));
+    }
+
+    /// <summary>
+    /// Deletes a student account and every row that points at it, so the delete can never fail on a
+    /// constraint: comments he wrote, comments left on his profile, reports about his profile, his
+    /// student profile, his role grants, his confirmation, code and throttle rows. Money records and
+    /// grants he handed to someone else survive, unlinked. A student who owns a facility is refused
+    /// here, because that facility has its own content and its own delete path.
+    /// </summary>
+    [HttpPost("students/{id:int}/deletion")]
+    [RequireAntiforgery]
+    public async Task<ActionResult> DeleteStudent(int id, CancellationToken ct)
+    {
+        var user = await _db.Users.AsNoTracking().Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == id, ct);
+        if (user is null || user.Role.Name != AdminRoles.Student)
+        {
+            return NotFound(new ApiErrorResponse(StatusCodes.Status404NotFound, "Not Found", "حساب الطالب غير موجود."));
+        }
+
+        if (await _db.AdminPermissions.AnyAsync(a => a.UserId == id, ct))
+        {
+            return BadRequest(new ApiErrorResponse(
+                StatusCodes.Status400BadRequest, "Bad Request", "هذا حساب إدارة، ولا يُدار من صفحة الطلاب."));
+        }
+
+        if (await _db.Facilities.AnyAsync(f => f.OwnerUserId == id, ct))
+        {
+            return Conflict(new ApiErrorResponse(
+                StatusCodes.Status409Conflict, "Conflict",
+                "هذا الحساب يملك منشأة. احذف المنشأة من صفحة المنشآت أولاً، ثم احذف الحساب."));
+        }
+
+        await using var transaction = _db.Database.IsRelational()
+            ? await _db.Database.BeginTransactionAsync(ct)
+            : null;
+
+        // Written before the rows go, while the account still exists to name.
+        AdminAudit.Record(_db, HttpContext, AdminAudit.StudentAccountDeleted, "student", id,
+            $"Deleted student account {user.Email}");
+        await _db.SaveChangesAsync(ct);
+
+        await _db.Reviews.Where(r => r.AuthorUserId == id).ExecuteDeleteAsync(ct);
+        await _db.Reviews
+            .Where(r => r.TargetType == PractiMed.Api.Entities.Review.TargetStudent && r.StudentUserId == id)
+            .ExecuteDeleteAsync(ct);
+
+        // A report carries no foreign key, so it is cleared by the target it names.
+        await _db.Reports
+            .Where(r => r.TargetType == PractiMed.Api.Entities.Review.TargetStudent && r.TargetId == id)
+            .ExecuteDeleteAsync(ct);
+
+        await _db.StudentProfiles.Where(p => p.UserId == id).ExecuteDeleteAsync(ct);
+
+        // Grants he holds go with him; a grant he gave to someone else stays, unlinked.
+        await _db.UserRoleGrants.Where(g => g.UserId == id).ExecuteDeleteAsync(ct);
+        await _db.UserRoleGrants
+            .Where(g => g.GrantedByUserId == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(g => g.GrantedByUserId, (int?)null), ct);
+
+        await _db.PaymentRequests
+            .Where(p => p.SubmittedByUserId == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.SubmittedByUserId, (int?)null), ct);
+        await _db.PaymentRequests
+            .Where(p => p.ReviewedByUserId == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.ReviewedByUserId, (int?)null), ct);
+
+        // The confirmation row's foreign key is restrictive in the database even though the model
+        // calls it a cascade, so the account's own rows go first, in the same order the provider
+        // delete uses: codes, throttles, confirmations, then the account.
+        await _db.EmailCodeRequests.Where(c => c.UserId == id).ExecuteDeleteAsync(ct);
+        await _db.LoginThrottles.Where(t => t.UserId == id).ExecuteDeleteAsync(ct);
+        await _db.AccountConfirmations.Where(c => c.UserId == id).ExecuteDeleteAsync(ct);
+        await _db.AccountConfirmations
+            .Where(c => c.ConfirmedByUserId == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.ConfirmedByUserId, (int?)null), ct);
+
+        await _db.Users.Where(u => u.Id == id).ExecuteDeleteAsync(ct);
+
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(ct);
+        }
+
+        return NoContent();
+    }
+
     [HttpGet("audit")]
     public async Task<ActionResult<PagedResultDto<AdminAuditEntryDto>>> Audit(
         [FromQuery] string? action,

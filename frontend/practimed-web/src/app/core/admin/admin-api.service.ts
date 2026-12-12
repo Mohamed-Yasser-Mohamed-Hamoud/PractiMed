@@ -86,6 +86,16 @@ export class AdminApiService {
     });
   }
 
+  /** Deactivates or reactivates a student account. Deactivation keeps the data and stops sign-in. */
+  setStudentStatus(userId: number, isActive: boolean): Observable<AdminStudentRow> {
+    return this.http.post<AdminStudentRow>(`${this.base}/students/${userId}/status`, { isActive }, { withCredentials: true });
+  }
+
+  /** Removes a student account and the rows that point at it, permanently. */
+  deleteStudent(userId: number): Observable<void> {
+    return this.http.post<void>(`${this.base}/students/${userId}/deletion`, {}, { withCredentials: true });
+  }
+
   payments(status?: 'Pending' | 'Approved' | 'Rejected'): Observable<AdminPayments> {
     return this.http.get<AdminPayments>(`${this.base}/payments`, {
       params: this.params({ status }),

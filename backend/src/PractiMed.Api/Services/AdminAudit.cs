@@ -18,6 +18,9 @@ public static class AdminAudit
     public const string PlanChanged = "plan.changed";
     public const string ArticlePublished = "article.published";
     public const string ArticleRejected = "article.rejected";
+    public const string StudentDeactivated = "student.deactivated";
+    public const string StudentReactivated = "student.reactivated";
+    public const string StudentAccountDeleted = "student.deleted";
     public const string AdminCreated = "admin.created";
     public const string AdminPermissionsChanged = "admin.permissions";
     public const string AdminStatusChanged = "admin.status";
