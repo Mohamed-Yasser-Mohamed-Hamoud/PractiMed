@@ -15,7 +15,7 @@ export const routes: Routes = [
     path: 'search',
     canActivate: [visitorGateGuard],
     loadComponent: () => import('./features/search/search.component').then((m) => m.SearchComponent),
-    title: 'البحث والاستكشاف — PractiMed'
+    title: 'عرض المعامل — PractiMed'
   },
   {
     path: 'equipment/:id',

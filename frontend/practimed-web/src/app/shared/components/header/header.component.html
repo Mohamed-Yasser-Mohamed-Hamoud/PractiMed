@@ -48,7 +48,7 @@
             <a routerLink="/feedback" routerLinkActive="is-active" class="pm-header__nav-link">التعليقات</a>
             <a routerLink="/provider/analytics" routerLinkActive="is-active" class="pm-header__nav-link">الإحصائيات</a>
           } @else {
-            <a routerLink="/search" routerLinkActive="is-active" class="pm-header__nav-link">البحث والاستكشاف</a>
+            <a routerLink="/search" routerLinkActive="is-active" class="pm-header__nav-link">عرض المعامل</a>
             <a
               routerLink="/search"
               [queryParams]="{ type: 'training' }"
@@ -143,7 +143,7 @@
           }
           <a routerLink="/feedback" class="pm-header__drawer-link" (click)="closeMobileMenu()">التعليقات</a>
         } @else {
-          <a routerLink="/search" class="pm-header__drawer-link" (click)="closeMobileMenu()">البحث والاستكشاف</a>
+          <a routerLink="/search" class="pm-header__drawer-link" (click)="closeMobileMenu()">عرض المعامل</a>
           <a
             routerLink="/search"
             [queryParams]="{ type: 'training' }"

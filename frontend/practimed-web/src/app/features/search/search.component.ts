@@ -85,7 +85,7 @@ export class SearchComponent implements OnInit {
 
   /** The three sections the discovery page offers. Each shows one kind of thing and nothing else. */
   readonly sections = [
-    { type: 'facilities' as const, label: 'البحث والاستكشاف', hint: 'معامل ومستشفيات خاصة' },
+    { type: 'facilities' as const, label: 'عرض المعامل', hint: 'معامل ومستشفيات خاصة' },
     { type: 'training' as const, label: 'التدريب العملي', hint: 'دورات وورش عمل' },
     { type: 'equipment' as const, label: 'الأجهزة الطبية', hint: 'أجهزة متاحة' }
   ];

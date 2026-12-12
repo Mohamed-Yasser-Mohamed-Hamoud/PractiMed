@@ -34,7 +34,7 @@ import { RouterLink } from '@angular/router';
           {{ message() || 'لم نتمكن من العثور على الصفحة أو العنصر المطلوب.' }}
         </p>
         <a routerLink="/search" class="pm-btn pm-btn--primary">
-          العودة إلى البحث والاستكشاف
+          العودة إلى عرض المعامل
         </a>
       </div>
     } @else {

@@ -10,7 +10,7 @@ import { StateFeedbackComponent } from '../state-feedback/state-feedback.compone
       <app-state-feedback
         kind="not-found"
         title="الصفحة غير موجودة (٤٠٤)"
-        message="الرابط الذي طلبته غير متاح. يمكنك العودة إلى صفحة البحث والاستكشاف."
+        message="الرابط الذي طلبته غير متاح. يمكنك العودة إلى صفحة عرض المعامل."
       />
     </div>
   `
